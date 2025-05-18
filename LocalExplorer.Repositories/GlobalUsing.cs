@@ -1,0 +1,16 @@
+﻿global using Microsoft.EntityFrameworkCore;
+global using Microsoft.Extensions.DependencyInjection;
+global using Microsoft.Extensions.Configuration;
+global using System.Linq.Expressions;
+global using LocalExplorer.Core.Base;
+global using LocalExplorer.Repositories.Entities;
+global using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+global using Microsoft.AspNetCore.Identity;
+global using LocalExplorer.Repositories.SeedData;
+global using LocalExplorer.Repositories.Context.ConfigEntities;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using LocalExplorer.Repositories.Context;
+global using LocalExplorer.Repositories.Interfaces;
+global using LocalExplorer.Repositories.Repositories;
+global using LocalExplorer.Repositories.UOW;
+global using LocalExplorer.Core.Enums;
