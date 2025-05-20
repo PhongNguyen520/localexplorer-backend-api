@@ -7,7 +7,7 @@
 		public DateTime StartDate { get; set; }
 		public DateTime EndDate { get; set; }
 		public string Image { get; set; }
-		public Status Status { get; set; }
+		public string Status { get; set; }
 		public Guid BusinessId { get; set; }
 		public virtual Business Business { get; set; }
 	}

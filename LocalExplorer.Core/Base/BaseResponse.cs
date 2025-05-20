@@ -53,7 +53,7 @@ namespace LocalExplorer.Core.Base
 			return new BaseResponse<T>(statusCode, (int)statusCode, message);
 		}
 
-		public static BaseResponse<T> FailResponse(string? message, int code, HttpStatusCode statusCode)
+		public static BaseResponse<T> FailResponse(string? message, int code, HttpStatusCode statusCode = HttpStatusCode.BadRequest)
 		{
 			return new BaseResponse<T>(statusCode, code, message);
 		}

@@ -36,7 +36,7 @@
 			builder.HasMany(u => u.Businesses)
 				.WithOne(t => t.PricingPlan)
 				.HasForeignKey(t => t.PricingPlanId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

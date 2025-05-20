@@ -30,7 +30,7 @@
 			builder.HasOne(x => x.Feedback)
 				.WithMany(x => x.Images)
 				.HasForeignKey(x => x.FeedbackId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

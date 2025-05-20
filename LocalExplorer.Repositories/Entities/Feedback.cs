@@ -6,7 +6,7 @@
 		public string Content { get; set; }
 		public int Rating { get; set; }
 		public string? Response { get; set; }
-		public Status Status { get; set; }
+		public string Status { get; set; }
 		public Guid BusinessId { get; set; }
 		public Guid UserId { get; set; }
 		public virtual Business Business { get; set; }

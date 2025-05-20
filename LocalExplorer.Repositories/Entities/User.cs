@@ -5,9 +5,9 @@
 		public string FirstName { get; set; }
 		public string LastName { get; set; }
 		public DateTime DOB { get; set; }
-		public GenderEnum Gender { get; set; }
+		public string Gender { get; set; }
 		public string? Avatar { get; set; }
-		public UserStatus Status { get; set; }
+		public string Status { get; set; }
 		public int ScheduleCount { get; set; }
 		public string? LastUpdatedBy { get; set; }
 		public string? DeletedBy { get; set; }

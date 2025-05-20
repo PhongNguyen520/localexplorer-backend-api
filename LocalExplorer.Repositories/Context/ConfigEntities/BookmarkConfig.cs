@@ -12,6 +12,10 @@
 				.HasMaxLength(50)
 				.IsRequired();
 
+			builder.Property(x => x.Status)
+				.HasMaxLength(20)
+				.IsRequired();
+
 			builder.Property(u => u.LastUpdatedBy)
 				.HasMaxLength(255);
 			builder.Property(u => u.DeletedBy)
@@ -26,12 +30,12 @@
 			builder.HasOne(x => x.Business)
 				.WithMany(x => x.Bookmarks)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasOne(x => x.Collection)
 				.WithMany(x => x.Bookmarks)
 				.HasForeignKey(x => x.CollectionId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 		}
 	}
 }

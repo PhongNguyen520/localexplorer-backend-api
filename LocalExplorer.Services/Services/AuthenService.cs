@@ -1,30 +1,27 @@
-﻿using AutoMapper;
-using Google.Apis.Auth;
-using LocalExplorer.Services.DTOs.AuthenDTO;
-using Microsoft.AspNetCore.Identity;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class AuthenService : IAuthenService
 	{
 		private readonly UserManager<User> _userManager;
 		private readonly RoleManager<IdentityRole<Guid>> _roleManager;
 		private readonly SignInManager<User> _signInManager;
+		private readonly IEmailService _emailService;
 		private readonly IJwtTokenService _jwtTokenService;
 		private readonly IMapper _mapper;
 		private readonly IUnitOfWork _unitOfWork;
 
-		public AuthenService(UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, SignInManager<User> signInManager, IJwtTokenService jwtTokenService, IMapper mapper, IUnitOfWork unitOfWork)
+		public AuthenService(UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, SignInManager<User> signInManager, IEmailService emailService, IJwtTokenService jwtTokenService, IMapper mapper, IUnitOfWork unitOfWork)
 		{
 			_userManager = userManager;
 			_roleManager = roleManager;
 			_signInManager = signInManager;
+			_emailService = emailService;
 			_jwtTokenService = jwtTokenService;
 			_mapper = mapper;
 			_unitOfWork = unitOfWork;
 		}
 
-		public async Task<string> RegisterBusiness(BusinessRegisterRequest request)
+		public async Task<string> Register(RegisterRequest request)
 		{
 			_unitOfWork.BeginTransaction();
 			try
@@ -35,37 +32,42 @@ namespace LocalExplorer.Services.Services
 
 				if (user != null)
 				{
-					throw new BaseException.ErrorException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Email is existed!");
+					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageEmailTaken);
 				}
 
 				if (await _userManager.Users.AnyAsync(u => u.PhoneNumber == request.PhoneNumber))
 				{
-					throw new BaseException.ErrorException(HttpStatusCode.BadRequest,
-						HttpStatusCode.BadRequest.ToString(), "PhoneNumber is existed!");
+					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessagePhoneTaken);
 				}
 				#endregion
 
 				User? newUser = _mapper.Map<User>(request);
 
-				newUser.Status = UserStatus.Active;
+				newUser.Status = UserStatus.Active.ToString();
 				newUser.CreatedTime = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
 				newUser.LastUpdatedTime = newUser.CreatedTime;
+				newUser.UserName = request.Email;
 
 				IdentityResult? result = await _userManager.CreateAsync(newUser, request.Password);
 				if (result.Succeeded)
 				{
-					bool roleExist = await _roleManager.RoleExistsAsync("Publisher");
+					bool roleExist = await _roleManager.RoleExistsAsync(request.Role.ToString());
 					if (!roleExist)
 					{
-						await _roleManager.CreateAsync(new IdentityRole<Guid> { Name = "Publisher" });
+						throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageRoleAssignmentFailed);
 					}
-					await _userManager.AddToRoleAsync(newUser, "Publisher");
 
+					if (request.Role.ToString() == RoleEnum.Traveler.ToString())
+					{
+						newUser.ScheduleCount = 3;
+					}
+					await _emailService.SendEmailConfirmationAsync(newUser.Email!);
+					await _userManager.AddToRoleAsync(newUser, request.Role.ToString());
 				}
 				else
 				{
 					var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-					throw new BaseException.ErrorException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), errors);
+					throw new BaseException(HttpStatusCode.BadRequest.ToString(), errors);
 				}
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
@@ -79,148 +81,27 @@ namespace LocalExplorer.Services.Services
 
 		}
 
-		//public async Task<string> RegisterTraveler(PublisherRegisterRequest registerModelView)
-		//{
-		//	_unitOfWork.BeginTransaction();
-		//	try
-		//	{
-		//		#region Duplicate Check
-
-		//		User? user = await _userManager.FindByEmailAsync(registerModelView.Email);
-
-		//		if (user != null)
-		//		{
-		//			throw new BaseException.ErrorException(StatusCodes.BadRequest, StatusCodes.BadRequest.Name(), "Email is existed!");
-		//		}
-
-		//		if (await _userManager.Users.AnyAsync(u => u.PhoneNumber == registerModelView.PhoneNumber))
-		//		{
-		//			throw new BaseException.ErrorException(StatusCodes.BadRequest,
-		//				StatusCodes.BadRequest.Name(), "PhoneNumber is existed!");
-		//		}
-		//		#endregion
-
-		//		User? newUser = _mapper.Map<User>(registerModelView);
-
-		//		newUser.Status = UserStatus.Active.ToString();
-		//		newUser.CreatedTime = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
-		//		newUser.LastUpdatedTime = newUser.CreatedTime;
-		//		newUser.Publisher.LastUpdatedTime = newUser.CreatedTime;
-		//		newUser.Publisher.CreatedTime = newUser.CreatedTime;
-
-		//		IdentityResult? result = await _userManager.CreateAsync(newUser, registerModelView.Password);
-		//		if (result.Succeeded)
-		//		{
-		//			bool roleExist = await _roleManager.RoleExistsAsync("Publisher");
-		//			if (!roleExist)
-		//			{
-		//				await _roleManager.CreateAsync(new IdentityRole<Guid> { Name = "Publisher" });
-		//			}
-		//			await _userManager.AddToRoleAsync(newUser, "Publisher");
-
-		//		}
-		//		else
-		//		{
-		//			var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-		//			throw new BaseException.ErrorException(StatusCodes.BadRequest, StatusCodes.BadRequest.Name(), errors);
-		//		}
-		//		await _unitOfWork.SaveAsync();
-		//		_unitOfWork.CommitTransaction();
-		//		return newUser.Id.ToString();
-		//	}
-		//	catch
-		//	{
-		//		_unitOfWork.RollBack();
-		//		throw;
-		//	}
-		//}
-
-
-		//public async Task<string> RegisterAdmin(RegisterRequest registerModelView)
-		//{
-		//	_unitOfWork.BeginTransaction();
-		//	try
-		//	{
-		//		#region Duplicate Check
-
-		//		User? user = await _userManager.FindByEmailAsync(registerModelView.Email);
-
-		//		if (user != null)
-		//		{
-		//			throw new BaseException.ErrorException(StatusCodes.BadRequest, StatusCodes.BadRequest.Name(), "Email is existed!");
-		//		}
-
-		//		user = await _userManager.FindByNameAsync(registerModelView.UserName);
-
-		//		if (user != null)
-		//		{
-		//			throw new BaseException.ErrorException(StatusCodes.BadRequest, StatusCodes.BadRequest.Name(), "UserName is existed!");
-		//		}
-
-		//		if (await _userManager.Users.AnyAsync(u => u.PhoneNumber == registerModelView.PhoneNumber))
-		//		{
-		//			throw new BaseException.ErrorException(StatusCodes.BadRequest,
-		//				StatusCodes.BadRequest.Name(), "PhoneNumber is existed!");
-		//		}
-		//		#endregion
-
-		//		var newUser = _mapper.Map<User>(registerModelView);
-
-		//		newUser.Status = UserStatus.Active.ToString();
-		//		newUser.CreatedTime = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
-		//		newUser.LastUpdatedTime = newUser.CreatedTime;
-
-		//		var result = await _userManager.CreateAsync(newUser, registerModelView.Password);
-		//		if (result.Succeeded)
-		//		{
-		//			bool roleExist = await _roleManager.RoleExistsAsync("Admin");
-		//			if (!roleExist)
-		//			{
-		//				await _roleManager.CreateAsync(new IdentityRole<Guid> { Name = "Admin" });
-		//			}
-		//			await _userManager.AddToRoleAsync(newUser, "Admin");
-
-		//		}
-		//		else
-		//		{
-		//			var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-		//			throw new BaseException.ErrorException(StatusCodes.BadRequest, StatusCodes.BadRequest.Name(), errors);
-		//		}
-
-		//		await _unitOfWork.SaveAsync();
-		//		_unitOfWork.CommitTransaction();
-		//		return newUser.Id.ToString();
-
-		//	}
-		//	catch (Exception ex)
-		//	{
-		//		_unitOfWork.RollBack();
-		//		throw;
-		//	}
-		//}
-
-
 		public async Task<AuthenResponse> Login(LoginRequest loginModel)
 		{
 			try
 			{
 				User? user = await _userManager.FindByEmailAsync(loginModel.Email)
-			 ?? throw new BaseException.ErrorException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "User not exist!!!"); // 404
+			 ?? throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageIncorrectEmail);
 
 				if (user.DeletedTime.HasValue)
 				{
-					throw new BaseException.ErrorException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "User is deleted!!!");
+					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageUserDeleted);
 				}
 
-				if (user.Status != UserStatus.Active)
+				if (user.Status != UserStatus.Active.ToString())
 				{
-					throw new BaseException.ErrorException(HttpStatusCode.BadRequest, HttpStatusCode.BadRequest.ToString(), "Account not activated!!!");
+					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageUserIsUnactive);
 				}
 
 				SignInResult result = await _signInManager.PasswordSignInAsync(loginModel.Email, loginModel.Password, false, false);
 				if (!result.Succeeded)
 				{
-					throw new BaseException.ErrorException(HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized.ToString(), "Password is wrong!!!");
+					throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageIncorrectPassword);
 				}
 
 				string token = await _jwtTokenService.GenerateJwtToken(user);
@@ -237,6 +118,40 @@ namespace LocalExplorer.Services.Services
 				throw;
 			}
 		}
+
+		public async Task<string> ConfirmEmailAsync(ConfirmEmailRequest request)
+		{
+			if (string.IsNullOrWhiteSpace(request.Email))
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidEmail);
+			}
+
+			var user = await _userManager.FindByEmailAsync(request.Email)
+						?? throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+			if (user.EmailConfirmed == true)
+			{
+				throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageEmailConfirmedSuccess);
+			}
+
+			var result = await _userManager.ConfirmEmailAsync(user, request.Token);
+
+			if (result.Succeeded)
+			{
+				user.EmailConfirmed = true;
+				await _userManager.UpdateAsync(user);
+				return "Sucessful";
+			}
+			else
+			{
+				var errorMessages = result.Errors
+					.Select(e => e.Description)
+					.ToList();
+
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(),
+					$"{ErrorMessages.ErrorMessageEmailConfirmationError}: {string.Join("; ", errorMessages)}");
+			}
+		}
+
 		//public async Task<AuthenResponse> LoginGoogle(TokenGoogleModel googleModel)
 		//{
 		//	GoogleJsonWebSignature.Payload payload = await GoogleJsonWebSignature.ValidateAsync(googleModel.token);

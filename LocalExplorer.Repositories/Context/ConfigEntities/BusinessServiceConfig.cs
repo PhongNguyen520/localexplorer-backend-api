@@ -19,16 +19,20 @@
 			builder.Property(x => x.DeletedTime)
 				.IsRequired(false);
 
+			builder.Property(x => x.Status)
+				.HasMaxLength(20)
+				.IsRequired();
+
 			#region Relationship
 			builder.HasOne(x => x.Business)
 				.WithMany(x => x.BusinessServices)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasOne(x => x.ServiceType)
 				.WithMany(x => x.BusinessServices)
 				.HasForeignKey(x => x.ServiceTypeId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

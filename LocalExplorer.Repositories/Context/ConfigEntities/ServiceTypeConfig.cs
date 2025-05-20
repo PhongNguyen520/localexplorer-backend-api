@@ -36,7 +36,7 @@
 			builder.HasMany(x => x.BusinessServices)
 				.WithOne(x => x.ServiceType)
 				.HasForeignKey(x => x.ServiceTypeId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

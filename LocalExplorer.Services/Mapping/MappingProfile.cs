@@ -6,6 +6,7 @@ namespace LocalExplorer.Services.Mapping
 	{
 		public MappingProfile() 
 		{ 
+			CreateMap<RegisterRequest, User>().ReverseMap();
 		}
 	}
 }

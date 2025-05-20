@@ -14,6 +14,9 @@
 			builder.Property(x => x.Note)
 				.HasMaxLength(100)
 				.IsRequired();
+			builder.Property(x => x.Status)
+				.HasMaxLength(20)
+				.IsRequired();
 
 			builder.Property(x => x.LastUpdatedBy)
 				.HasMaxLength(255);
@@ -30,12 +33,12 @@
 			builder.HasOne(x => x.User)
 				.WithMany(x => x.Collections)
 				.HasForeignKey(x => x.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(x => x.Bookmarks)
 				.WithOne(x => x.Collection)
 				.HasForeignKey(x => x.CollectionId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

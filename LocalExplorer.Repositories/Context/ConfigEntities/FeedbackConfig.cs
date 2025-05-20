@@ -38,17 +38,17 @@
 			builder.HasOne(x => x.User)
 				.WithMany(x => x.Feedbacks)
 				.HasForeignKey(x => x.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasOne(x => x.Business)
 				.WithMany(x => x.Feedbacks)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(x => x.Images)
 				.WithOne(x => x.Feedback)
 				.HasForeignKey(x => x.FeedbackId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

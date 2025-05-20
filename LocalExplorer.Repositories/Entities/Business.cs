@@ -14,7 +14,7 @@
 		public float AvgRating { get; set; }
 		public int TotalFeedback { get; set; }
 		public DateTimeOffset ActiveTime { get; set; }
-		public BusinessStatus Status { get; set; }
+		public string Status { get; set; }
 		public Guid UserId { get; set; }
 		public virtual User User { get; set; }
 		public Guid LocationId { get; set; }

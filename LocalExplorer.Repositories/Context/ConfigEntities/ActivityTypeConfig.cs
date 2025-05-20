@@ -16,6 +16,10 @@
 				.HasMaxLength(100)
 				.IsRequired();
 
+			builder.Property(x => x.Status)
+				.HasMaxLength(20)
+				.IsRequired();
+
 			builder.Property(u => u.LastUpdatedBy)
 				.HasMaxLength(255);
 			builder.Property(u => u.DeletedBy)
@@ -30,7 +34,7 @@
 			builder.HasMany(u => u.Activities)
 				.WithOne(t => t.ActivityType)
 				.HasForeignKey(t => t.ActivityTypeId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 		}
 	}
 }

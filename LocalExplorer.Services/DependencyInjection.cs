@@ -1,6 +1,4 @@
-﻿using LocalExplorer.Services.Mapping;
-
-namespace LocalExplorer.Services
+﻿namespace LocalExplorer.Services
 {
 	public static class DependencyInjection
 	{
@@ -8,7 +6,7 @@ namespace LocalExplorer.Services
 		{
 			services.AddServices();
 			services.AddAutoMapperConfig();
-			//services.AddOtherServiceConfig(configuration);
+			services.AddOtherServiceConfig(configuration);
 
 
 			var cloudinarySettings = configuration.GetRequiredSection("Cloudinary");
@@ -30,6 +28,7 @@ namespace LocalExplorer.Services
 			services.AddScoped<IAuthenService, AuthenService>();
 			services.AddScoped<RoleManager<IdentityRole<Guid>>>();
 			services.AddScoped<IJwtTokenService, JwtTokenService>();
+			services.AddScoped<IEmailService, EmailService>();
 			services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 		}
 
@@ -38,11 +37,10 @@ namespace LocalExplorer.Services
 			services.AddAutoMapper(typeof(MappingProfile));
 		}
 
-		//public static void AddOtherServiceConfig(this IServiceCollection services, IConfiguration configuration)
-		//{
-		//	services.Configure<AffiliateDomainOptions>(configuration.GetSection("AffiliateDomain"));
-		//	services.Configure<MomoOptionModel>(configuration.GetSection("Momo"));
-		//	services.Configure<VnPayOptionModel>(configuration.GetSection("VnPay"));
-		//}
+		public static void AddOtherServiceConfig(this IServiceCollection services, IConfiguration configuration)
+		{
+			//services.Configure<MomoOptionModel>(configuration.GetSection("Momo"));
+			//services.Configure<VnPayOptionModel>(configuration.GetSection("VnPay"));
+		}
 	}
 }

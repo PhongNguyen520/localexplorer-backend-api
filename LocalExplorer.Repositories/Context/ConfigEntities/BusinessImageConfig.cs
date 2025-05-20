@@ -30,7 +30,7 @@
 			builder.HasOne(x => x.Business)
 				.WithMany(x => x.Images)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

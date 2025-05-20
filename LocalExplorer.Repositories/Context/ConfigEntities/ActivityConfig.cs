@@ -28,6 +28,10 @@
 				.HasMaxLength(100)
 				.IsRequired(false);
 
+			builder.Property(x => x.Status)
+				.HasMaxLength(20)
+				.IsRequired();
+
 			builder.Property(u => u.LastUpdatedBy)
 				.HasMaxLength(255);
 			builder.Property(u => u.DeletedBy)
@@ -42,12 +46,12 @@
 			builder.HasOne(x => x.Day)
 				.WithMany(x => x.Activities)
 				.HasForeignKey(x => x.DayId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasOne(x => x.ActivityType)
 				.WithMany(x => x.Activities)
 				.HasForeignKey(x => x.ActivityTypeId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 		}
 	}
 }

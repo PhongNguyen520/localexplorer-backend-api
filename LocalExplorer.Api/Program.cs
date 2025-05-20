@@ -1,6 +1,8 @@
 
 using LocalExplorer.Repositories;
 using LocalExplorer.Services;
+using LocalExplorer.Services.EmailSettings;
+using System.Text.Json.Serialization;
 
 namespace LocalExplorer.Api
 {
@@ -16,13 +18,24 @@ namespace LocalExplorer.Api
 				.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
 				.AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
 				.AddEnvironmentVariables();
-			builder.Services.AddControllers();
+			builder.Services.AddControllers()
+				.AddJsonOptions(options =>
+				{
+					options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+				});
+
 			// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 			builder.Services.AddEndpointsApiExplorer();
 			builder.Services.AddSwaggerGen();
 			builder.Services.AddConfig(builder.Configuration);
 			builder.Services.AddServiceConfig(builder.Configuration);
 			builder.Services.AddRepositoryConfig(builder.Configuration);
+			builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+
+			builder.Services.AddSwaggerGen(c =>
+			{
+				c.UseInlineDefinitionsForEnums();
+			});
 
 
 			var app = builder.Build();

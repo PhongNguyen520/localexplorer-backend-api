@@ -40,7 +40,7 @@
 			builder.HasOne(x => x.User)
 				.WithMany(x => x.Notifications)
 				.HasForeignKey(x => x.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

@@ -11,7 +11,7 @@
 		public string Inclusions { get; set; }
 		public string Exclustions { get; set; }
 		public string Condition { get; set; }
-		public Status Status { get; set; }
+		public string Status { get; set; }
 		public Guid BusinessId { get; set; }
 		public virtual Business Business { get; set; }
 	}

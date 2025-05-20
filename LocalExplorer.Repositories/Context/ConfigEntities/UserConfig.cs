@@ -4,7 +4,7 @@
 	{
 		public void Configure(EntityTypeBuilder<User> builder)
 		{
-			builder.ToTable("Users");
+			builder.ToTable("User");
 
 			builder.HasKey(u => u.Id);
 
@@ -58,38 +58,37 @@
 			builder.HasMany(u => u.Transactions)
 				.WithOne(t => t.User)
 				.HasForeignKey(t => t.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(u => u.Notifications)
 				.WithOne(n => n.User)
 				.HasForeignKey(n => n.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(u => u.Feedbacks)
 				.WithOne(n => n.User)
 				.HasForeignKey(n => n.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(u => u.Collections)
 				.WithOne(n => n.User)
 				.HasForeignKey(n => n.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(u => u.Businesses)
 				.WithOne(n => n.User)
 				.HasForeignKey(n => n.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(u => u.Schedules)
 				.WithOne(n => n.User)
 				.HasForeignKey(n => n.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(u => u.Reports)
 				.WithOne(n => n.User)
 				.HasForeignKey(n => n.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
-
+				.OnDelete(DeleteBehavior.Restrict);
 		}
 	}
 }

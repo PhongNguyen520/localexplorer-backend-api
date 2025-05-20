@@ -63,10 +63,14 @@
 			modelBuilder.ApplyConfiguration(new ServiceTypeConfig());
 			modelBuilder.ApplyConfiguration(new TransactionConfig());
 			modelBuilder.ApplyConfiguration(new UserConfig());
+			modelBuilder.Entity<IdentityRole<Guid>>().ToTable("Roles");
 			#endregion
 
 			#region Seed Data
 			ActivityTypeSeed.Seed(modelBuilder);
+			AdminAccountSeed.Seed(modelBuilder);
+			RoleSeed.Seed(modelBuilder);
+			ServiceTypeSeed.Seed(modelBuilder);
 			#endregion
 		}
 	}

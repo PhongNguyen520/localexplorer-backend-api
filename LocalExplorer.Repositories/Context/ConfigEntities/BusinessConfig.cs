@@ -70,12 +70,12 @@
 			builder.HasOne(x => x.User)
 				.WithMany(x => x.Businesses)
 				.HasForeignKey(x => x.UserId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasOne(x => x.PricingPlan)
 				.WithMany(x => x.Businesses)
 				.HasForeignKey(x => x.PricingPlanId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasOne(b => b.Location)
 				.WithOne(l => l.Business)
@@ -84,32 +84,32 @@
 			builder.HasMany(x => x.Images)
 				.WithOne(x => x.Business)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(x => x.BusinessServices)
 				.WithOne(x => x.Business)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(x => x.Events)
 				.WithOne(x => x.Business)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(x => x.Services)
 				.WithOne(x => x.Business)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(x => x.Feedbacks)
 				.WithOne(x => x.Business)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(x => x.Bookmarks)
 				.WithOne(x => x.Business)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

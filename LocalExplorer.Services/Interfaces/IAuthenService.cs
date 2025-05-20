@@ -2,7 +2,8 @@
 {
 	public interface IAuthenService
 	{
-		Task<string> RegisterBusiness(BusinessRegisterRequest request);
+		Task<string> Register(RegisterRequest request);
 		Task<AuthenResponse> Login(LoginRequest loginModel);
+		Task<string> ConfirmEmailAsync(ConfirmEmailRequest request);
 	}
 }

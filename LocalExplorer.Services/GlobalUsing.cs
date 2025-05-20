@@ -18,3 +18,6 @@ global using CloudinaryDotNet;
 global using LocalExplorer.Core.Enums;
 global using LocalExplorer.Services.DTOs.AuthenDTO;
 global using System.Net;
+global using LocalExplorer.Services.EmailSettings;
+global using LocalExplorer.Services.Mapping;
+global using LocalExplorer.Core.Store;

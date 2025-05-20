@@ -39,12 +39,12 @@
 			builder.HasOne(x => x.Schedule)
 				.WithMany(x => x.Days)
 				.HasForeignKey(x => x.ScheduleId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 
 			builder.HasMany(x => x.Activities)
 				.WithOne(x => x.Day)
 				.HasForeignKey(x => x.DayId)
-				.OnDelete(DeleteBehavior.Cascade);
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}
