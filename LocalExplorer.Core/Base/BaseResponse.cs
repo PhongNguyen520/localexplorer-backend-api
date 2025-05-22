@@ -44,9 +44,9 @@ namespace LocalExplorer.Core.Base
 		{
 			return new BaseResponse<T>(HttpStatusCode.OK, (int)HttpStatusCode.OK, data, mess);
 		}
-		public static BaseResponse<T> OkResponse(string? mess)
+		public static BaseResponse<T> OkResponse(HttpStatusCode statusCode, T? data, string? mess)
 		{
-			return new BaseResponse<T>(HttpStatusCode.OK, (int)HttpStatusCode.OK, mess);
+			return new BaseResponse<T>(statusCode, (int)statusCode, data, mess);
 		}
 		public static BaseResponse<T> FailResponse(string? message, HttpStatusCode statusCode = HttpStatusCode.BadRequest)
 		{

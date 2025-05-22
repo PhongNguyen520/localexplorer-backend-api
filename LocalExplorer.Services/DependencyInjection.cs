@@ -7,18 +7,6 @@
 			services.AddServices();
 			services.AddAutoMapperConfig();
 			services.AddOtherServiceConfig(configuration);
-
-
-			var cloudinarySettings = configuration.GetRequiredSection("Cloudinary");
-			var account = new Account(
-				cloudinarySettings["CloudName"],
-				cloudinarySettings["ApiKey"],
-				cloudinarySettings["ApiSecret"]
-			);
-			var cloudinary = new Cloudinary(account);
-
-			// Đăng ký Cloudinary vào DI container
-			services.AddSingleton(cloudinary);
 		}
 
 
@@ -29,7 +17,11 @@
 			services.AddScoped<RoleManager<IdentityRole<Guid>>>();
 			services.AddScoped<IJwtTokenService, JwtTokenService>();
 			services.AddScoped<IEmailService, EmailService>();
+			services.AddScoped<IServiceTypeService, ServiceTypeService>();
 			services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+			services.AddScoped<IUploadImageService, UploadImageService>();
+			services.AddScoped<IBusinessProfileService, BusinessProfileService>();
+			services.AddScoped<IPricingPlanService, PricingPlanService>();
 		}
 
 		public static void AddAutoMapperConfig(this IServiceCollection services)
@@ -39,8 +31,15 @@
 
 		public static void AddOtherServiceConfig(this IServiceCollection services, IConfiguration configuration)
 		{
-			//services.Configure<MomoOptionModel>(configuration.GetSection("Momo"));
-			//services.Configure<VnPayOptionModel>(configuration.GetSection("VnPay"));
+			var cloudinarySettings = configuration.GetRequiredSection("CloudinarySettings");
+			var account = new Account(
+				cloudinarySettings["CloudName"],
+				cloudinarySettings["ApiKey"],
+				cloudinarySettings["ApiSecret"]
+			);
+			var cloudinary = new Cloudinary(account);
+
+			services.AddSingleton(cloudinary);
 		}
 	}
 }

@@ -1,8 +1,7 @@
-﻿using LocalExplorer.Services.EmailSettings;
+﻿using LocalExplorer.Services.ServiceSettings;
 using Microsoft.Extensions.Options;
 using MailKit.Net.Smtp;
 using MimeKit;
-using Microsoft.AspNetCore.Identity;
 using System.Web;
 namespace LocalExplorer.Services.Services
 {

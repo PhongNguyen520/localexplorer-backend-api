@@ -17,6 +17,9 @@
 			builder.Property(x => x.Features)
 				.HasMaxLength(255)
 				.IsRequired();
+			builder.Property(x => x.Target)
+				.HasMaxLength(20)
+				.IsRequired();
 			builder.Property(x => x.Status)
 				.HasMaxLength(20)
 				.IsRequired();

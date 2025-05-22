@@ -1,5 +1,5 @@
-﻿namespace LocalExplorer.Services.EmailSettings
-{
+﻿namespace LocalExplorer.Services.ServiceSettings
+{ 
 	public class MailSettings
 	{
 		public string SmtpServer { get; set; } = string.Empty;

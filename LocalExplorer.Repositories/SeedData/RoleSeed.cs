@@ -24,6 +24,16 @@
 					NormalizedName = "BUSINESS"
 				}
 			);
+
+
+
+			modelBuilder.Entity<IdentityUserRole<Guid>>().HasData(
+				new IdentityUserRole<Guid>
+				{
+					UserId = Guid.Parse("fb29f040-076a-4c6f-bb92-b2dc9fd1c6cd"),
+					RoleId = Guid.Parse("11111111-1111-1111-1111-000000000001")
+				}
+			);
 		}
 	}
 }

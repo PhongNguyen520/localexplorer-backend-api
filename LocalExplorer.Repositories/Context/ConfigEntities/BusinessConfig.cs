@@ -19,10 +19,10 @@
 				.IsRequired();
 			builder.Property(x => x.Logo)
 				.HasMaxLength(255)
-				.IsRequired();
+				.IsRequired(false);
 			builder.Property(x => x.Background)
 				.HasMaxLength(255)
-				.IsRequired();
+				.IsRequired(false);
 			builder.Property(x => x.Website)
 				.HasMaxLength(255)
 				.IsRequired(false);
@@ -49,7 +49,7 @@
 			builder.Property(x => x.TotalFeedback)
 				.HasColumnType("int")
 				.IsRequired();
-			builder.Property(x => x.ActiveTime)
+			builder.Property(x => x.ExpiredTime)
 				.IsRequired();
 			builder.Property(x => x.Status)
 				.HasMaxLength(20)

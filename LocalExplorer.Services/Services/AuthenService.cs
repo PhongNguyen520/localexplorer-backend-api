@@ -47,6 +47,7 @@
 				newUser.CreatedTime = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7));
 				newUser.LastUpdatedTime = newUser.CreatedTime;
 				newUser.UserName = request.Email;
+				newUser.Avatar = null;
 
 				IdentityResult? result = await _userManager.CreateAsync(newUser, request.Password);
 				if (result.Succeeded)

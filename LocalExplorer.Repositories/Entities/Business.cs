@@ -5,19 +5,18 @@
 		public string Name { get; set; }
 		public string Introduction { get; set; }
 		public string Description { get; set; }
-		public string Logo { get; set; }
-		public string Background { get; set; }
+		public string? Logo { get; set; }
+		public string? Background { get; set; }
 		public string? Website { get; set; }
 		public string? Hightlight { get; set; }
 		public TimeOnly OpenTime { get; set; }
 		public TimeOnly CloseTime { get; set; }
 		public float AvgRating { get; set; }
 		public int TotalFeedback { get; set; }
-		public DateTimeOffset ActiveTime { get; set; }
+		public DateTimeOffset ExpiredTime { get; set; }
 		public string Status { get; set; }
 		public Guid UserId { get; set; }
 		public virtual User User { get; set; }
-		public Guid LocationId { get; set; }
 		public virtual Location Location { get; set; }
 		public Guid PricingPlanId { get; set; }
 		public virtual PricingPlan PricingPlan { get; set; }

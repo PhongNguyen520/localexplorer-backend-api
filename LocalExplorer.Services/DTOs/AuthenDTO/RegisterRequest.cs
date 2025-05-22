@@ -37,9 +37,6 @@ namespace LocalExplorer.Services.DTOs.AuthenDTO
 		[DataType(DataType.Date, ErrorMessage = "Invalid date format!")]
 		public DateTime DOB { get; set; }
 
-		[Required(ErrorMessage = "Avatar is required")]
-		public string Avatar { get; set; }
-
 		[Required(ErrorMessage = "Gender is required")]
 		public GenderEnum Gender { get; set; }
 

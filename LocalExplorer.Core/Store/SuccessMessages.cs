@@ -11,5 +11,6 @@ namespace LocalExplorer.Core.Store
 		public const string SuccessMessageLogin = "Login successful.";
 		public const string SuccessMessageRegister = "Account is created.";
 		public const string SuccessMessageConfirmEmail = "Email is confirmed.";
+		public const string SuccessMessageCreate = "Create successful.";
 	}
 }

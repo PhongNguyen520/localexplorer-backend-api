@@ -40,6 +40,8 @@ namespace LocalExplorer.Repositories.Migrations
                     Level = table.Column<int>(type: "int", maxLength: 50, nullable: false),
                     Fee = table.Column<decimal>(type: "decimal(10,2)", nullable: false),
                     Features = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    Target = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    Schedule = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     LastUpdatedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     DeletedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
@@ -152,18 +154,17 @@ namespace LocalExplorer.Repositories.Migrations
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Introduction = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
-                    Logo = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
-                    Background = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    Logo = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
+                    Background = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     Website = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     Hightlight = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     OpenTime = table.Column<TimeSpan>(type: "time", nullable: false),
                     CloseTime = table.Column<TimeSpan>(type: "time", nullable: false),
                     AvgRating = table.Column<decimal>(type: "decimal(3,2)", nullable: false),
                     TotalFeedback = table.Column<int>(type: "int", nullable: false),
-                    ActiveTime = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
+                    ExpiredTime = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    LocationId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     PricingPlanId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     LastUpdatedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     DeletedBy = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
@@ -541,7 +542,7 @@ namespace LocalExplorer.Repositories.Migrations
                         column: x => x.BusinessId,
                         principalTable: "Business",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -795,7 +796,12 @@ namespace LocalExplorer.Repositories.Migrations
             migrationBuilder.InsertData(
                 table: "User",
                 columns: new[] { "Id", "AccessFailedCount", "Avatar", "ConcurrencyStamp", "CreatedTime", "DOB", "DeletedBy", "DeletedTime", "Email", "EmailConfirmed", "FirstName", "Gender", "LastName", "LastUpdatedBy", "LastUpdatedTime", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "ScheduleCount", "SecurityStamp", "Status", "TwoFactorEnabled", "UserName" },
-                values: new object[] { new Guid("fb29f040-076a-4c6f-bb92-b2dc9fd1c6cd"), 0, "https://png.pngtree.com/png-vector/20220628/ourmid/pngtree-user-profile-avatar-vector-admin-png-image_5289693.png", "76d29dbc-5905-4356-886e-fd2d7b3a406f", new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), new DateTime(2000, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, null, "admin@gmail.com", true, "Local Explorer", "Other", "Admin", null, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), false, null, "ADMIN@GMAIL.COM", "ADMIN@GMAIL.COM", "AQAAAAIAAYagAAAAEKyv0z5AvslmvkwfjL0uDPqjWhclFhOgMeCNm/ZL+7Ag5eujHl9uAMrh9bwpvz6Qjw==", "0902322909", true, 0, "b1797efb-7c24-426c-95bc-15c1e2bd6a18", "Active", false, "admin@gmail.com" });
+                values: new object[] { new Guid("fb29f040-076a-4c6f-bb92-b2dc9fd1c6cd"), 0, "https://png.pngtree.com/png-vector/20220628/ourmid/pngtree-user-profile-avatar-vector-admin-png-image_5289693.png", "1e1f72d2-db2b-4de6-82de-5fb4a5d0dc56", new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), new DateTime(2000, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), null, null, "admin@gmail.com", true, "Local Explorer", "Other", "Admin", null, new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), false, null, "ADMIN@GMAIL.COM", "ADMIN@GMAIL.COM", "AQAAAAIAAYagAAAAECQEWNEE7yLLytHgcAZjpbKnyO+f/k26YUiMgiB4v5XB/DMgaDBycCpuusNu7LLoOg==", "0902322909", true, 0, "379c316b-615f-4562-a3e5-dc07d3c84fa1", "Active", false, "admin@gmail.com" });
+
+            migrationBuilder.InsertData(
+                table: "UserRoles",
+                columns: new[] { "RoleId", "UserId" },
+                values: new object[] { new Guid("11111111-1111-1111-1111-000000000001"), new Guid("fb29f040-076a-4c6f-bb92-b2dc9fd1c6cd") });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Activity_ActivityTypeId",

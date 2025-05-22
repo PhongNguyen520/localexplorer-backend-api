@@ -14,6 +14,16 @@ namespace LocalExplorer.Core.Store
 		public const string ErrorMessageUserDeleted = "This user was deleted.";
 		public const string ErrorMessageUserIsUnactive = "This user is unactive.";
 		#endregion
+
+		#region Create Object Error
+		public const string ErrorMessageServiceTypeExisted = "This service type is existed.";
+		#endregion
+
+		#region Business Error
+		public const string ErrorMessageBusinessNotFound = "This business is not found.";
+		#endregion
+
+		public const string ErrorMessageNothingChange = "Nothings change.";
 		public const string ErrorMessageNoPermission = "You do not have permission to access this resource.";
 		public const string ErrorMessageInvalidAddressFormat = "The address cannot contain special characters except for commas and periods.";
 		public const string ErrorMessageInvalidPhoneFormat = "The phone number must start with 0 and be 10 or 11 digits long.";

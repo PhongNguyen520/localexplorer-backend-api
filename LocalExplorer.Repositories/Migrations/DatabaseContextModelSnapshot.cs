@@ -246,14 +246,10 @@ namespace LocalExplorer.Repositories.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<DateTimeOffset>("ActiveTime")
-                        .HasColumnType("datetimeoffset");
-
                     b.Property<decimal>("AvgRating")
                         .HasColumnType("decimal(3,2)");
 
                     b.Property<string>("Background")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
@@ -275,6 +271,9 @@ namespace LocalExplorer.Repositories.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<DateTimeOffset>("ExpiredTime")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Hightlight")
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
@@ -291,11 +290,7 @@ namespace LocalExplorer.Repositories.Migrations
                     b.Property<DateTimeOffset>("LastUpdatedTime")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<Guid>("LocationId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("Logo")
-                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
@@ -869,7 +864,15 @@ namespace LocalExplorer.Repositories.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("int");
 
+                    b.Property<int>("Schedule")
+                        .HasColumnType("int");
+
                     b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Target")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -1605,7 +1608,7 @@ namespace LocalExplorer.Repositories.Migrations
                             Id = new Guid("fb29f040-076a-4c6f-bb92-b2dc9fd1c6cd"),
                             AccessFailedCount = 0,
                             Avatar = "https://png.pngtree.com/png-vector/20220628/ourmid/pngtree-user-profile-avatar-vector-admin-png-image_5289693.png",
-                            ConcurrencyStamp = "76d29dbc-5905-4356-886e-fd2d7b3a406f",
+                            ConcurrencyStamp = "1e1f72d2-db2b-4de6-82de-5fb4a5d0dc56",
                             CreatedTime = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DOB = new DateTime(2000, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin@gmail.com",
@@ -1617,11 +1620,11 @@ namespace LocalExplorer.Repositories.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@GMAIL.COM",
                             NormalizedUserName = "ADMIN@GMAIL.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEKyv0z5AvslmvkwfjL0uDPqjWhclFhOgMeCNm/ZL+7Ag5eujHl9uAMrh9bwpvz6Qjw==",
+                            PasswordHash = "AQAAAAIAAYagAAAAECQEWNEE7yLLytHgcAZjpbKnyO+f/k26YUiMgiB4v5XB/DMgaDBycCpuusNu7LLoOg==",
                             PhoneNumber = "0902322909",
                             PhoneNumberConfirmed = true,
                             ScheduleCount = 0,
-                            SecurityStamp = "b1797efb-7c24-426c-95bc-15c1e2bd6a18",
+                            SecurityStamp = "379c316b-615f-4562-a3e5-dc07d3c84fa1",
                             Status = "Active",
                             TwoFactorEnabled = false,
                             UserName = "admin@gmail.com"
@@ -1758,6 +1761,13 @@ namespace LocalExplorer.Repositories.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("UserRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = new Guid("fb29f040-076a-4c6f-bb92-b2dc9fd1c6cd"),
+                            RoleId = new Guid("11111111-1111-1111-1111-000000000001")
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
@@ -1934,7 +1944,7 @@ namespace LocalExplorer.Repositories.Migrations
                     b.HasOne("LocalExplorer.Repositories.Entities.Business", "Business")
                         .WithOne("Location")
                         .HasForeignKey("LocalExplorer.Repositories.Entities.Location", "BusinessId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Business");

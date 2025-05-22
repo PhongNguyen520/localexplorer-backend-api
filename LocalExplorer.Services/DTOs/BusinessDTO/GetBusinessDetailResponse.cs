@@ -1,0 +1,26 @@
+﻿using LocalExplorer.Services.DTOs.EventDTO;
+using LocalExplorer.Services.DTOs.FeedbackDTO;
+using LocalExplorer.Services.DTOs.ServiceTypeDTO;
+
+namespace LocalExplorer.Services.DTOs.BusinessDTO
+{
+	public class GetBusinessDetailResponse
+	{
+		public string Name { get; set; }
+		public string Introduction { get; set; }
+		public string Description { get; set; }
+		public string? Logo { get; set; }
+		public string? Background { get; set; }
+		public string? Website { get; set; }
+		public string? Hightlight { get; set; }
+		public TimeOnly OpenTime { get; set; }
+		public TimeOnly CloseTime { get; set; }
+		public float AvgRating { get; set; }
+		public int TotalFeedback { get; set; }
+		public string Location { get; set; }
+		public List<string> Images { get; set; }
+		public List<GetEventResponse> Events { get; set; }
+		public List<ServiceResponse> Services { get; set; }
+		public List<GetFeedbackResponse> Feedbacks { get; set; }
+	}
+}

@@ -1,4 +1,6 @@
-﻿namespace LocalExplorer.Repositories.Context.ConfigEntities
+﻿using Microsoft.EntityFrameworkCore;
+
+namespace LocalExplorer.Repositories.Context.ConfigEntities
 {
 	public class LocationConfig : IEntityTypeConfiguration<Location>
 	{
@@ -55,9 +57,10 @@
 				.IsRequired(false);
 
 			#region Relationship
-
-			builder.HasIndex(x => x.BusinessId).IsUnique();
-				
+			builder.HasOne(x => x.Business)
+				.WithOne(x => x.Location)
+				.HasForeignKey<Location>(x => x.BusinessId)
+				.OnDelete(DeleteBehavior.Restrict);
 			#endregion
 		}
 	}

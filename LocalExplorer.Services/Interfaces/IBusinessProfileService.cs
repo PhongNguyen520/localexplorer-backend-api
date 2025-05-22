@@ -1,0 +1,11 @@
+﻿using LocalExplorer.Services.DTOs.BusinessDTO;
+
+namespace LocalExplorer.Services.Interfaces
+{
+	public interface IBusinessProfileService
+	{
+		Task<string> CreateBusiness(CreateBusinessRequest request);
+		Task<string> UpdateBusinessImage(UpdateBusinessImageRequest request);
+		Task<GetBusinessDetailResponse> GetBusinessDetail(Guid id);
+	}
+}

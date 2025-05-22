@@ -1,8 +1,8 @@
-
+using LocalExplorer.Core.Utils;
 using LocalExplorer.Repositories;
 using LocalExplorer.Services;
-using LocalExplorer.Services.EmailSettings;
-using System.Text.Json.Serialization;
+using LocalExplorer.Services.ServiceSettings;
+using Microsoft.AspNetCore.Http.Json;
 
 namespace LocalExplorer.Api
 {
@@ -22,6 +22,7 @@ namespace LocalExplorer.Api
 				.AddJsonOptions(options =>
 				{
 					options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+					options.JsonSerializerOptions.Converters.Add(new TimeOnlyJsonConverter());
 				});
 
 			// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -30,7 +31,11 @@ namespace LocalExplorer.Api
 			builder.Services.AddConfig(builder.Configuration);
 			builder.Services.AddServiceConfig(builder.Configuration);
 			builder.Services.AddRepositoryConfig(builder.Configuration);
+
+			#region Configure 3rd party service
 			builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+			builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection("CloudinarySettings"));
+			#endregion
 
 			builder.Services.AddSwaggerGen(c =>
 			{
