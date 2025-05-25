@@ -27,4 +27,8 @@
     <ProjectReference Include="..\LocalExplorer.Services\LocalExplorer.Services.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Middleware\" />
+  </ItemGroup>
+
 </Project>

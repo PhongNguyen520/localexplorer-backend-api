@@ -173,5 +173,9 @@ namespace LocalExplorer.Services.Services
 			return result;
 		}
 
+		//public async Task<List<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
+		//{
+
+		//}
 	}
 }
