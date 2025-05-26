@@ -63,5 +63,30 @@ namespace LocalExplorer.Api.Controllers
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
+
+
+
+		[HttpGet("get-list-by-role")]
+		[Authorize]
+		public async Task<ActionResult<BaseResponse<List<GetPricingPlanRequest>>>> GetListByRole()
+		{
+			try
+			{
+				var result = await _pricingPlanService.GetPricingPlanByRole();
+				return BaseResponse<List<GetPricingPlanRequest>>.OkResponse(result, SuccessMessages.SuccessMessageCreate);
+			}
+			catch (UnauthorizedAccessException ex)
+			{
+				return Unauthorized(new { Message = ex.Message }); 
+			}
+			catch (BaseException ex)
+			{
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
 	}
 }

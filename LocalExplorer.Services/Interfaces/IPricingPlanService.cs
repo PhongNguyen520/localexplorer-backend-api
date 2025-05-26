@@ -11,5 +11,6 @@ namespace LocalExplorer.Services.Interfaces
 	{
 		Task<string> CreatePricingPlan(CreatePricingPlanRequest request);
 		Task<List<GetPricingPlanRequest>> GetPricingPlanRequests();
+		Task<List<GetPricingPlanRequest>> GetPricingPlanByRole();
 	}
 }

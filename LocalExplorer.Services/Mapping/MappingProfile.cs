@@ -56,6 +56,7 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap<GetPricingPlanRequest, PricingPlan>().ReverseMap();
 			#endregion
 
+			
 		}
 	}
 }

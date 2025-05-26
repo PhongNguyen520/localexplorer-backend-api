@@ -1,4 +1,7 @@
-﻿namespace LocalExplorer.Services
+﻿using Microsoft.Extensions.Options;
+using Net.payOS;
+
+namespace LocalExplorer.Services
 {
 	public static class DependencyInjection
 	{
@@ -8,8 +11,6 @@
 			services.AddAutoMapperConfig();
 			services.AddOtherServiceConfig(configuration);
 		}
-
-
 
 		public static void AddServices(this IServiceCollection services)
 		{
@@ -22,6 +23,7 @@
 			services.AddScoped<IUploadImageService, UploadImageService>();
 			services.AddScoped<IBusinessProfileService, BusinessProfileService>();
 			services.AddScoped<IPricingPlanService, PricingPlanService>();
+			services.AddScoped<IPayOSService, PayOSService>();
 		}
 
 		public static void AddAutoMapperConfig(this IServiceCollection services)
@@ -40,6 +42,18 @@
 			var cloudinary = new Cloudinary(account);
 
 			services.AddSingleton(cloudinary);
+
+			services.AddSingleton(sp =>
+			{
+				var settings = sp.GetRequiredService<IOptions<PayOSSettings>>().Value;
+				if (string.IsNullOrEmpty(settings.ClientId) ||
+					string.IsNullOrEmpty(settings.ApiKey) ||
+					string.IsNullOrEmpty(settings.ChecksumKey))
+				{
+					throw new InvalidOperationException("PayOS configuration is missing or incomplete");
+				}
+				return new PayOS(settings.ClientId, settings.ApiKey, settings.ChecksumKey);
+			});
 		}
 	}
 }

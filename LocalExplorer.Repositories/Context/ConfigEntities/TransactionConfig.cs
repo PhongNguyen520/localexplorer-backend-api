@@ -8,7 +8,7 @@
 
 			builder.HasKey(x => x.Id);
 
-			builder.Property(x => x.Fee)
+			builder.Property(x => x.Amount)
 				.HasColumnType("decimal(10,2)")
 				.IsRequired();
 			builder.Property(x => x.Description)
@@ -16,9 +16,6 @@
 				.IsRequired();
 			builder.Property(x => x.Type)
 				.HasMaxLength(10)
-				.IsRequired();
-			builder.Property(x => x.Method)
-				.HasMaxLength(20)
 				.IsRequired();
 			builder.Property(x => x.Status)
 				.HasMaxLength(20)
