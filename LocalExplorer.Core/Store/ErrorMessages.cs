@@ -61,5 +61,6 @@ namespace LocalExplorer.Core.Store
 		public const string ErrorMessageInvalidBusinessDescription = "The Business description cannot be empty.";
 		public const string ErrorMessageInvalidFileType = "The file type is not supported.";
 		public const string ErrorMessageUserAlreadyActive = "This user is already active.";
+		public const string ErrorMessageTransactionNotFound = "No transactions found.";
 	}
 }

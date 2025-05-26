@@ -1,8 +1,10 @@
 using LocalExplorer.Core.Utils;
 using LocalExplorer.Repositories;
+using LocalExplorer.Repositories.Context;
 using LocalExplorer.Services;
 using LocalExplorer.Services.ServiceSettings;
 using Microsoft.AspNetCore.Http.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace LocalExplorer.Api
 {
@@ -32,9 +34,13 @@ namespace LocalExplorer.Api
 			builder.Services.AddServiceConfig(builder.Configuration);
 			builder.Services.AddRepositoryConfig(builder.Configuration);
 
+			builder.Services.AddHttpContextAccessor();
+
+
 			#region Configure 3rd party service
 			builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 			builder.Services.Configure<CloudinarySettings>(builder.Configuration.GetSection("CloudinarySettings"));
+			builder.Services.Configure<PayOSSettings>(builder.Configuration.GetSection("PayOSSettings"));
 			#endregion
 
 			builder.Services.AddSwaggerGen(c =>
@@ -58,6 +64,33 @@ namespace LocalExplorer.Api
 
 
 			app.MapControllers();
+
+			using (var scope = app.Services.CreateScope())
+			{
+				var services = scope.ServiceProvider;
+				try
+				{
+					var context = services.GetRequiredService<DatabaseContext>();
+					
+					if (context.Database.CanConnect())
+					{
+						var pendingMigrations = context.Database.GetPendingMigrations();
+						if (pendingMigrations.Any())
+						{
+							context.Database.Migrate();
+						}
+					}
+					else
+					{
+						context.Database.Migrate();
+					}
+				}
+				catch (Exception ex)
+				{
+					var logger = services.GetRequiredService<ILogger<Program>>();
+					logger.LogError(ex, "An error occurred while migrating the database.");
+				}
+			}
 
 			app.Run();
 		}

@@ -1,4 +1,5 @@
-﻿using LocalExplorer.Services.DTOs.PricingPlanDTO;
+﻿using LocalExplorer.Core.Enums.PricingPlan;
+using LocalExplorer.Services.DTOs.PricingPlanDTO;
 
 namespace LocalExplorer.Services.Services
 {
@@ -6,11 +7,13 @@ namespace LocalExplorer.Services.Services
 	{
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IMapper _mapper;
+		private readonly IHttpContextAccessor _httpContextAccessor;
 
-		public PricingPlanService(IUnitOfWork unitOfWork, IMapper mapper)
+		public PricingPlanService(IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor)
 		{
 			_unitOfWork = unitOfWork;
 			_mapper = mapper;
+			_httpContextAccessor = httpContextAccessor;
 		}
 		public async Task<string> CreatePricingPlan(CreatePricingPlanRequest request)
 		{
@@ -33,11 +36,34 @@ namespace LocalExplorer.Services.Services
 			}
 		}
 
+		public async Task<List<GetPricingPlanRequest>> GetPricingPlanByRole()
+		{
+			var role = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.Role)?.Value;
+			if (Enum.TryParse(role, out PricingPlanType planType))
+			{
+				return await GetPricingPlansByTarget(planType);
+			}
+
+			throw new UnauthorizedAccessException(ErrorMessages.ErrorMessageNoPermission);
+		}
+
+		private async Task<List<GetPricingPlanRequest>> GetPricingPlansByTarget(PricingPlanType planType)
+		{
+			var plans = await _unitOfWork.GetRepository<PricingPlan>()
+				.SearchAsync(x => x.Target == planType.ToString());
+
+			var map = _mapper.Map<List<GetPricingPlanRequest>>(plans);
+			var result = map.OrderBy(x => x.Level);
+
+			return plans.Any() ? result.ToList() : new List<GetPricingPlanRequest>();
+		}
+
 		public async Task<List<GetPricingPlanRequest>> GetPricingPlanRequests()
 		{
 			var plans = await _unitOfWork.GetRepository<PricingPlan>().GetAllAsync();
 			
 			return _mapper.Map<List<GetPricingPlanRequest>>(plans);
 		}
+
 	}
 }

@@ -11,6 +11,10 @@ namespace LocalExplorer.Core.Base
 		protected BaseEntity()
 		{
 			Id = Guid.NewGuid();
+			var vietnamTimeZone = TimeSpan.FromHours(7);
+
+			CreatedTime = DateTimeOffset.UtcNow.ToOffset(vietnamTimeZone);
+			LastUpdatedTime = DateTimeOffset.UtcNow.ToOffset(vietnamTimeZone);
 		}
 
 		public Guid Id { get; set; }
