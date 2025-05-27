@@ -82,5 +82,25 @@ namespace LocalExplorer.Api.Controllers
 				return StatusCode(500, BaseResponse<GetBusinessDetailResponse>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
+
+		[HttpGet("filter-by-location")]
+		public async Task<ActionResult<BaseResponse<BasePaginatedList<GetBusinessByLocationResponse>>>> FilterBusinessByLocation([FromQuery] GetBusinessByLocationRequest request)
+		{
+			try
+			{
+				var result = await _businessService.GetListBusinessByLocation(request);
+				return BaseResponse<BasePaginatedList<GetBusinessByLocationResponse>>.OkResponse(result, "Successful");
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Lỗi xảy ra khi lấy dữ liệu.");
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
 	}
 }
