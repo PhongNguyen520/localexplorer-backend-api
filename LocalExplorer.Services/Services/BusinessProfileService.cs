@@ -22,14 +22,15 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> CreateBusiness(CreateBusinessRequest request)
 		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			if (userId == null)
+			{
+				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+			}
+
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-				if (userId == null)
-				{
-					throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
-				}
 				List<BusinessService> listService = new List<BusinessService>();
 
 				#region Validation
@@ -173,9 +174,29 @@ namespace LocalExplorer.Services.Services
 			return result;
 		}
 
-		//public async Task<List<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
-		//{
+		public async Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
+		{
+			var query = _unitOfWork.GetRepository<Business>().Entities.Where(
+							p =>
+							p.Location.CountryName == request.CountryName &&
+							(string.IsNullOrEmpty(request.ProvinceName) || p.Location.ProvinceName == request.ProvinceName) &&
+							(string.IsNullOrEmpty(request.DistrictName) || p.Location.DistrictName == request.DistrictName) &&
+							(string.IsNullOrEmpty(request.WardName) || p.Location.WardName == request.WardName));
 
-		//}
+			query = query.OrderBy(s => s.PricingPlan.Level);
+
+			if (request.SortBy == SortByEnum.MostReview)
+			{
+				query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.TotalFeedback);
+			}
+			else
+			{
+				query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.AvgRating);
+			}
+
+			var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, request.PageIndex, request.PageSize);
+
+			return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
+		}
 	}
 }

@@ -15,7 +15,7 @@ namespace LocalExplorer.Services.Mapping
 		public MappingProfile() 
 		{ 
 			CreateMap<RegisterRequest, User>().ReverseMap();
-
+			CreateMap(typeof(BasePaginatedList<>), typeof(BasePaginatedList<>));
 
 			#region ServiceType Map
 			CreateMap<ServiceResponse, ServiceType>().ReverseMap();

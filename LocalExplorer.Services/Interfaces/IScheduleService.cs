@@ -5,6 +5,6 @@ namespace LocalExplorer.Services.Interfaces
 	public interface IScheduleService
 	{
 		Task<string> CreateSchedule(CreateScheduleRequest request);
-		Task<List<GetScheduleHistoryResponse>> GetScheduleHistory();
+		Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize);
 	}
 }

@@ -75,17 +75,19 @@ namespace LocalExplorer.Services.Services
 			}
 		}
 
-		public async Task<List<GetScheduleHistoryResponse>> GetScheduleHistory()
+		public async Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			string userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 			if (userId == null)
 			{
 				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageMissingClaims);
 			}
 
-			var result = await _unitOfWork.GetRepository<Schedule>().Entities.Where(s => s.UserId == Guid.Parse(userId)).ToListAsync();
+			IQueryable<Schedule> list = _unitOfWork.GetRepository<Schedule>().Entities.Where(s => s.UserId == Guid.Parse(userId));
+			BasePaginatedList<Schedule> result = await _unitOfWork.GetRepository<Schedule>().GetPagging(list, index, pageSize);
 
-			return _mapper.Map<List<GetScheduleHistoryResponse>>(result);
+			return _mapper.Map<BasePaginatedList<GetScheduleHistoryResponse>>(result);
 		}
+
 	}
 }

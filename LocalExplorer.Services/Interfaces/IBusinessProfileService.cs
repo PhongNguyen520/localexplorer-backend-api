@@ -7,5 +7,6 @@ namespace LocalExplorer.Services.Interfaces
 		Task<string> CreateBusiness(CreateBusinessRequest request);
 		Task<string> UpdateBusinessImage(UpdateBusinessImageRequest request);
 		Task<GetBusinessDetailResponse> GetBusinessDetail(Guid id);
+		Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request);
 	}
 }
