@@ -137,6 +137,7 @@ namespace LocalExplorer.Services.Services
 							var business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(b => b.Id == transaction.BusinessId);
 
 							business.ExpiredTime = DateTimeOffset.Now.AddDays(30);
+							business.Status = BusinessStatus.Active.ToString();
 
 							await _unitOfWork.GetRepository<Business>().UpdateAsync(business);
 						}
