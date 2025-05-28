@@ -1,11 +1,15 @@
 ﻿using LocalExplorer.Repositories.Context;
 using LocalExplorer.Repositories.Entities;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
+using System.Security.Claims;
 using System.Text;
 
 namespace LocalExplorer.Api
@@ -87,11 +91,21 @@ namespace LocalExplorer.Api
 					}
 				};
 			})
+			.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme)
 			.AddGoogle("Google", googleOptions =>
 			{
 				googleOptions.ClientId = configuration["Google:ClientId"];
 				googleOptions.ClientSecret = configuration["Google:ClientSecret"];
 				googleOptions.CallbackPath = "/signin-google";
+				googleOptions.Scope.Add("profile");
+				googleOptions.Scope.Add("email");
+				googleOptions.SaveTokens = true;
+				googleOptions.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+
+				googleOptions.ClaimActions.MapJsonKey(ClaimTypes.NameIdentifier, "sub");
+				googleOptions.ClaimActions.MapJsonKey(ClaimTypes.Name, "name");
+				googleOptions.ClaimActions.MapJsonKey(ClaimTypes.Email, "email");
+				googleOptions.ClaimActions.MapJsonKey("picture", "picture");
 			});
 		}
 

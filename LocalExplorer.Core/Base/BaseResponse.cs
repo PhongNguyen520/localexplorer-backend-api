@@ -48,6 +48,10 @@ namespace LocalExplorer.Core.Base
 		{
 			return new BaseResponse<T>(statusCode, (int)statusCode, data, mess);
 		}
+		public static BaseResponse<T> OkResponse(string? mess)
+		{
+			return new BaseResponse<T>(HttpStatusCode.OK, (int)HttpStatusCode.OK, mess);
+		}
 		public static BaseResponse<T> FailResponse(string? message, HttpStatusCode statusCode = HttpStatusCode.BadRequest)
 		{
 			return new BaseResponse<T>(statusCode, (int)statusCode, message);

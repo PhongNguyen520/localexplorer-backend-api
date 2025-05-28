@@ -9,5 +9,6 @@
 		public string Username { get; set; } = string.Empty;
 		public string Password { get; set; } = string.Empty;
 		public string ConfirmLink { get; set; } = string.Empty;
+		public string ResetPasswordLink { get; set; } = string.Empty;
 	}
 }

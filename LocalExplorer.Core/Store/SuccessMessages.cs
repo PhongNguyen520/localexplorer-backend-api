@@ -12,5 +12,7 @@ namespace LocalExplorer.Core.Store
 		public const string SuccessMessageRegister = "Account is created.";
 		public const string SuccessMessageConfirmEmail = "Email is confirmed.";
 		public const string SuccessMessageCreate = "Create successful.";
+		public const string SuccessMessageResetPassword = "Your password has been reset successfully.";
+		public const string SuccessMessagePasswordResetLinkSent = "A password reset link has been sent to your email.";
 	}
 }
