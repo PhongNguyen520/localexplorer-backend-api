@@ -37,7 +37,7 @@ namespace LocalExplorer.Api.Controllers
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Lỗi xảy ra khi đăng ký tài khoản.");
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
@@ -58,7 +58,7 @@ namespace LocalExplorer.Api.Controllers
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Lỗi xảy ra khi đăng ký tài khoản.");
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
@@ -69,7 +69,7 @@ namespace LocalExplorer.Api.Controllers
 			try
 			{
 				var result = await _businessService.GetBusinessDetail(id);
-				return BaseResponse<GetBusinessDetailResponse>.OkResponse(result, "Successful");
+				return BaseResponse<GetBusinessDetailResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{
@@ -78,7 +78,7 @@ namespace LocalExplorer.Api.Controllers
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Lỗi xảy ra khi lấy dữ liệu.");
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
 				return StatusCode(500, BaseResponse<GetBusinessDetailResponse>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
@@ -89,7 +89,7 @@ namespace LocalExplorer.Api.Controllers
 			try
 			{
 				var result = await _businessService.GetListBusinessByLocation(request);
-				return BaseResponse<BasePaginatedList<GetBusinessByLocationResponse>>.OkResponse(result, "Successful");
+				return BaseResponse<BasePaginatedList<GetBusinessByLocationResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{
@@ -98,7 +98,7 @@ namespace LocalExplorer.Api.Controllers
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Lỗi xảy ra khi lấy dữ liệu.");
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}

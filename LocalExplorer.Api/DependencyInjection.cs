@@ -1,16 +1,18 @@
-﻿using LocalExplorer.Repositories.Context;
+﻿using LocalExplorer.Core.Base;
+using LocalExplorer.Core.Store;
+using LocalExplorer.Repositories.Context;
 using LocalExplorer.Repositories.Entities;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Net;
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 
 namespace LocalExplorer.Api
 {
@@ -37,9 +39,9 @@ namespace LocalExplorer.Api
 				"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+";
 				options.User.RequireUniqueEmail = true;
 
-				//Config SigIn
+				//Config SingIn
 				options.SignIn.RequireConfirmedPhoneNumber = false;
-				options.SignIn.RequireConfirmedEmail = false;
+				options.SignIn.RequireConfirmedEmail = true;
 
 			})
 			.AddEntityFrameworkStores<DatabaseContext>()
@@ -84,10 +86,28 @@ namespace LocalExplorer.Api
 						}
 						return Task.CompletedTask;
 					},
-					OnAuthenticationFailed = context =>
+					OnChallenge = async context =>
 					{
+						context.HandleResponse();
+
 						context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-						return Task.CompletedTask;
+						context.Response.ContentType = "application/json";
+
+						var response = BaseResponse<string>.FailResponse(ErrorMessages.ErrorMessageUnauthorized, HttpStatusCode.Unauthorized);
+						var json = JsonSerializer.Serialize(response);
+
+						await context.Response.WriteAsync(json);
+					},
+
+					OnForbidden = async context =>
+					{
+						context.Response.StatusCode = StatusCodes.Status403Forbidden;
+						context.Response.ContentType = "application/json";
+
+						var response = BaseResponse<string>.FailResponse(ErrorMessages.ErrorMessageNoPermission, HttpStatusCode.Forbidden);
+						var json = JsonSerializer.Serialize(response);
+
+						await context.Response.WriteAsync(json);
 					}
 				};
 			})
@@ -151,7 +171,7 @@ namespace LocalExplorer.Api
 			{
 				options.AddPolicy("AllowSpecificOrigins", policy =>
 				{
-					policy.WithOrigins("http://localhost:3000", "https://affiliate-networking.vercel.app")
+					policy.WithOrigins("http://localhost:3000")
 						  .AllowAnyMethod()
 						  .AllowAnyHeader()
 						  .AllowCredentials();
