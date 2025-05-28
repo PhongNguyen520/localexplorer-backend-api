@@ -39,8 +39,6 @@ namespace LocalExplorer.Core.Store
 		public const string ErrorMessageUserCreationFailed = "There was an error while creating the user.";
 		public const string ErrorMessageWeakPassword = "The password is too weak. It must be at least 8 characters long and contain uppercase, lowercase letters, a special character, and a number.";
 		public const string ErrorMessageInvalidEmail = "The email is invalid or not confirmed.";
-		public const string ErrorMessagePasswordResetLinkSent = "A password reset link has been sent to your email.";
-		public const string ErrorMessagePasswordResetSuccess = "Your password has been reset successfully.";
 		public const string ErrorMessageResetPasswordError = "There was an error resetting the password.";
 		public const string ErrorMessageEmailConfirmedSuccess = "Your email has been successfully confirmed.";
 		public const string ErrorMessageEmailConfirmationError = "There was an error confirming your email.";
