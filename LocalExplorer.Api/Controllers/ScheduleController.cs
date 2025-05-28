@@ -42,16 +42,16 @@ namespace LocalExplorer.Api.Controllers
 
 
 		/// <summary>
-		/// Traveler get their's all schedules
+		/// Traveler get their's all schedules. FromQuery type.
 		/// </summary>
 		/// <returns></returns>
 		[HttpGet("get-schedule-history")]
-		public async Task<ActionResult<BaseResponse<List<GetScheduleHistoryResponse>>>> GetListScheduleHistory()
+		public async Task<ActionResult<BaseResponse<BasePaginatedList<GetScheduleHistoryResponse>>>> GetListScheduleHistory([FromQuery] int index = 1, [FromQuery] int pageSize = 10)
 		{
 			try
 			{
-				var result = await _scheduleService.GetScheduleHistory();
-				return BaseResponse<List<GetScheduleHistoryResponse>>.OkResponse(result, "Sucessful");
+				var result = await _scheduleService.GetScheduleHistory(index, pageSize);
+				return BaseResponse<BasePaginatedList<GetScheduleHistoryResponse>>.OkResponse(result, "Sucessful");
 			}
 			catch (BaseException ex)
 			{
