@@ -60,6 +60,7 @@ namespace LocalExplorer.Services.Mapping
 			#endregion
 
 
+
 			#region Schedule Map
 			CreateMap<Schedule, CreateBusinessRequest>().ReverseMap();
 			CreateMap<CreateDayRequest, Day>()

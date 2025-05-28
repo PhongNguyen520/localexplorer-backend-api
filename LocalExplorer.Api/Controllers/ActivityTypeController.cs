@@ -3,12 +3,14 @@ using LocalExplorer.Services.DTOs.ActivityDTO;
 using LocalExplorer.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Net;
 
 namespace LocalExplorer.Api.Controllers
 {
 	[Route("api/activity-type")]
 	[ApiController]
+	[EnableRateLimiting("fixed")]
 	public class ActivityTypeController : ControllerBase
 	{
 		private readonly IActivityTypeService _activityTypeService;
