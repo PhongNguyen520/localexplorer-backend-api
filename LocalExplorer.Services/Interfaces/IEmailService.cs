@@ -4,5 +4,6 @@
 	{
 		Task SendEmailConfirmationAsync(string destMail);
 		Task SendPasswordRecoveryEmailAsync(string destMail);
+		Task SendEmailWelcomeUserAsync(string destMail);
 	}
 }

@@ -1,10 +1,14 @@
+using LocalExplorer.Api.Middlewares;
+using LocalExplorer.Core.Base;
 using LocalExplorer.Core.Utils;
 using LocalExplorer.Repositories;
 using LocalExplorer.Repositories.Context;
 using LocalExplorer.Services;
 using LocalExplorer.Services.ServiceSettings;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using System.Net;
 using System.Threading.RateLimiting;
 
 namespace LocalExplorer.Api
@@ -49,6 +53,30 @@ namespace LocalExplorer.Api
 				});
 			});
 
+			// Catch Model.Valid
+			builder.Services.Configure<ApiBehaviorOptions>(options =>
+			{
+				options.InvalidModelStateResponseFactory = context =>
+				{
+					var errorMessages = context.ModelState
+							.Where(e => e.Value.Errors.Count > 0)
+							.SelectMany(e => e.Value.Errors)
+							.Select(err => err.ErrorMessage)
+							.ToList();
+
+					var message = string.Join(" | ", errorMessages);
+
+					var response = BaseResponse<object>.FailResponse(message);
+
+					var result = new ObjectResult(response)
+					{
+						StatusCode = StatusCodes.Status400BadRequest
+					};
+
+					return result;
+				};
+			});
+
 
 			#region Configure 3rd party service
 			builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
@@ -72,9 +100,8 @@ namespace LocalExplorer.Api
 			}
 
 			app.UseHttpsRedirection();
-
+			app.UseAuthentication();
 			app.UseAuthorization();
-
 
 			app.MapControllers();
 

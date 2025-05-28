@@ -8,11 +8,12 @@ namespace LocalExplorer.Core.Store
 {
 	public static class SuccessMessages
 	{
-		public const string SuccessMessageLogin = "Login successful.";
-		public const string SuccessMessageRegister = "Account is created.";
-		public const string SuccessMessageConfirmEmail = "Email is confirmed.";
-		public const string SuccessMessageCreate = "Create successful.";
-		public const string SuccessMessageResetPassword = "Your password has been reset successfully.";
-		public const string SuccessMessagePasswordResetLinkSent = "A password reset link has been sent to your email.";
+		public const string SuccessMessageTaskCompleted = "Thành công";
+		public const string SuccessMessageLogin = "Đăng nhập thành công.";
+		public const string SuccessMessageRegister = "Tài khoản đã được tạo.";
+		public const string SuccessMessageConfirmEmail = "Email đã được xác thực.";
+		public const string SuccessMessageCreate = "Tạo thành công.";
+		public const string SuccessMessageResetPassword = "Mật khẩu của bạn đã đổi thành công";
+		public const string SuccessMessagePasswordResetLinkSent = "Đường dẫn thay mật khẩu đã được gửi vào email của bạn.";
 	}
 }

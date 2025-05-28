@@ -5,6 +5,7 @@ using LocalExplorer.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using System.Net;
 namespace LocalExplorer.Api.Controllers
 {
@@ -209,7 +210,7 @@ namespace LocalExplorer.Api.Controllers
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Lỗi xảy ra khi đăng nhập tài khoản.");
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
 				return StatusCode(500, BaseResponse<AuthenResponse>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}

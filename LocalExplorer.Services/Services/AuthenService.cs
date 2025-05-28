@@ -31,24 +31,24 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> Register(RegisterRequest request)
 		{
+			#region Duplicate Check
+
+			User? user = await _userManager.FindByEmailAsync(request.Email);
+
+			if (user != null)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageEmailTaken);
+			}
+
+			if (await _userManager.Users.AnyAsync(u => u.PhoneNumber == request.PhoneNumber))
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessagePhoneTaken);
+			}
+			#endregion
+
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				#region Duplicate Check
-
-				User? user = await _userManager.FindByEmailAsync(request.Email);
-
-				if (user != null)
-				{
-					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageEmailTaken);
-				}
-
-				if (await _userManager.Users.AnyAsync(u => u.PhoneNumber == request.PhoneNumber))
-				{
-					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessagePhoneTaken);
-				}
-				#endregion
-
 				User? newUser = _mapper.Map<User>(request);
 
 				newUser.Status = UserStatus.Active.ToString();
@@ -75,7 +75,7 @@ namespace LocalExplorer.Services.Services
 				}
 				else
 				{
-					var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+					var errors = string.Join(" | ", result.Errors.Select(e => e.Description));
 					throw new BaseException(HttpStatusCode.BadRequest.ToString(), errors);
 				}
 				await _unitOfWork.SaveAsync();
@@ -105,6 +105,11 @@ namespace LocalExplorer.Services.Services
 				if (user.Status != UserStatus.Active.ToString())
 				{
 					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageUserIsUnactive);
+				}
+
+				if (!user.EmailConfirmed)
+				{
+					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidEmail);
 				}
 
 				SignInResult result = await _signInManager.PasswordSignInAsync(loginModel.Email, loginModel.Password, false, false);
@@ -139,7 +144,7 @@ namespace LocalExplorer.Services.Services
 						?? throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageUserNotFound);
 			if (user.EmailConfirmed == true)
 			{
-				throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageEmailConfirmedSuccess);
+				throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageEmailConfirmed);
 			}
 
 			var result = await _userManager.ConfirmEmailAsync(user, request.Token);
@@ -245,6 +250,8 @@ namespace LocalExplorer.Services.Services
 						var errors = string.Join(", ", identityResult.Errors.Select(e => e.Description));
 						throw new BaseException(HttpStatusCode.BadRequest.ToString(), errors);
 					}
+
+					await _emailService.SendEmailWelcomeUserAsync(user.Email);
 
 					await _unitOfWork.SaveAsync();
 					_unitOfWork.CommitTransaction();

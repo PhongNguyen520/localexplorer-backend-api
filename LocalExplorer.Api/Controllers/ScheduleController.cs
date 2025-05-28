@@ -51,7 +51,7 @@ namespace LocalExplorer.Api.Controllers
 			try
 			{
 				var result = await _scheduleService.GetScheduleHistory(index, pageSize);
-				return BaseResponse<BasePaginatedList<GetScheduleHistoryResponse>>.OkResponse(result, "Sucessful");
+				return BaseResponse<BasePaginatedList<GetScheduleHistoryResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{
