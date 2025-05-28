@@ -1,8 +1,11 @@
-﻿using LocalExplorer.Services.DTOs.BusinessDTO;
+﻿using LocalExplorer.Services.DTOs.ActivityDTO;
+using LocalExplorer.Services.DTOs.BusinessDTO;
+using LocalExplorer.Services.DTOs.DayDTO;
 using LocalExplorer.Services.DTOs.EventDTO;
 using LocalExplorer.Services.DTOs.FeedbackDTO;
 using LocalExplorer.Services.DTOs.LocationDTO;
 using LocalExplorer.Services.DTOs.PricingPlanDTO;
+using LocalExplorer.Services.DTOs.ScheduleDTO;
 using LocalExplorer.Services.DTOs.ServiceTypeDTO;
 
 namespace LocalExplorer.Services.Mapping
@@ -56,7 +59,18 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap<GetPricingPlanRequest, PricingPlan>().ReverseMap();
 			#endregion
 
-			
+			#region Schedule Map
+			CreateMap<Schedule, CreateBusinessRequest>().ReverseMap();
+			CreateMap<CreateDayRequest, Day>()
+				.ForMember(dest => dest.Activities, opt => opt.MapFrom(src => src.Activities))
+				.ReverseMap();
+			CreateMap<Activity, CreateActivityRequest>().ReverseMap();
+			CreateMap<Schedule, GetScheduleHistoryResponse>() .ReverseMap();
+			#endregion
+
+			#region Activity Map
+			CreateMap<ActivityType, GetActivityTypeResponse>().ReverseMap();
+			#endregion
 		}
 	}
 }

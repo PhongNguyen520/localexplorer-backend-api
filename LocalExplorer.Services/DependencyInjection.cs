@@ -24,6 +24,8 @@ namespace LocalExplorer.Services
 			services.AddScoped<IBusinessProfileService, BusinessProfileService>();
 			services.AddScoped<IPricingPlanService, PricingPlanService>();
 			services.AddScoped<IPayOSService, PayOSService>();
+			services.AddScoped<IScheduleService, ScheduleService>();
+			services.AddScoped<IActivityTypeService, ActivityTypeService>();	
 		}
 
 		public static void AddAutoMapperConfig(this IServiceCollection services)

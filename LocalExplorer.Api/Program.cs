@@ -3,8 +3,9 @@ using LocalExplorer.Repositories;
 using LocalExplorer.Repositories.Context;
 using LocalExplorer.Services;
 using LocalExplorer.Services.ServiceSettings;
-using Microsoft.AspNetCore.Http.Json;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.RateLimiting;
 
 namespace LocalExplorer.Api
 {
@@ -36,6 +37,18 @@ namespace LocalExplorer.Api
 
 			builder.Services.AddHttpContextAccessor();
 
+			builder.Services.AddRateLimiter(options =>
+			{
+				options.AddFixedWindowLimiter("fixed", opt =>
+				{
+					opt.PermitLimit = 4;
+					opt.Window = TimeSpan.FromSeconds(10);
+					opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+					opt.QueueLimit = 2;
+					opt.AutoReplenishment = true;
+				});
+			});
+
 
 			#region Configure 3rd party service
 			builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
@@ -64,6 +77,10 @@ namespace LocalExplorer.Api
 
 
 			app.MapControllers();
+
+			
+			app.UseRateLimiter();
+			//app.UseFixedLimit();
 
 			using (var scope = app.Services.CreateScope())
 			{
