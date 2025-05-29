@@ -1,4 +1,5 @@
 ﻿using LocalExplorer.Core.Base;
+using LocalExplorer.Core.Store;
 using LocalExplorer.Services.DTOs.ActivityDTO;
 using LocalExplorer.Services.Interfaces;
 using Microsoft.AspNetCore.Http;
@@ -32,17 +33,17 @@ namespace LocalExplorer.Api.Controllers
 			try
 			{
 				var result = await _activityTypeService.GetListActivityType();
-				return BaseResponse<List<GetActivityTypeResponse>>.OkResponse(result, "Successful");
+				return BaseResponse<List<GetActivityTypeResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{
 				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
-				return BadRequest(BaseResponse<List<GetActivityTypeResponse>>.FailResponse(ex.ErrorMessage.ToString()));
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Lỗi xảy ra khi laáy dữ liệu.");
-				return StatusCode(500, BaseResponse<List<GetActivityTypeResponse>>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
 	}

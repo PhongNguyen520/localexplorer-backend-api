@@ -39,7 +39,7 @@ namespace LocalExplorer.Api.Controllers
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Lỗi xảy ra khi tạo gói hội viên.");
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
@@ -50,7 +50,7 @@ namespace LocalExplorer.Api.Controllers
 			try
 			{
 				var result = await _pricingPlanService.GetPricingPlanRequests();
-				return BaseResponse<List<GetPricingPlanRequest>>.OkResponse(result, SuccessMessages.SuccessMessageCreate);
+				return BaseResponse<List<GetPricingPlanRequest>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{
@@ -59,7 +59,7 @@ namespace LocalExplorer.Api.Controllers
 			}
 			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Lỗi xảy ra khi lấy danh sách gói hội viên.");
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
@@ -73,7 +73,7 @@ namespace LocalExplorer.Api.Controllers
 			try
 			{
 				var result = await _pricingPlanService.GetPricingPlanByRole();
-				return BaseResponse<List<GetPricingPlanRequest>>.OkResponse(result, SuccessMessages.SuccessMessageCreate);
+				return BaseResponse<List<GetPricingPlanRequest>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (UnauthorizedAccessException ex)
 			{

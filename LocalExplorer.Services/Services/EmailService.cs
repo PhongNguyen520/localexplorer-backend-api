@@ -3,17 +3,20 @@ using Microsoft.Extensions.Options;
 using MailKit.Net.Smtp;
 using MimeKit;
 using System.Web;
+using Microsoft.AspNetCore.Identity;
 namespace LocalExplorer.Services.Services
 {
 	public class EmailService : IEmailService
 	{
 		private readonly MailSettings _mailSettings;
 		private readonly UserManager<User> _userManager;
+        private readonly IUserAgentService _userAgentService;
 
-		public EmailService(IOptions<MailSettings> mailSettings, UserManager<User> userManager)
+		public EmailService(IOptions<MailSettings> mailSettings, UserManager<User> userManager, IUserAgentService userAgentService)
 		{
 			_mailSettings = mailSettings.Value;
 			_userManager = userManager;
+			_userAgentService = userAgentService;
 		}
 
 		public async Task SendEmailConfirmationAsync(string destMail)
@@ -25,6 +28,26 @@ namespace LocalExplorer.Services.Services
 			var encodedEmail = HttpUtility.UrlEncode(user!.Email);
 			var emailConfirmationLink = $"{_mailSettings.ConfirmLink}?Email={encodedEmail}&Token={encodedToken}";
 			var body = GenerateEmailConfirmationHtml(user, emailConfirmationLink);
+
+			await SendEmailAsync(destMail, subject, body);
+		}
+
+		public async Task SendPasswordRecoveryEmailAsync(string destMail)
+		{
+			var user = await _userManager.FindByEmailAsync(destMail);
+			var subject = $"LOCAL EXPLORER PASSWORD RECOVERY FOR ACCOUNT {destMail}";
+			var token = await _userManager.GeneratePasswordResetTokenAsync(user!);
+			var encodedToken = HttpUtility.UrlEncode(token);
+			var passwordResetLink = $"{_mailSettings.ResetPasswordLink}?Email={user!.Email}&Token={encodedToken}";
+			var body = GeneratePasswordRecoveryHtml(user!, passwordResetLink);
+			await SendEmailAsync(destMail, subject, body);
+		}
+
+		public async Task SendEmailWelcomeUserAsync(string destMail)
+		{
+			var user = await _userManager.FindByEmailAsync(destMail);
+			var subject = $"WELCOME TO LOCAL EXPLORER";
+			var body = GenerateLoginByGoogleHtml(user);
 
 			await SendEmailAsync(destMail, subject, body);
 		}
@@ -234,7 +257,7 @@ namespace LocalExplorer.Services.Services
 																<div class=""alignment"" align=""center"">
 																	<table class=""social-table"" width=""72px"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; display: inline-block;"">
 																		<tr>
-																			<td style=""padding:0 2px 0 2px;""><a href=""https://www.facebook.com/"" target=""_blank""><img src=""https://app-rsrc.getbee.io/public/resources/social-networks-icon-sets/t-only-logo-dark-gray/facebook@2x.png"" width=""32"" height=""auto"" alt=""facebook"" title=""facebook"" style=""display: block; height: auto; border: 0;""></a></td>
+																			<td style=""padding:0 2px 0 2px;""><a href=""https://www.facebook.com/profile.php?id=61560017073626"" target=""_blank""><img src=""https://app-rsrc.getbee.io/public/resources/social-networks-icon-sets/t-only-logo-dark-gray/facebook@2x.png"" width=""32"" height=""auto"" alt=""facebook"" title=""facebook"" style=""display: block; height: auto; border: 0;""></a></td>
 																			<td style=""padding:0 2px 0 2px;""><a href=""https://www.instagram.com/"" target=""_blank""><img src=""https://app-rsrc.getbee.io/public/resources/social-networks-icon-sets/t-only-logo-dark-gray/instagram@2x.png"" width=""32"" height=""auto"" alt=""instagram"" title=""instagram"" style=""display: block; height: auto; border: 0;""></a></td>
 																		</tr>
 																	</table>
@@ -261,7 +284,7 @@ namespace LocalExplorer.Services.Services
 													<table class=""heading_block block-1"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
 														<tr>
 															<td class=""pad"" style=""padding-bottom:10px;padding-top:10px;text-align:center;width:100%;"">
-																<h1 style=""margin: 0; color: #393d47; direction: ltr; font-family: 'Playfair Display', Georgia, serif; font-size: 38px; font-weight: 400; letter-spacing: normal; line-height: 120%; text-align: center; margin-top: 0; margin-bottom: 0; mso-line-height-alt: 45.6px;""><span class=""tinyMce-placeholder"" style=""word-break: break-word;"">Confirm Your Email!&nbsp;</span></h1>
+																<h1 style=""margin: 0; color: #393d47; direction: ltr; font-family: 'Playfair Display', Georgia, serif; font-size: 38px; font-weight: 400; letter-spacing: normal; line-height: 120%; text-align: center; margin-top: 0; margin-bottom: 0; mso-line-height-alt: 45.6px;""><span class=""tinyMce-placeholder"" style=""word-break: break-word;"">Xác thực Email!&nbsp;</span></h1>
 															</td>
 														</tr>
 													</table>
@@ -278,7 +301,7 @@ namespace LocalExplorer.Services.Services
 														<tr>
 															<td class=""pad"" style=""padding-bottom:10px;padding-top:20px;"">
 																<div style=""color:#393d47;direction:ltr;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;font-weight:400;letter-spacing:0px;line-height:150%;text-align:center;mso-line-height-alt:24px;"">
-																	<p style=""margin: 0;"">We're excited to have you on board! Before we get started, we need you to confirm your email. This ensures that you'll receive all our exclusive offers and updates.</p>
+																	<p style=""margin: 0;"">Chúng tôi rất vui khi có bạn đồng hành! Trước khi bắt đầu, vui lòng xác nhận địa chỉ email của bạn. Việc này giúp đảm bảo bạn sẽ nhận được đầy đủ các ưu đãi độc quyền và những cập nhật mới nhất từ chúng tôi.</p>
 																</div>
 															</td>
 														</tr>
@@ -291,7 +314,7 @@ namespace LocalExplorer.Services.Services
 <w:anchorlock/>
 <v:textbox inset=""0px,0px,0px,0px"">
 <center dir=""false"" style=""color:#ffffff;font-family:Tahoma, sans-serif;font-size:16px"">
-<![endif]--><a href={emailConfirmationLink} target=""_blank"" style=""background-color:#4d4997;border-bottom:1px solid #4D4997;border-left:1px solid #4D4997;border-radius:0px;border-right:1px solid #4D4997;border-top:1px solid #4D4997;color:#ffffff;display:inline-block;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;font-weight:400;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;""><span style=""word-break: break-word; padding-left: 20px; padding-right: 20px; font-size: 16px; display: inline-block; letter-spacing: normal;""><span style=""word-break: break-word; line-height: 32px;"">Confirm</span></span></a><!--[if mso]></center></v:textbox></v:roundrect><![endif]--></div>
+<![endif]--><a href={emailConfirmationLink} target=""_blank"" style=""background-color:#4d4997;border-bottom:1px solid #4D4997;border-left:1px solid #4D4997;border-radius:0px;border-right:1px solid #4D4997;border-top:1px solid #4D4997;color:#ffffff;display:inline-block;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;font-weight:400;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;""><span style=""word-break: break-word; padding-left: 20px; padding-right: 20px; font-size: 16px; display: inline-block; letter-spacing: normal;""><span style=""word-break: break-word; line-height: 32px;"">Xác thực</span></span></a><!--[if mso]></center></v:textbox></v:roundrect><![endif]--></div>
 															</td>
 														</tr>
 													</table>
@@ -315,57 +338,6 @@ namespace LocalExplorer.Services.Services
 														<tr>
 															<td class=""pad"" style=""padding-bottom:10px;padding-top:10px;text-align:center;width:100%;"">
 																<h2 style=""margin: 0; color: #393d47; direction: ltr; font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 400; letter-spacing: normal; line-height: 120%; text-align: left; margin-top: 0; margin-bottom: 0; mso-line-height-alt: 36px;""><span class=""tinyMce-placeholder"" style=""word-break: break-word;"">Download Our App</span></h2>
-															</td>
-														</tr>
-													</table>
-												</td>
-											</tr>
-										</tbody>
-									</table>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-					<table class=""row row-4"" align=""center"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
-						<tbody>
-							<tr>
-								<td>
-									<table class=""row-content stack"" align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #eeeeee; border-left: 20px solid #FFFFFF; border-radius: 0; border-right: 20px solid #FFFFFF; color: #000000; width: 620px; margin: 0 auto;"" width=""620"">
-										<tbody>
-											<tr>
-												<td class=""column column-1"" width=""41.666666666666664%"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; padding-bottom: 5px; padding-left: 20px; padding-right: 20px; padding-top: 5px; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;"">
-													<table class=""image_block block-1"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
-														<tr>
-															<td class=""pad"" style=""width:100%;"">
-																<div class=""alignment"" align=""center"" style=""line-height:10px"">
-																	<div style=""max-width: 201.667px;""><img src=""https://d1oco4z2z1fhwp.cloudfront.net/templates/default/8146/download_app.png"" style=""display: block; height: auto; border: 0; width: 100%;"" width=""201.667"" alt=""Download our app"" title=""Download our app"" height=""auto""></div>
-																</div>
-															</td>
-														</tr>
-													</table>
-												</td>
-												<td class=""column column-2"" width=""58.333333333333336%"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; padding-bottom: 5px; padding-left: 20px; padding-right: 20px; padding-top: 5px; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;"">
-													<table class=""button_block block-1"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
-														<tr>
-															<td class=""pad"" style=""padding-top:20px;text-align:center;"">
-																<div class=""alignment"" align=""center""><!--[if mso]>
-<v:roundrect xmlns:v=""urn:schemas-microsoft-com:vml"" xmlns:w=""urn:schemas-microsoft-com:office:word"" href=""https://example.com"" style=""height:59px;width:298px;v-text-anchor:middle;"" arcsize=""0%"" strokeweight=""0.75pt"" strokecolor=""#4D4997"" fill=""false"">
-<w:anchorlock/>
-<v:textbox inset=""0px,0px,0px,0px"">
-<center dir=""false"" style=""color:#4d4997;font-family:Tahoma, sans-serif;font-size:16px"">
-<![endif]--><a href=""https://example.com"" target=""_blank"" style=""background-color:transparent;border-bottom:1px solid #4D4997;border-left:1px solid #4D4997;border-radius:0px;border-right:1px solid #4D4997;border-top:1px solid #4D4997;color:#4d4997;display:block;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;font-weight:400;mso-border-alt:none;padding-bottom:10px;padding-top:10px;text-align:center;text-decoration:none;width:100%;word-break:keep-all;""><span style=""word-break: break-word; padding-left: 20px; padding-right: 20px; font-size: 16px; display: inline-block; letter-spacing: normal;""><span style=""word-break: break-word;"">Download <span style=""word-break: break-word; line-height: 19.2px;"" data-mce-style>on </span></span><span style=""word-break: break-word;""><br><span style=""word-break: break-word; line-height: 19.2px;"" data-mce-style>AppStore</span></span></span></a><!--[if mso]></center></v:textbox></v:roundrect><![endif]--></div>
-															</td>
-														</tr>
-													</table>
-													<table class=""button_block block-2"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
-														<tr>
-															<td class=""pad"" style=""padding-top:20px;text-align:center;"">
-																<div class=""alignment"" align=""center""><!--[if mso]>
-<v:roundrect xmlns:v=""urn:schemas-microsoft-com:vml"" xmlns:w=""urn:schemas-microsoft-com:office:word"" href=""https://example.com"" style=""height:59px;width:298px;v-text-anchor:middle;"" arcsize=""0%"" strokeweight=""0.75pt"" strokecolor=""#4D4997"" fill=""false"">
-<w:anchorlock/>
-<v:textbox inset=""0px,0px,0px,0px"">
-<center dir=""false"" style=""color:#4d4997;font-family:Tahoma, sans-serif;font-size:16px"">
-<![endif]--><a href=""https://example.com"" target=""_blank"" style=""background-color:transparent;border-bottom:1px solid #4D4997;border-left:1px solid #4D4997;border-radius:0px;border-right:1px solid #4D4997;border-top:1px solid #4D4997;color:#4d4997;display:block;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;font-weight:400;mso-border-alt:none;padding-bottom:10px;padding-top:10px;text-align:center;text-decoration:none;width:100%;word-break:keep-all;""><span style=""word-break: break-word; padding-left: 20px; padding-right: 20px; font-size: 16px; display: inline-block; letter-spacing: normal;""><span style=""word-break: break-word; line-height: 19.2px;"">Download on</span><span style=""word-break: break-word; line-height: 19.2px;""><br>GooglePlay</span></span></a><!--[if mso]></center></v:textbox></v:roundrect><![endif]--></div>
 															</td>
 														</tr>
 													</table>
@@ -449,7 +421,6 @@ namespace LocalExplorer.Services.Services
 																<table class=""icons-inner"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; display: inline-block; padding-left: 0px; padding-right: 0px;"" cellpadding=""0"" cellspacing=""0"" role=""presentation""><!--<![endif]-->
 																	<tr>
 																		<td style=""vertical-align: middle; text-align: center; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 6px;""><a href=""http://designedwithbeefree.com/"" target=""_blank"" style=""text-decoration: none;""><img class=""icon"" alt=""Beefree Logo"" src=""https://d1oco4z2z1fhwp.cloudfront.net/assets/Beefree-logo.png"" height=""auto"" width=""34"" align=""center"" style=""display: block; height: auto; margin: 0 auto; border: 0;""></a></td>
-																		<td style=""font-family: 'Inter', sans-serif; font-size: 15px; font-weight: undefined; color: #1e0e4b; vertical-align: middle; letter-spacing: undefined; text-align: center; line-height: normal;""><a href=""http://designedwithbeefree.com/"" target=""_blank"" style=""color: #1e0e4b; text-decoration: none;"">Designed with Beefree</a></td>
 																	</tr>
 																</table>
 															</td>
@@ -470,6 +441,1048 @@ namespace LocalExplorer.Services.Services
 </body>
 
 </html>";
+			result.Append(header);
+			result.Append(body);
+
+			return result.ToString();
+		}
+
+		private string GeneratePasswordRecoveryHtml(User user, string passwordResetLink)
+		{
+			var clientInfo = _userAgentService.GetClientInfo();
+			var result = new StringBuilder();
+
+			var header =
+				$@"<!DOCTYPE html PUBLIC ""-//W3C//DTD XHTML 1.0 Transitional//EN"" ""http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"">
+<html xmlns=""http://www.w3.org/1999/xhtml"">
+  <head>
+    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"" />
+    <meta name=""x-apple-disable-message-reformatting"" />
+    <meta http-equiv=""Content-Type"" content=""text/html; charset=UTF-8"" />
+    <meta name=""color-scheme"" content=""light dark"" />
+    <meta name=""supported-color-schemes"" content=""light dark"" />
+    <title></title>
+    <style type=""text/css"" rel=""stylesheet"" media=""all"">
+    /* Base ------------------------------ */
+    
+    @import url(""https://fonts.googleapis.com/css?family=Nunito+Sans:400,700&display=swap"");
+    body {{
+      width: 100% !important;
+      height: 100%;
+      margin: 0;
+      -webkit-text-size-adjust: none;
+    }}
+    
+    a {{
+      color: #3869D4;
+    }}
+    
+    a img {{
+      border: none;
+    }}
+    
+    td {{
+      word-break: break-word;
+    }}
+    
+    .preheader {{
+      display: none !important;
+      visibility: hidden;
+      mso-hide: all;
+      font-size: 1px;
+      line-height: 1px;
+      max-height: 0;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+    }}
+    /* Type ------------------------------ */
+    
+    body,
+    td,
+    th {{
+      font-family: ""Nunito Sans"", Helvetica, Arial, sans-serif;
+    }}
+    
+    h1 {{
+      margin-top: 0;
+      color: #333333;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: left;
+    }}
+    
+    h2 {{
+      margin-top: 0;
+      color: #333333;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: left;
+    }}
+    
+    h3 {{
+      margin-top: 0;
+      color: #333333;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+    }}
+    
+    td,
+    th {{
+      font-size: 16px;
+    }}
+    
+    p,
+    ul,
+    ol,
+    blockquote {{
+      margin: .4em 0 1.1875em;
+      font-size: 16px;
+      line-height: 1.625;
+    }}
+    
+    p.sub {{
+      font-size: 13px;
+    }}
+    /* Utilities ------------------------------ */
+    
+    .align-right {{
+      text-align: right;
+    }}
+    
+    .align-left {{
+      text-align: left;
+    }}
+    
+    .align-center {{
+      text-align: center;
+    }}
+    
+    .u-margin-bottom-none {{
+      margin-bottom: 0;
+    }}
+    /* Buttons ------------------------------ */
+    
+    .button {{
+      background-color: #3869D4;
+      border-top: 10px solid #3869D4;
+      border-right: 18px solid #3869D4;
+      border-bottom: 10px solid #3869D4;
+      border-left: 18px solid #3869D4;
+      display: inline-block;
+      color: #FFF;
+      text-decoration: none;
+      border-radius: 3px;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.16);
+      -webkit-text-size-adjust: none;
+      box-sizing: border-box;
+    }}
+    
+    .button--green {{
+      background-color: #22BC66;
+      border-top: 10px solid #22BC66;
+      border-right: 18px solid #22BC66;
+      border-bottom: 10px solid #22BC66;
+      border-left: 18px solid #22BC66;
+    }}
+    
+    .button--red {{
+      background-color: #FF6136;
+      border-top: 10px solid #FF6136;
+      border-right: 18px solid #FF6136;
+      border-bottom: 10px solid #FF6136;
+      border-left: 18px solid #FF6136;
+    }}
+    
+    @media only screen and (max-width: 500px) {{
+      .button {{
+        width: 100% !important;
+        text-align: center !important;
+      }}
+    }}
+    /* Attribute list ------------------------------ */
+    
+    .attributes {{
+      margin: 0 0 21px;
+    }}
+    
+    .attributes_content {{
+      background-color: #F4F4F7;
+      padding: 16px;
+    }}
+    
+    .attributes_item {{
+      padding: 0;
+    }}
+    /* Related Items ------------------------------ */
+    
+    .related {{
+      width: 100%;
+      margin: 0;
+      padding: 25px 0 0 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    
+    .related_item {{
+      padding: 10px 0;
+      color: #CBCCCF;
+      font-size: 15px;
+      line-height: 18px;
+    }}
+    
+    .related_item-title {{
+      display: block;
+      margin: .5em 0 0;
+    }}
+    
+    .related_item-thumb {{
+      display: block;
+      padding-bottom: 10px;
+    }}
+    
+    .related_heading {{
+      border-top: 1px solid #CBCCCF;
+      text-align: center;
+      padding: 25px 0 10px;
+    }}
+    /* Discount Code ------------------------------ */
+    
+    .discount {{
+      width: 100%;
+      margin: 0;
+      padding: 24px;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      background-color: #F4F4F7;
+      border: 2px dashed #CBCCCF;
+    }}
+    
+    .discount_heading {{
+      text-align: center;
+    }}
+    
+    .discount_body {{
+      text-align: center;
+      font-size: 15px;
+    }}
+    /* Social Icons ------------------------------ */
+    
+    .social {{
+      width: auto;
+    }}
+    
+    .social td {{
+      padding: 0;
+      width: auto;
+    }}
+    
+    .social_icon {{
+      height: 20px;
+      margin: 0 8px 10px 8px;
+      padding: 0;
+    }}
+    /* Data table ------------------------------ */
+    
+    .purchase {{
+      width: 100%;
+      margin: 0;
+      padding: 35px 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    
+    .purchase_content {{
+      width: 100%;
+      margin: 0;
+      padding: 25px 0 0 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    
+    .purchase_item {{
+      padding: 10px 0;
+      color: #51545E;
+      font-size: 15px;
+      line-height: 18px;
+    }}
+    
+    .purchase_heading {{
+      padding-bottom: 8px;
+      border-bottom: 1px solid #EAEAEC;
+    }}
+    
+    .purchase_heading p {{
+      margin: 0;
+      color: #85878E;
+      font-size: 12px;
+    }}
+    
+    .purchase_footer {{
+      padding-top: 15px;
+      border-top: 1px solid #EAEAEC;
+    }}
+    
+    .purchase_total {{
+      margin: 0;
+      text-align: right;
+      font-weight: bold;
+      color: #333333;
+    }}
+    
+    .purchase_total--label {{
+      padding: 0 15px 0 0;
+    }}
+    
+    body {{
+      background-color: #F2F4F6;
+      color: #51545E;
+    }}
+    
+    p {{
+      color: #51545E;
+    }}
+    
+    .email-wrapper {{
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      background-color: #F2F4F6;
+    }}
+    
+    .email-content {{
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    /* Masthead ----------------------- */
+    
+    .email-masthead {{
+      padding: 25px 0;
+      text-align: center;
+    }}
+    
+    .email-masthead_logo {{
+      width: 94px;
+    }}
+    
+    .email-masthead_name {{
+      font-size: 16px;
+      font-weight: bold;
+      color: #A8AAAF;
+      text-decoration: none;
+      text-shadow: 0 1px 0 white;
+    }}
+    /* Body ------------------------------ */
+    
+    .email-body {{
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    
+    .email-body_inner {{
+      width: 570px;
+      margin: 0 auto;
+      padding: 0;
+      -premailer-width: 570px;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      background-color: #FFFFFF;
+    }}
+    
+    .email-footer {{
+      width: 570px;
+      margin: 0 auto;
+      padding: 0;
+      -premailer-width: 570px;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      text-align: center;
+    }}
+    
+    .email-footer p {{
+      color: #A8AAAF;
+    }}
+    
+    .body-action {{
+      width: 100%;
+      margin: 30px auto;
+      padding: 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      text-align: center;
+    }}
+    
+    .body-sub {{
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid #EAEAEC;
+    }}
+    
+    .content-cell {{
+      padding: 45px;
+    }}
+    /*Media Queries ------------------------------ */
+    
+    @media only screen and (max-width: 600px) {{
+      .email-body_inner,
+      .email-footer {{
+        width: 100% !important;
+      }}
+    }}
+    
+    @media (prefers-color-scheme: dark) {{
+      body,
+      .email-body,
+      .email-body_inner,
+      .email-content,
+      .email-wrapper,
+      .email-masthead,
+      .email-footer {{
+        background-color: #333333 !important;
+        color: #FFF !important;
+      }}
+      p,
+      ul,
+      ol,
+      blockquote,
+      h1,
+      h2,
+      h3,
+      span,
+      .purchase_item {{
+        color: #FFF !important;
+      }}
+      .attributes_content,
+      .discount {{
+        background-color: #222 !important;
+      }}
+      .email-masthead_name {{
+        text-shadow: none !important;
+      }}
+    }}
+    
+    :root {{
+      color-scheme: light dark;
+      supported-color-schemes: light dark;
+    }}
+    </style>
+    <!--[if mso]>
+    <style type=""text/css"">
+      .f-fallback  {{
+        font-family: Arial, sans-serif;
+      }}
+    </style>
+  <![endif]-->
+  </head>";
+
+			var body = $@" <body>
+    <span class=""preheader"">Dùng đường dẫn này để khôi phục lại mật khẩu. Đường dẫn chỉ có hiệu lực trong 24 giờ.</span>
+    <table class=""email-wrapper"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+      <tr>
+        <td align=""center"">
+          <table class=""email-content"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+            <tr>
+              <td class=""email-masthead"">
+                <a href=""https://example.com"" class=""f-fallback email-masthead_name"">
+                {_mailSettings.SenderName}
+              </a>
+              </td>
+            </tr>
+            <!-- Email Body -->
+            <tr>
+              <td class=""email-body"" width=""570"" cellpadding=""0"" cellspacing=""0"">
+                <table class=""email-body_inner"" align=""center"" width=""570"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+                  <!-- Body content -->
+                  <tr>
+                    <td class=""content-cell"">
+                      <div class=""f-fallback"">
+                        <h1>Chào {user.LastName},</h1>
+                        <p>Bạn vừa gửi yêu cầu khôi phục mật khẩu cho tài khoản {_mailSettings.SenderName} của bạn. Nhấn vào nút bên dưới để đến trang tạo mật khẩu mới. <strong>Đường dẫn chỉ có hiệu lực trong 24 giờ.</strong></p>
+                        <!-- Action -->
+                        <table class=""body-action"" align=""center"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+                          <tr>
+                            <td align=""center"">
+                              <!-- Border based button
+           https://litmus.com/blog/a-guide-to-bulletproof-buttons-in-email-design -->
+                              <table width=""100%"" border=""0"" cellspacing=""0"" cellpadding=""0"" role=""presentation"">
+                                <tr>
+                                  <td align=""center"">
+                                    <a style=""color: black; font-weight: bold"" href={passwordResetLink} class=""f-fallback button button--green"" target=""_blank"">Khôi phục mật khẩu</a>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                        <p>Về vấn đề bảo mật, yêu cầu khôi phục được gửi từ thiết bị <strong>{clientInfo.OperatingSystem}</strong> trên nền tảng <strong>{clientInfo.Browser}</strong>. Nếu bạn không yêu cầu khôi phục mật khẩu, vui lòng bỏ qua email này hoặc <a href=""{{{{support_url}}}}"">contact support</a> nếu bạn có vấn đề thắc mắc nào.</p>
+                        <p>Thân ái,
+                          <br>Đội ngũ <strong>{_mailSettings.SenderName}</strong></p>
+                        <!-- Sub copy -->
+                        <table class=""body-sub"" role=""presentation"">
+                          <tr>
+                            <td>
+                              <p class=""f-fallback sub"">Nếu bạn gặp vấn đề với nút nhấn khôi phục mật khẩu, vui lòng copy và dán đường dẫn bên dưới vào trình duyệt của bạn để liên hệ với chúng tôi.</p>
+                              <p class=""f-fallback sub"">{{{{action_url}}}}</p>
+                            </td>
+                          </tr>
+                        </table>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <table class=""email-footer"" align=""center"" width=""570"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+                  <tr>
+                    <td class=""content-cell"" align=""center"">
+                      <p class=""f-fallback sub align-center"">
+                        [Local Explorer, LLC]
+                        <br>FPT University
+                        <br>Lô E2a-7, Đường D1 Khu Công nghệ cao, P. Long Thạnh Mỹ, TP. Thủ Đức, TP. Hồ Chí Minh
+                        <br>Email: localexplorer2025@gmail.com
+                        <br>Phone: 0978300049
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>";
+
+			result.Append(header);
+			result.Append(body);
+
+			return result.ToString();
+		}
+
+		private string GenerateLoginByGoogleHtml(User user)
+		{
+			var clientInfo = _userAgentService.GetClientInfo();
+			var result = new StringBuilder();
+
+			var header =
+				$@"<!DOCTYPE html PUBLIC ""-//W3C//DTD XHTML 1.0 Transitional//EN"" ""http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"">
+<html xmlns=""http://www.w3.org/1999/xhtml"">
+  <head>
+    <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"" />
+    <meta name=""x-apple-disable-message-reformatting"" />
+    <meta http-equiv=""Content-Type"" content=""text/html; charset=UTF-8"" />
+    <meta name=""color-scheme"" content=""light dark"" />
+    <meta name=""supported-color-schemes"" content=""light dark"" />
+    <title></title>
+    <style type=""text/css"" rel=""stylesheet"" media=""all"">
+    /* Base ------------------------------ */
+    
+    @import url(""https://fonts.googleapis.com/css?family=Nunito+Sans:400,700&display=swap"");
+    body {{
+      width: 100% !important;
+      height: 100%;
+      margin: 0;
+      -webkit-text-size-adjust: none;
+    }}
+    
+    a {{
+      color: #3869D4;
+    }}
+    
+    a img {{
+      border: none;
+    }}
+    
+    td {{
+      word-break: break-word;
+    }}
+    
+    .preheader {{
+      display: none !important;
+      visibility: hidden;
+      mso-hide: all;
+      font-size: 1px;
+      line-height: 1px;
+      max-height: 0;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+    }}
+    /* Type ------------------------------ */
+    
+    body,
+    td,
+    th {{
+      font-family: ""Nunito Sans"", Helvetica, Arial, sans-serif;
+    }}
+    
+    h1 {{
+      margin-top: 0;
+      color: #333333;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: left;
+    }}
+    
+    h2 {{
+      margin-top: 0;
+      color: #333333;
+      font-size: 16px;
+      font-weight: bold;
+      text-align: left;
+    }}
+    
+    h3 {{
+      margin-top: 0;
+      color: #333333;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: left;
+    }}
+    
+    td,
+    th {{
+      font-size: 16px;
+    }}
+    
+    p,
+    ul,
+    ol,
+    blockquote {{
+      margin: .4em 0 1.1875em;
+      font-size: 16px;
+      line-height: 1.625;
+    }}
+    
+    p.sub {{
+      font-size: 13px;
+    }}
+    /* Utilities ------------------------------ */
+    
+    .align-right {{
+      text-align: right;
+    }}
+    
+    .align-left {{
+      text-align: left;
+    }}
+    
+    .align-center {{
+      text-align: center;
+    }}
+    
+    .u-margin-bottom-none {{
+      margin-bottom: 0;
+    }}
+    /* Buttons ------------------------------ */
+    
+    .button {{
+      background-color: #3869D4;
+      border-top: 10px solid #3869D4;
+      border-right: 18px solid #3869D4;
+      border-bottom: 10px solid #3869D4;
+      border-left: 18px solid #3869D4;
+      display: inline-block;
+      color: #FFF;
+      text-decoration: none;
+      border-radius: 3px;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.16);
+      -webkit-text-size-adjust: none;
+      box-sizing: border-box;
+    }}
+    
+    .button--green {{
+      background-color: #22BC66;
+      border-top: 10px solid #22BC66;
+      border-right: 18px solid #22BC66;
+      border-bottom: 10px solid #22BC66;
+      border-left: 18px solid #22BC66;
+    }}
+    
+    .button--red {{
+      background-color: #FF6136;
+      border-top: 10px solid #FF6136;
+      border-right: 18px solid #FF6136;
+      border-bottom: 10px solid #FF6136;
+      border-left: 18px solid #FF6136;
+    }}
+    
+    @media only screen and (max-width: 500px) {{
+      .button {{
+        width: 100% !important;
+        text-align: center !important;
+      }}
+    }}
+    /* Attribute list ------------------------------ */
+    
+    .attributes {{
+      margin: 0 0 21px;
+    }}
+    
+    .attributes_content {{
+      background-color: #F4F4F7;
+      padding: 16px;
+    }}
+    
+    .attributes_item {{
+      padding: 0;
+    }}
+    /* Related Items ------------------------------ */
+    
+    .related {{
+      width: 100%;
+      margin: 0;
+      padding: 25px 0 0 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    
+    .related_item {{
+      padding: 10px 0;
+      color: #CBCCCF;
+      font-size: 15px;
+      line-height: 18px;
+    }}
+    
+    .related_item-title {{
+      display: block;
+      margin: .5em 0 0;
+    }}
+    
+    .related_item-thumb {{
+      display: block;
+      padding-bottom: 10px;
+    }}
+    
+    .related_heading {{
+      border-top: 1px solid #CBCCCF;
+      text-align: center;
+      padding: 25px 0 10px;
+    }}
+    /* Discount Code ------------------------------ */
+    
+    .discount {{
+      width: 100%;
+      margin: 0;
+      padding: 24px;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      background-color: #F4F4F7;
+      border: 2px dashed #CBCCCF;
+    }}
+    
+    .discount_heading {{
+      text-align: center;
+    }}
+    
+    .discount_body {{
+      text-align: center;
+      font-size: 15px;
+    }}
+    /* Social Icons ------------------------------ */
+    
+    .social {{
+      width: auto;
+    }}
+    
+    .social td {{
+      padding: 0;
+      width: auto;
+    }}
+    
+    .social_icon {{
+      height: 20px;
+      margin: 0 8px 10px 8px;
+      padding: 0;
+    }}
+    /* Data table ------------------------------ */
+    
+    .purchase {{
+      width: 100%;
+      margin: 0;
+      padding: 35px 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    
+    .purchase_content {{
+      width: 100%;
+      margin: 0;
+      padding: 25px 0 0 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    
+    .purchase_item {{
+      padding: 10px 0;
+      color: #51545E;
+      font-size: 15px;
+      line-height: 18px;
+    }}
+    
+    .purchase_heading {{
+      padding-bottom: 8px;
+      border-bottom: 1px solid #EAEAEC;
+    }}
+    
+    .purchase_heading p {{
+      margin: 0;
+      color: #85878E;
+      font-size: 12px;
+    }}
+    
+    .purchase_footer {{
+      padding-top: 15px;
+      border-top: 1px solid #EAEAEC;
+    }}
+    
+    .purchase_total {{
+      margin: 0;
+      text-align: right;
+      font-weight: bold;
+      color: #333333;
+    }}
+    
+    .purchase_total--label {{
+      padding: 0 15px 0 0;
+    }}
+    
+    body {{
+      background-color: #F2F4F6;
+      color: #51545E;
+    }}
+    
+    p {{
+      color: #51545E;
+    }}
+    
+    .email-wrapper {{
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      background-color: #F2F4F6;
+    }}
+    
+    .email-content {{
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    /* Masthead ----------------------- */
+    
+    .email-masthead {{
+      padding: 25px 0;
+      text-align: center;
+    }}
+    
+    .email-masthead_logo {{
+      width: 94px;
+    }}
+    
+    .email-masthead_name {{
+      font-size: 16px;
+      font-weight: bold;
+      color: #A8AAAF;
+      text-decoration: none;
+      text-shadow: 0 1px 0 white;
+    }}
+    /* Body ------------------------------ */
+    
+    .email-body {{
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+    }}
+    
+    .email-body_inner {{
+      width: 570px;
+      margin: 0 auto;
+      padding: 0;
+      -premailer-width: 570px;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      background-color: #FFFFFF;
+    }}
+    
+    .email-footer {{
+      width: 570px;
+      margin: 0 auto;
+      padding: 0;
+      -premailer-width: 570px;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      text-align: center;
+    }}
+    
+    .email-footer p {{
+      color: #A8AAAF;
+    }}
+    
+    .body-action {{
+      width: 100%;
+      margin: 30px auto;
+      padding: 0;
+      -premailer-width: 100%;
+      -premailer-cellpadding: 0;
+      -premailer-cellspacing: 0;
+      text-align: center;
+    }}
+    
+    .body-sub {{
+      margin-top: 25px;
+      padding-top: 25px;
+      border-top: 1px solid #EAEAEC;
+    }}
+    
+    .content-cell {{
+      padding: 45px;
+    }}
+    /*Media Queries ------------------------------ */
+    
+    @media only screen and (max-width: 600px) {{
+      .email-body_inner,
+      .email-footer {{
+        width: 100% !important;
+      }}
+    }}
+    
+    @media (prefers-color-scheme: dark) {{
+      body,
+      .email-body,
+      .email-body_inner,
+      .email-content,
+      .email-wrapper,
+      .email-masthead,
+      .email-footer {{
+        background-color: #333333 !important;
+        color: #FFF !important;
+      }}
+      p,
+      ul,
+      ol,
+      blockquote,
+      h1,
+      h2,
+      h3,
+      span,
+      .purchase_item {{
+        color: #FFF !important;
+      }}
+      .attributes_content,
+      .discount {{
+        background-color: #222 !important;
+      }}
+      .email-masthead_name {{
+        text-shadow: none !important;
+      }}
+    }}
+    
+    :root {{
+      color-scheme: light dark;
+      supported-color-schemes: light dark;
+    }}
+    </style>
+    <!--[if mso]>
+    <style type=""text/css"">
+      .f-fallback  {{
+        font-family: Arial, sans-serif;
+      }}
+    </style>
+  <![endif]-->
+  </head>";
+
+			var body = $@" <body>
+    <span class=""preheader"">Chào mừng bạn đến với {_mailSettings.SenderName}!</span>
+    <table class=""email-wrapper"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+      <tr>
+        <td align=""center"">
+          <table class=""email-content"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+            <tr>
+              <td class=""email-masthead"">
+                <a href=""https://example.com"" class=""f-fallback email-masthead_name"">
+                {_mailSettings.SenderName}
+              </a>
+              </td>
+            </tr>
+            <!-- Email Body -->
+            <tr>
+              <td class=""email-body"" width=""570"" cellpadding=""0"" cellspacing=""0"">
+                <table class=""email-body_inner"" align=""center"" width=""570"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+                  <!-- Body content -->
+                  <tr>
+                    <td class=""content-cell"">
+                      <div class=""f-fallback"">
+                        <h1>Xin chào {user.LastName},</h1>
+                        <p>Chào mừng đến với <strong>{_mailSettings.SenderName}</strong>. Chúng tôi rất sẵn lòng hỗ trợ bạn khám phá các dịch của nền tảng {_mailSettings.SenderName}.</p>
+                        <p>Vui lòng truy cập vào ứng dụng để hoàn tất hồ sơ của bạn và khám phá các tính năng hấp dẫn đang chờ đón bạn. Nếu bạn có bất kỳ câu hỏi nào hoặc cần hỗ trợ, đừng ngần ngại liên hệ với chúng tôi qua {_mailSettings.Username}.</p>
+                        <p>Cảm ơn bạn đã tin tưởng sử dụng {_mailSettings.SenderName}.
+                           Chúc bạn có những trải nghiệm tuyệt vời cùng chúng tôi!.</p>
+                        <p>Thân ái,
+                          <br>Đội ngũ <strong>{_mailSettings.SenderName}</strong></p>
+                        
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <table class=""email-footer"" align=""center"" width=""570"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
+                  <tr>
+                    <td class=""content-cell"" align=""center"">
+                      <p class=""f-fallback sub align-center"">
+                        [Local Explorer, LLC]
+                        <br>FPT University
+                        <br>Lô E2a-7, Đường D1 Khu Công nghệ cao, P. Long Thạnh Mỹ, TP. Thủ Đức, TP. Hồ Chí Minh
+                        <br>Email: localexplorer2025@gmail.com
+                        <br>Phone: 0978300049
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>";
+
 			result.Append(header);
 			result.Append(body);
 

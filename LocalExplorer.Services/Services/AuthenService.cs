@@ -1,4 +1,10 @@
-﻿namespace LocalExplorer.Services.Services
+﻿using Azure.Core;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.VisualBasic;
+using System.Web;
+
+namespace LocalExplorer.Services.Services
 {
 	public class AuthenService : IAuthenService
 	{
@@ -9,8 +15,9 @@
 		private readonly IJwtTokenService _jwtTokenService;
 		private readonly IMapper _mapper;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IHttpContextAccessor _contextAccessor;
 
-		public AuthenService(UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, SignInManager<User> signInManager, IEmailService emailService, IJwtTokenService jwtTokenService, IMapper mapper, IUnitOfWork unitOfWork)
+		public AuthenService(UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, SignInManager<User> signInManager, IEmailService emailService, IJwtTokenService jwtTokenService, IMapper mapper, IUnitOfWork unitOfWork, IHttpContextAccessor contextAccessor)
 		{
 			_userManager = userManager;
 			_roleManager = roleManager;
@@ -19,28 +26,29 @@
 			_jwtTokenService = jwtTokenService;
 			_mapper = mapper;
 			_unitOfWork = unitOfWork;
+			_contextAccessor = contextAccessor;
 		}
 
 		public async Task<string> Register(RegisterRequest request)
 		{
+			#region Duplicate Check
+
+			User? user = await _userManager.FindByEmailAsync(request.Email);
+
+			if (user != null)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageEmailTaken);
+			}
+
+			if (await _userManager.Users.AnyAsync(u => u.PhoneNumber == request.PhoneNumber))
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessagePhoneTaken);
+			}
+			#endregion
+
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				#region Duplicate Check
-
-				User? user = await _userManager.FindByEmailAsync(request.Email);
-
-				if (user != null)
-				{
-					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageEmailTaken);
-				}
-
-				if (await _userManager.Users.AnyAsync(u => u.PhoneNumber == request.PhoneNumber))
-				{
-					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessagePhoneTaken);
-				}
-				#endregion
-
 				User? newUser = _mapper.Map<User>(request);
 
 				newUser.Status = UserStatus.Active.ToString();
@@ -67,7 +75,7 @@
 				}
 				else
 				{
-					var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+					var errors = string.Join(" | ", result.Errors.Select(e => e.Description));
 					throw new BaseException(HttpStatusCode.BadRequest.ToString(), errors);
 				}
 				await _unitOfWork.SaveAsync();
@@ -97,6 +105,11 @@
 				if (user.Status != UserStatus.Active.ToString())
 				{
 					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageUserIsUnactive);
+				}
+
+				if (!user.EmailConfirmed)
+				{
+					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidEmail);
 				}
 
 				SignInResult result = await _signInManager.PasswordSignInAsync(loginModel.Email, loginModel.Password, false, false);
@@ -131,7 +144,7 @@
 						?? throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageUserNotFound);
 			if (user.EmailConfirmed == true)
 			{
-				throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageEmailConfirmedSuccess);
+				throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageEmailConfirmed);
 			}
 
 			var result = await _userManager.ConfirmEmailAsync(user, request.Token);
@@ -140,7 +153,7 @@
 			{
 				user.EmailConfirmed = true;
 				await _userManager.UpdateAsync(user);
-				return "Sucessful";
+				return SuccessMessages.SuccessMessageConfirmEmail;
 			}
 			else
 			{
@@ -153,52 +166,106 @@
 			}
 		}
 
-		//public async Task<AuthenResponse> LoginGoogle(TokenGoogleModel googleModel)
-		//{
-		//	GoogleJsonWebSignature.Payload payload = await GoogleJsonWebSignature.ValidateAsync(googleModel.token);
-		//	string email = payload.Email;
-		//	string providerKey = payload.Subject;
-		//	ApplicationUser? user = await userManager.FindByEmailAsync(email);
-		//	if (user is not null)
-		//	{
-		//		if (user.DeletedTime.HasValue)
-		//		{
-		//			throw new BaseException.ErrorException(MilkStore.Core.Constants.StatusCodes.BadRequest, ErrorCode.BadRequest, "Tài khoản đã bị xóa");
-		//		}
-		//	}
-		//	else
-		//	{
-		//		user = mapper.Map<ApplicationUser>(new { email });
-		//		user.UserName = email;
-		//		IdentityResult? result = await userManager.CreateAsync(user);
-		//		if (result.Succeeded)
-		//		{
-		//			string roleName = "Member";
-		//			bool roleExist = await roleManager.RoleExistsAsync(roleName);
-		//			if (!roleExist)
-		//			{
-		//				await roleManager.CreateAsync(new ApplicationRole { Name = roleName });
-		//			}
-		//			await userManager.AddToRoleAsync(user, roleName);
-		//			UserLoginInfo? userInfoLogin = new("Google", providerKey, "Google");
-		//			IdentityResult loginResult = await userManager.AddLoginAsync(user, userInfoLogin);
-		//			if (!loginResult.Succeeded)
-		//			{
-		//				throw new BaseException.ErrorException(MilkStore.Core.Constants.StatusCodes.ServerError, ErrorCode.ServerError, $"Error when created user {loginResult.Errors.FirstOrDefault()?.Description}");
-		//			}
-		//		}
-		//		else
-		//		{
-		//			throw new BaseException.ErrorException(MilkStore.Core.Constants.StatusCodes.ServerError, ErrorCode.ServerError, $"Error when created user {result.Errors.FirstOrDefault()?.Description}");
-		//		}
-		//	}
-		//	(string token, IEnumerable<string> roles) = GenerateJwtToken(user);
-		//	string refreshToken = await GenerateRefreshToken(user);
-		//	return new AuthenResponse
-		//	{
-		//		AccessToken = token,
-		//		RefreshToken = refreshToken
-		//	};
-		//}
+		public async Task<string> ForgotPasswordAsync(string email)
+		{
+			var user = await _userManager.FindByEmailAsync(email);
+			if (user == null || !user.EmailConfirmed)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(),
+					ErrorMessages.ErrorMessageInvalidEmail);
+			}
+
+			await _emailService.SendPasswordRecoveryEmailAsync(user.Email!);
+
+			return SuccessMessages.SuccessMessagePasswordResetLinkSent;
+		}
+
+		public async Task<string> ResetPasswordAsync(ResetPasswordRequest request)
+		{
+			var user = await _userManager.FindByEmailAsync(request.Email)
+						?? throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidEmail);
+
+			var decodedToken = HttpUtility.UrlDecode(request.Token);
+			var result = await _userManager.ResetPasswordAsync(user, decodedToken, request.NewPassword);
+
+			if (result.Succeeded)
+			{
+				return SuccessMessages.SuccessMessageResetPassword;
+			}
+
+			throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageResetPasswordError);
+		}
+
+		public async Task<string> HandleGoogleLoginCallback(string returnUrl)
+		{
+			var context = _contextAccessor.HttpContext;
+			if (context == null) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageValidationFailed);
+
+			var result = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+			if (!result.Succeeded) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageValidationFailed);
+
+			var claims = result.Principal.Identities.FirstOrDefault()?.Claims;
+
+			var email = claims?.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
+			var name = claims?.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value;
+			var avatar = claims?.FirstOrDefault(c => c.Type == "picture")?.Value;
+
+			if (email == null) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageMissingClaims);
+
+			bool isFirstLogin = false;
+
+			User? user = await _userManager.FindByEmailAsync(email);
+			if (user == null)
+			{
+				isFirstLogin = true;
+				_unitOfWork.BeginTransaction();
+				try
+				{
+					User newUser = new User
+					{
+						Email = email,
+						UserName = email,
+						DOB = DateTime.UtcNow,
+						Gender = GenderEnum.Other.ToString(),
+						PhoneNumber = "",
+						ScheduleCount = 3,
+						EmailConfirmed = true,
+						Status = UserStatus.Active.ToString(),
+						CreatedTime = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)),
+						LastUpdatedTime = DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(7)),
+						FirstName = name?.Trim().Split(' ').FirstOrDefault(),
+						LastName = name?.Trim().Split(' ').Skip(1).FirstOrDefault(),
+						Avatar = avatar
+					};
+
+					user = newUser;
+
+					IdentityResult? identityResult = await _userManager.CreateAsync(newUser);
+					if (identityResult.Succeeded)
+					{
+						await _userManager.AddToRoleAsync(newUser, RoleEnum.Traveler.ToString());
+					}
+					else
+					{
+						var errors = string.Join(", ", identityResult.Errors.Select(e => e.Description));
+						throw new BaseException(HttpStatusCode.BadRequest.ToString(), errors);
+					}
+
+					await _emailService.SendEmailWelcomeUserAsync(user.Email);
+
+					await _unitOfWork.SaveAsync();
+					_unitOfWork.CommitTransaction();
+				}
+				catch
+				{
+					_unitOfWork.RollBack();
+					throw;
+				}
+			}
+			string token = await _jwtTokenService.GenerateJwtToken(user);
+			string refreshToken = await _jwtTokenService.GenerateRefreshToken(user);
+
+			return $"{returnUrl}?accessToken={token}&refreshToken={refreshToken}&isFirstLogin={isFirstLogin}";
+		}
 	}
 }
