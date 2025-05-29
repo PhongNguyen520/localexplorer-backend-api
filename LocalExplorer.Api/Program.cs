@@ -75,6 +75,7 @@ namespace LocalExplorer.Api
 
 			app.UseAuthorization();
 
+			app.UseCors("AllowSpecificOrigins");
 
 			app.MapControllers();
 
