@@ -32,12 +32,26 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap<BusinessImage, string>().ConvertUsing(src => src.ImageUrl);
 			CreateMap<Business, GetBusinessDetailResponse>()
 				.ForMember(dest => dest.Images, opt => opt.MapFrom(src => src.Images))
+				.ForMember(dest => dest.Hightlight, opt => opt.MapFrom(src =>
+				string.IsNullOrEmpty(src.Hightlight)
+					? new List<string>()
+					: src.Hightlight.Split("@trimposition@", StringSplitOptions.RemoveEmptyEntries).ToList()
+				))
 				.ReverseMap();
 			CreateMap<GetEventResponse, Event>().ReverseMap();
 			CreateMap<Feedback, GetFeedbackResponse>()
 				.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.FirstName + " " + src.User.LastName))
 				.ForMember(dest => dest.UserAvatar, opt => opt.MapFrom(src => src.User.Avatar))
 				.ForMember(dest => dest.Images, opt => opt.MapFrom(src => src.Images.Select(img => img.ImageUrl).ToList()))
+				.ReverseMap();
+			CreateMap<Business, GetBusinessOfUserResponse>()
+				.ForMember(dest => dest.PricingPlan, opt =>  opt.MapFrom(src => src.PricingPlan.Name))
+				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location.AddressDetail + ", "
+					   + src.Location.WardName + ", "
+					   + src.Location.DistrictName + ", "
+					   + src.Location.ProvinceName + ", "
+					   + src.Location.CountryName))
+				.ForMember(dest => dest.ExpiredTime, opt => opt.MapFrom(src => src.ExpiredTime.ToString("dd-MM-yyyy")))
 				.ReverseMap();
 			#endregion
 
@@ -50,7 +64,7 @@ namespace LocalExplorer.Services.Mapping
 					   + loc.ProvinceName + ", "
 					   + loc.CountryName);
 
-			CreateMap<Business, GetBusinessDetailResponse>()
+			CreateMap<Business, GetBusinessByLocationResponse>()
 				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location));
 			#endregion
 
@@ -58,8 +72,6 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap<CreatePricingPlanRequest, PricingPlan>().ReverseMap();
 			CreateMap<GetPricingPlanRequest, PricingPlan>().ReverseMap();
 			#endregion
-
-
 
 			#region Schedule Map
 			CreateMap<Schedule, CreateBusinessRequest>().ReverseMap();

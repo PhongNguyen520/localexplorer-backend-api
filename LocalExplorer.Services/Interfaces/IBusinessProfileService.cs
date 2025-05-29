@@ -8,5 +8,6 @@ namespace LocalExplorer.Services.Interfaces
 		Task<string> UpdateBusinessImage(UpdateBusinessImageRequest request);
 		Task<GetBusinessDetailResponse> GetBusinessDetail(Guid id);
 		Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request);
+		Task<BasePaginatedList<GetBusinessOfUserResponse>> GetListBusinessByUserId(int pageIndex, int pageSize);
 	}
 }

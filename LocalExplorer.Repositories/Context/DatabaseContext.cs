@@ -69,6 +69,8 @@
 			#region Seed Data
 			ActivityTypeSeed.Seed(modelBuilder);
 			AdminAccountSeed.Seed(modelBuilder);
+			BusinessSeed.Seed(modelBuilder);
+			PricingPlanSeed.Seed(modelBuilder);
 			RoleSeed.Seed(modelBuilder);
 			ServiceTypeSeed.Seed(modelBuilder);
 			#endregion
