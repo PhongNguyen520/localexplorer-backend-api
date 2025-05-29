@@ -130,63 +130,63 @@ namespace LocalExplorer.Repositories.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111111"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(107), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4042), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Bữa ăn vào buổi sáng",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(120), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4051), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Ăn sáng",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("22222222-2222-2222-2222-222222222222"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(143), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4174), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Bữa ăn vào buổi trưa",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(144), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4175), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Ăn trưa",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(147), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4179), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Bữa ăn vào buổi tối",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(148), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4180), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Ăn tối",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("44444444-4444-4444-4444-444444444444"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(151), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4182), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Tham quan các điểm du lịch nổi tiếng",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(151), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4183), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Tham quan",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("55555555-5555-5555-5555-555555555555"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(162), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4185), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Dành thời gian mua sắm tại các khu chợ hoặc trung tâm thương mại",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(162), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4186), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Mua sắm",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("66666666-6666-6666-6666-666666666666"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(216), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4189), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Thư giãn tại khách sạn, spa hoặc quán cà phê",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(217), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4189), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Nghỉ ngơi",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("77777777-7777-7777-7777-777777777777"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(220), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4201), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Tham gia các hoạt động như leo núi, tắm biển, đi bộ",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 752, DateTimeKind.Unspecified).AddTicks(220), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 322, DateTimeKind.Unspecified).AddTicks(4201), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Hoạt động ngoài trời",
                             Status = "Active"
                         });
@@ -327,6 +327,64 @@ namespace LocalExplorer.Repositories.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Business", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("4fcc3f44-7d42-4f78-96a7-173e6b491dd4"),
+                            AvgRating = 0m,
+                            CloseTime = new TimeSpan(0, 22, 0, 0, 0),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(1787), new TimeSpan(0, 7, 0, 0, 0)),
+                            Description = "Không gian rộng rãi, thoáng mát với đồ uống chất lượng. Phù hợp để hẹn hò, làm việc hoặc thư giãn.",
+                            ExpiredTime = new DateTimeOffset(new DateTime(2030, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 7, 0, 0, 0)),
+                            Hightlight = "View sông, không gian mở, cà phê rang xay tại chỗ.@trimposition@Cà phê rang xay nguyên chất, đậm vị Việt.@trimposition@Không gian decor vintage, ấm cúng như ở nhà.",
+                            Introduction = "Quán cà phê view sông cực chill tại Đà Nẵng",
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(1797), new TimeSpan(0, 7, 0, 0, 0)),
+                            Name = "Riverside Coffee",
+                            OpenTime = new TimeSpan(0, 7, 0, 0, 0),
+                            PricingPlanId = new Guid("22222222-6666-6666-6666-666666666666"),
+                            Status = "Active",
+                            TotalFeedback = 0,
+                            UserId = new Guid("dc8fb61c-2da4-4de3-928d-3e6d8b96df36"),
+                            Website = "https://riversidecoffee.vn"
+                        },
+                        new
+                        {
+                            Id = new Guid("acea337f-a6f6-434d-b7fd-6faf3941c04b"),
+                            AvgRating = 0m,
+                            CloseTime = new TimeSpan(0, 21, 0, 0, 0),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2001), new TimeSpan(0, 7, 0, 0, 0)),
+                            Description = "Phục vụ hơn 50 món chay với không gian yên tĩnh, thích hợp cho gia đình và nhóm bạn.",
+                            ExpiredTime = new DateTimeOffset(new DateTime(2030, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 7, 0, 0, 0)),
+                            Hightlight = "Buffet chay, không gian thiền, nguyên liệu sạch",
+                            Introduction = "Ẩm thực chay thanh đạm, thuần Việt giữa lòng Sài Gòn",
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2001), new TimeSpan(0, 7, 0, 0, 0)),
+                            Name = "Nhà hàng chay An Lạc",
+                            OpenTime = new TimeSpan(0, 10, 0, 0, 0),
+                            PricingPlanId = new Guid("22222222-6666-6666-6666-666666666666"),
+                            Status = "Active",
+                            TotalFeedback = 0,
+                            UserId = new Guid("dc8fb61c-2da4-4de3-928d-3e6d8b96df36")
+                        },
+                        new
+                        {
+                            Id = new Guid("b8d6ece3-6439-4856-b018-5036b37edce2"),
+                            AvgRating = 0m,
+                            CloseTime = new TimeSpan(0, 17, 0, 0, 0),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2016), new TimeSpan(0, 7, 0, 0, 0)),
+                            Description = "Có hồ bơi, chèo thuyền kayak, ăn uống và nhiều hoạt động ngoài trời. Phù hợp cho nhóm bạn và gia đình.",
+                            ExpiredTime = new DateTimeOffset(new DateTime(2030, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 7, 0, 0, 0)),
+                            Hightlight = "Chèo thuyền, không khí trong lành, buffet miền Tây",
+                            Introduction = "Trải nghiệm miền quê yên bình chỉ cách TP.HCM 30 phút",
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2016), new TimeSpan(0, 7, 0, 0, 0)),
+                            Name = "Làng Du Lịch Sinh Thái Tre Việt",
+                            OpenTime = new TimeSpan(0, 8, 0, 0, 0),
+                            PricingPlanId = new Guid("22222222-6666-6666-6666-666666666666"),
+                            Status = "Active",
+                            TotalFeedback = 0,
+                            UserId = new Guid("dc8fb61c-2da4-4de3-928d-3e6d8b96df36"),
+                            Website = "https://treviet.vn"
+                        });
                 });
 
             modelBuilder.Entity("LocalExplorer.Repositories.Entities.BusinessImage", b =>
@@ -413,6 +471,44 @@ namespace LocalExplorer.Repositories.Migrations
                     b.HasIndex("ServiceTypeId");
 
                     b.ToTable("BusinessService", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("d63c2985-a8d3-4e83-bae4-08a708ef512e"),
+                            BusinessId = new Guid("4fcc3f44-7d42-4f78-96a7-173e6b491dd4"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2159), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2159), new TimeSpan(0, 7, 0, 0, 0)),
+                            ServiceTypeId = new Guid("11111111-1111-1111-1111-111111111113"),
+                            Status = "Active"
+                        },
+                        new
+                        {
+                            Id = new Guid("46f90883-5b9a-44ae-83c6-d3f2a6ab2f05"),
+                            BusinessId = new Guid("acea337f-a6f6-434d-b7fd-6faf3941c04b"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2164), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2165), new TimeSpan(0, 7, 0, 0, 0)),
+                            ServiceTypeId = new Guid("11111111-1111-1111-1111-111111111112"),
+                            Status = "Active"
+                        },
+                        new
+                        {
+                            Id = new Guid("3a0acf1d-4773-412d-a8bc-c5d63adc7366"),
+                            BusinessId = new Guid("b8d6ece3-6439-4856-b018-5036b37edce2"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2168), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2168), new TimeSpan(0, 7, 0, 0, 0)),
+                            ServiceTypeId = new Guid("11111111-1111-1111-1111-111111111112"),
+                            Status = "Active"
+                        },
+                        new
+                        {
+                            Id = new Guid("67486413-c7a5-4769-94d3-0b490c4776b2"),
+                            BusinessId = new Guid("b8d6ece3-6439-4856-b018-5036b37edce2"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2171), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2172), new TimeSpan(0, 7, 0, 0, 0)),
+                            ServiceTypeId = new Guid("11111111-1111-1111-1111-111111111119"),
+                            Status = "Active"
+                        });
                 });
 
             modelBuilder.Entity("LocalExplorer.Repositories.Entities.Collection", b =>
@@ -767,6 +863,65 @@ namespace LocalExplorer.Repositories.Migrations
                         .IsUnique();
 
                     b.ToTable("Location", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                            AddressDetail = "45 Nguyễn Du",
+                            BusinessId = new Guid("4fcc3f44-7d42-4f78-96a7-173e6b491dd4"),
+                            CountryCode = "VN",
+                            CountryName = "Việt Nam",
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2100), new TimeSpan(0, 7, 0, 0, 0)),
+                            DistrictCode = "760",
+                            DistrictName = "Quận 1",
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2100), new TimeSpan(0, 7, 0, 0, 0)),
+                            Latitude = 10.777m,
+                            Longitude = 106.7m,
+                            ProvinceCode = "79",
+                            ProvinceName = "TP. Hồ Chí Minh",
+                            Status = "Active",
+                            WardCode = "26734",
+                            WardName = "Phường Bến Nghé"
+                        },
+                        new
+                        {
+                            Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
+                            AddressDetail = "123 Trần Hưng Đạo",
+                            BusinessId = new Guid("acea337f-a6f6-434d-b7fd-6faf3941c04b"),
+                            CountryCode = "VN",
+                            CountryName = "Việt Nam",
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2112), new TimeSpan(0, 7, 0, 0, 0)),
+                            DistrictCode = "490",
+                            DistrictName = "Quận Hải Châu",
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2113), new TimeSpan(0, 7, 0, 0, 0)),
+                            Latitude = 16.061m,
+                            Longitude = 108.231m,
+                            ProvinceCode = "48",
+                            ProvinceName = "Đà Nẵng",
+                            Status = "Active",
+                            WardCode = "20110",
+                            WardName = "Phường Phước Ninh"
+                        },
+                        new
+                        {
+                            Id = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
+                            AddressDetail = "25/5A Phan Văn Đáng",
+                            BusinessId = new Guid("b8d6ece3-6439-4856-b018-5036b37edce2"),
+                            CountryCode = "VN",
+                            CountryName = "Việt Nam",
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2118), new TimeSpan(0, 7, 0, 0, 0)),
+                            DistrictCode = "754",
+                            DistrictName = "Huyện Nhơn Trạch",
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2119), new TimeSpan(0, 7, 0, 0, 0)),
+                            Latitude = 10.703m,
+                            Longitude = 106.835m,
+                            ProvinceCode = "75",
+                            ProvinceName = "Đồng Nai",
+                            Status = "Active",
+                            WardCode = "26749",
+                            WardName = "Xã Phú Hữu"
+                        });
                 });
 
             modelBuilder.Entity("LocalExplorer.Repositories.Entities.Notification", b =>
@@ -884,6 +1039,86 @@ namespace LocalExplorer.Repositories.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("PricingPlan", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("22222222-1111-1111-1111-111111111111"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2218), new TimeSpan(0, 7, 0, 0, 0)),
+                            Features = "Tạo tối đa 3 lịch trình",
+                            Fee = 0m,
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2219), new TimeSpan(0, 7, 0, 0, 0)),
+                            Level = 1,
+                            Name = "Traveler Free",
+                            Schedule = 3,
+                            Status = "Active",
+                            Target = "Traveler"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2436), new TimeSpan(0, 7, 0, 0, 0)),
+                            Features = "Cộng thêm 5 lần tạo lịch trình",
+                            Fee = 29000m,
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2436), new TimeSpan(0, 7, 0, 0, 0)),
+                            Level = 2,
+                            Name = "Traveler Plus",
+                            Schedule = 5,
+                            Status = "Active",
+                            Target = "Traveler"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-3333-3333-3333-333333333333"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2441), new TimeSpan(0, 7, 0, 0, 0)),
+                            Features = "Cộng thêm 10 lần tạo lịch trình",
+                            Fee = 49000m,
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2442), new TimeSpan(0, 7, 0, 0, 0)),
+                            Level = 3,
+                            Name = "Traveler Unlimited",
+                            Schedule = 10,
+                            Status = "Active",
+                            Target = "Traveler"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-4444-4444-4444-444444444444"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2445), new TimeSpan(0, 7, 0, 0, 0)),
+                            Features = "Hiển thị trong tìm kiếm cơ bản",
+                            Fee = 29000m,
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2446), new TimeSpan(0, 7, 0, 0, 0)),
+                            Level = 1,
+                            Name = "Basic Business",
+                            Schedule = 0,
+                            Status = "Active",
+                            Target = "Business"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-5555-5555-5555-555555555555"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2449), new TimeSpan(0, 7, 0, 0, 0)),
+                            Features = "Hiển thị nổi bật và gợi ý khu vực",
+                            Fee = 99000m,
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2450), new TimeSpan(0, 7, 0, 0, 0)),
+                            Level = 2,
+                            Name = "Standard Business",
+                            Schedule = 0,
+                            Status = "Active",
+                            Target = "Business"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-6666-6666-6666-666666666666"),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2453), new TimeSpan(0, 7, 0, 0, 0)),
+                            Features = "Quảng cáo toàn hệ thống, ưu tiên hỗ trợ",
+                            Fee = 299000m,
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2454), new TimeSpan(0, 7, 0, 0, 0)),
+                            Level = 3,
+                            Name = "Premium Business",
+                            Schedule = 0,
+                            Status = "Active",
+                            Target = "Business"
+                        });
                 });
 
             modelBuilder.Entity("LocalExplorer.Repositories.Entities.Report", b =>
@@ -1136,300 +1371,300 @@ namespace LocalExplorer.Repositories.Migrations
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111112"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9569), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2929), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Nhà hàng, quán ăn đặc sản, quán ăn truyền thống và hiện đại",
                             Icon = "fa-utensils",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9583), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2932), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Ăn uống",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111113"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9609), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2946), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Quán cà phê, trà sữa, nước ép, sinh tố, quán nước giải khát",
                             Icon = "fa-mug-hot",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9609), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2946), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Đồ uống",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111114"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9614), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2950), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Bar, pub, quán rượu, club giải trí về đêm",
                             Icon = "fa-glass-cheers",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9614), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2951), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Bar/Pub",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111115"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9618), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2955), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Dịch vụ lưu trú khách sạn từ 1 đến 5 sao",
                             Icon = "fa-hotel",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9619), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2956), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Khách sạn",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111116"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9631), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2959), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Lưu trú kiểu gia đình, trải nghiệm văn hóa bản địa",
                             Icon = "fa-house-user",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9631), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2960), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Homestay",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111117"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9634), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2964), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Lưu trú giá rẻ, tiện lợi cho khách du lịch tự túc",
                             Icon = "fa-bed",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9635), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2964), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Nhà nghỉ",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111118"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9638), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2976), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Đền, chùa, thành cổ, địa điểm gắn với lịch sử văn hóa",
                             Icon = "fa-landmark",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9638), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2977), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Di tích lịch sử",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111119"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9646), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2981), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Núi non, bãi biển, hồ nước, thác, phong cảnh tự nhiên",
                             Icon = "fa-mountain",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9646), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2982), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Danh lam thắng cảnh",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111120"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9650), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2985), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Cho thuê xe máy cho khách du lịch tự do di chuyển",
                             Icon = "fa-motorcycle",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9650), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2986), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Thuê xe máy",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111121"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9653), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2991), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Dịch vụ thuê xe ô tô có/không có tài xế",
                             Icon = "fa-car",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9654), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2991), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Thuê ô tô",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111122"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9658), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2996), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Tour trọn gói có hướng dẫn viên du lịch",
                             Icon = "fa-route",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9658), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(2997), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Tour du lịch",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111123"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9662), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3001), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Chợ địa phương, cửa hàng đặc sản, trung tâm thương mại",
                             Icon = "fa-shopping-bag",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9662), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3002), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Mua sắm",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111124"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9668), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3006), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Massage, spa, làm đẹp, chăm sóc sức khỏe",
                             Icon = "fa-spa",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9669), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3006), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Spa/Thẩm mỹ",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111125"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9672), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3010), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Rạp chiếu phim, khu trò chơi, karaoke, trung tâm giải trí",
                             Icon = "fa-gamepad",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9673), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3010), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Giải trí",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111126"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9676), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3017), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Hiệu thuốc, phòng khám, trạm y tế gần điểm du lịch",
                             Icon = "fa-briefcase-medical",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9690), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3017), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Dịch vụ y tế",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111127"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9705), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3021), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Cây ATM, chi nhánh ngân hàng phục vụ khách du lịch",
                             Icon = "fa-piggy-bank",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9706), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3021), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "ATM/Ngân hàng",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111128"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9709), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3024), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Dịch vụ sửa xe máy, vá lốp, thay nhớt, cứu hộ xe máy",
                             Icon = "fa-tools",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9709), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3025), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Sửa xe máy",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111129"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9713), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3028), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Garage sửa ô tô, thay lốp, bảo trì, sửa chữa khẩn cấp",
                             Icon = "fa-car",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9714), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3028), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Sửa ô tô",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111130"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9717), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3032), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Dịch vụ kéo xe, cứu hộ xe hỏng giữa đường",
                             Icon = "fa-triangle-exclamation",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9717), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3032), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Cứu hộ giao thông",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111131"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9719), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3036), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Thay màn hình, pin, sửa chữa phần mềm điện thoại",
                             Icon = "fa-mobile-alt",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9720), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3036), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Sửa điện thoại",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111132"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9725), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3040), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Khắc phục lỗi laptop, cài đặt phần mềm, sửa phần cứng",
                             Icon = "fa-laptop",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9725), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3041), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Sửa laptop/máy tính",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111133"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9728), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3044), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Dịch vụ sửa tủ lạnh, máy giặt, điều hòa, các thiết bị điện",
                             Icon = "fa-plug",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9728), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3045), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Sửa đồ điện gia dụng",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111134"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9732), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3052), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Mở khóa khẩn cấp, làm lại chìa khóa, thay khóa cửa",
                             Icon = "fa-key",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9732), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3052), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Thợ sửa khóa",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111135"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9735), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3056), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Sửa chập cháy điện, sửa ống nước, vòi sen, lavabo",
                             Icon = "fa-bolt",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9735), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3057), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Sửa điện nước",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111136"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9738), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3060), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Siêu thị tổng hợp bán đa dạng hàng hóa: thực phẩm, đồ gia dụng, quần áo",
                             Icon = "fa-store",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9739), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3060), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Siêu thị",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111137"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9755), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3066), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Cửa hàng 24/7 cung cấp đồ ăn nhanh, nước uống, vật dụng cá nhân",
                             Icon = "fa-shopping-basket",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9755), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3066), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Cửa hàng tiện lợi",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111138"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9758), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3069), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Cửa hàng tạp hóa quy mô nhỏ tại khu dân cư hoặc gần điểm du lịch",
                             Icon = "fa-store-alt",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9759), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3070), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Tạp hóa địa phương",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111139"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9767), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3072), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Cửa hàng bán đặc sản vùng miền, quà tặng lưu niệm cho khách du lịch",
                             Icon = "fa-gift",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9767), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3073), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Cửa hàng đặc sản",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111140"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9771), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3076), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Bán mỹ phẩm, đồ skincare, sản phẩm làm đẹp, chăm sóc cá nhân",
                             Icon = "fa-pump-soap",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9772), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3077), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Cửa hàng mỹ phẩm",
                             Status = "Active"
                         },
                         new
                         {
                             Id = new Guid("11111111-1111-1111-1111-111111111141"),
-                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9869), new TimeSpan(0, 7, 0, 0, 0)),
+                            CreatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3080), new TimeSpan(0, 7, 0, 0, 0)),
                             Description = "Vật dụng du lịch: bản đồ, nón, túi chống nước, pin sạc, áo mưa, balo",
                             Icon = "fa-suitcase-rolling",
-                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 25, 14, 34, 3, 808, DateTimeKind.Unspecified).AddTicks(9870), new TimeSpan(0, 7, 0, 0, 0)),
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(2025, 5, 29, 19, 43, 22, 446, DateTimeKind.Unspecified).AddTicks(3081), new TimeSpan(0, 7, 0, 0, 0)),
                             Name = "Cửa hàng du lịch",
                             Status = "Active"
                         });
@@ -1446,6 +1681,9 @@ namespace LocalExplorer.Repositories.Migrations
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<Guid?>("BusinessId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CheckoutUrl")
                         .HasColumnType("nvarchar(max)");
@@ -1486,6 +1724,9 @@ namespace LocalExplorer.Repositories.Migrations
 
                     b.Property<string>("PaymentLinkId")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid?>("PricingPlanId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("QRCode")
                         .HasColumnType("nvarchar(max)");
@@ -1637,7 +1878,7 @@ namespace LocalExplorer.Repositories.Migrations
                             Id = new Guid("fb29f040-076a-4c6f-bb92-b2dc9fd1c6cd"),
                             AccessFailedCount = 0,
                             Avatar = "https://png.pngtree.com/png-vector/20220628/ourmid/pngtree-user-profile-avatar-vector-admin-png-image_5289693.png",
-                            ConcurrencyStamp = "b2e85164-226d-42db-af83-9bb58098113d",
+                            ConcurrencyStamp = "7216af06-fb81-4296-b939-5b3ad2c473a5",
                             CreatedTime = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DOB = new DateTime(2000, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Email = "admin@gmail.com",
@@ -1649,14 +1890,39 @@ namespace LocalExplorer.Repositories.Migrations
                             LockoutEnabled = false,
                             NormalizedEmail = "ADMIN@GMAIL.COM",
                             NormalizedUserName = "ADMIN@GMAIL.COM",
-                            PasswordHash = "AQAAAAIAAYagAAAAEFtIUnov/NX4a1enLTp/NfE8IHWrcTYLOctRekG+hEeFeeLBeFOVI3wgmV3Rx8rIdA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEFWOqX8F5TuiA/OPhJJOr+KfE+mKHNGvv995QNBZAL1nmbz2iEFvbwD8dDaAolWP0Q==",
                             PhoneNumber = "0902322909",
                             PhoneNumberConfirmed = true,
                             ScheduleCount = 0,
-                            SecurityStamp = "86fb0eec-5a0d-4d23-a8f4-c232a5cc1446",
+                            SecurityStamp = "da83a703-8caf-4b42-bd16-25b7ae486810",
                             Status = "Active",
                             TwoFactorEnabled = false,
                             UserName = "admin@gmail.com"
+                        },
+                        new
+                        {
+                            Id = new Guid("dc8fb61c-2da4-4de3-928d-3e6d8b96df36"),
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "5fa94ac9-4db6-49ff-96f7-9f210a4c4cee",
+                            CreatedTime = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DOB = new DateTime(1980, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Email = "business@gmail.com",
+                            EmailConfirmed = true,
+                            FirstName = "Hoang",
+                            Gender = "Female",
+                            LastName = "Lieu",
+                            LastUpdatedTime = new DateTimeOffset(new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            LockoutEnabled = false,
+                            NormalizedEmail = "BUSINESS@GMAIL.COM",
+                            NormalizedUserName = "BUSINESS@GMAIL.COM",
+                            PasswordHash = "AQAAAAIAAYagAAAAEC34lLHg6lAp0iPI+ewN9EX/qm+wWiaIBerAnynTVcFpy7LBRS1XsCQGkBiehFrgvA==",
+                            PhoneNumber = "0999999999",
+                            PhoneNumberConfirmed = true,
+                            ScheduleCount = 0,
+                            SecurityStamp = "fe43e08a-b26f-4ea9-87be-c1e8645cd9c6",
+                            Status = "Active",
+                            TwoFactorEnabled = false,
+                            UserName = "business@gmail.com"
                         });
                 });
 
@@ -1796,6 +2062,11 @@ namespace LocalExplorer.Repositories.Migrations
                         {
                             UserId = new Guid("fb29f040-076a-4c6f-bb92-b2dc9fd1c6cd"),
                             RoleId = new Guid("11111111-1111-1111-1111-000000000001")
+                        },
+                        new
+                        {
+                            UserId = new Guid("dc8fb61c-2da4-4de3-928d-3e6d8b96df36"),
+                            RoleId = new Guid("11111111-1111-1111-1111-000000000003")
                         });
                 });
 

@@ -12,7 +12,7 @@ namespace LocalExplorer.Services.DTOs.BusinessDTO
 		public string? Logo { get; set; }
 		public string? Background { get; set; }
 		public string? Website { get; set; }
-		public string? Hightlight { get; set; }
+		public List<string>? Hightlight { get; set; }
 		public TimeOnly OpenTime { get; set; }
 		public TimeOnly CloseTime { get; set; }
 		public float AvgRating { get; set; }

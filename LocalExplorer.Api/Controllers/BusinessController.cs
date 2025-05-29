@@ -1,4 +1,5 @@
 ﻿using LocalExplorer.Core.Base;
+using LocalExplorer.Core.Enums;
 using LocalExplorer.Core.Store;
 using LocalExplorer.Services.DTOs.BusinessDTO;
 using LocalExplorer.Services.Interfaces;
@@ -90,6 +91,33 @@ namespace LocalExplorer.Api.Controllers
 			{
 				var result = await _businessService.GetListBusinessByLocation(request);
 				return BaseResponse<BasePaginatedList<GetBusinessByLocationResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		/// <summary>
+		/// Business lấy list business profile của họ
+		/// </summary>
+		/// <param name="index"></param>
+		/// <param name="pageSize"></param>
+		/// <returns></returns>
+		[Authorize(Roles = "Business")]
+		[HttpGet("business-get-list-profile")]
+		public async Task<ActionResult<BaseResponse<BasePaginatedList<GetBusinessOfUserResponse>>>> GetListBusinessOfUser([FromQuery] int index = 1, [FromQuery] int pageSize = 10)
+		{
+			try
+			{
+				var result = await _businessService.GetListBusinessByUserId(index, pageSize);
+				return BaseResponse<BasePaginatedList<GetBusinessOfUserResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{

@@ -57,7 +57,7 @@ namespace LocalExplorer.Services.Services
 					throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidAddress);
 				}
 				#endregion
-				Business result = new Business()
+                Business result = new Business()
 				{
 					Id = Guid.NewGuid(),
 					Name = request.Name,
@@ -66,7 +66,7 @@ namespace LocalExplorer.Services.Services
 					Logo = null,
 					Background = null,
 					Website = request.Website,
-					Hightlight = request.Hightlight,
+					Hightlight = string.Join("@trimposition@", request.Hightlight),
 					OpenTime = request.OpenTime,
 					CloseTime = request.CloseTime,
 					AvgRating = 0,
@@ -197,6 +197,21 @@ namespace LocalExplorer.Services.Services
 			var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, request.PageIndex, request.PageSize);
 
 			return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
+		}
+
+		public async Task<BasePaginatedList<GetBusinessOfUserResponse>> GetListBusinessByUserId(int pageIndex, int pageSize)
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			if (userId == null)
+			{
+				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+			}
+
+			var query = _unitOfWork.GetRepository<Business>().Entities.Where(s => s.UserId == Guid.Parse(userId));
+
+			var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, pageIndex, pageSize);
+
+			return _mapper.Map<BasePaginatedList<GetBusinessOfUserResponse>>(result);
 		}
 	}
 }
