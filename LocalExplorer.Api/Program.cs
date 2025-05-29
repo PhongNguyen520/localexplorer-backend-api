@@ -103,6 +103,8 @@ namespace LocalExplorer.Api
 			app.UseAuthentication();
 			app.UseAuthorization();
 
+			app.UseCors("AllowSpecificOrigins");
+
 			app.MapControllers();
 
 			
