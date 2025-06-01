@@ -4,6 +4,7 @@ using LocalExplorer.Services.DTOs.DayDTO;
 using LocalExplorer.Services.DTOs.EventDTO;
 using LocalExplorer.Services.DTOs.FeedbackDTO;
 using LocalExplorer.Services.DTOs.LocationDTO;
+using LocalExplorer.Services.DTOs.NotificationDTO;
 using LocalExplorer.Services.DTOs.PricingPlanDTO;
 using LocalExplorer.Services.DTOs.ScheduleDTO;
 using LocalExplorer.Services.DTOs.ServiceTypeDTO;
@@ -84,6 +85,10 @@ namespace LocalExplorer.Services.Mapping
 
 			#region Activity Map
 			CreateMap<ActivityType, GetActivityTypeResponse>().ReverseMap();
+			#endregion
+
+			#region Notification Map
+			CreateMap<Notification, GetNotificationResponse>() .ReverseMap();
 			#endregion
 		}
 	}
