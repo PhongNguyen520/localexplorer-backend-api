@@ -21,3 +21,5 @@ global using System.Net;
 global using LocalExplorer.Services.ServiceSettings;
 global using LocalExplorer.Services.Mapping;
 global using LocalExplorer.Core.Store;
+global using Microsoft.Extensions.Hosting;
+global using Microsoft.Extensions.Logging;

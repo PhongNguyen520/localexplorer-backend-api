@@ -1,4 +1,6 @@
-﻿using LocalExplorer.Core.Base;
+﻿using LocalExplorer.Api.Hubs;
+using LocalExplorer.Core.Base;
+using LocalExplorer.Core.Contracts;
 using LocalExplorer.Core.Store;
 using LocalExplorer.Repositories.Context;
 using LocalExplorer.Repositories.Entities;
@@ -20,6 +22,7 @@ namespace LocalExplorer.Api
 	{
 		public static void AddConfig(this IServiceCollection services, IConfiguration configuration)
 		{
+			services.AddScoped<INotificationSender, NotificationSender>();
 			services.AddSwaggerUIAuthentication();
 			services.ConfigureIdentity();
 			services.AddAuthenticationBearer(configuration);
@@ -79,7 +82,7 @@ namespace LocalExplorer.Api
 					OnMessageReceived = context =>
 					{
 						var path = context.HttpContext.Request.Path;
-						if (path.StartsWithSegments("/chatHub") &&
+						if (path.StartsWithSegments("/notificationHub") &&
 							context.Request.Query.TryGetValue("access_token", out var accessToken))
 						{
 							context.Token = accessToken.ToString().Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase).Trim();

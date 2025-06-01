@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using LocalExplorer.Services.WorkerServices;
+using Microsoft.Extensions.Options;
 using Net.payOS;
 
 namespace LocalExplorer.Services
@@ -27,6 +28,8 @@ namespace LocalExplorer.Services
 			services.AddScoped<IScheduleService, ScheduleService>();
 			services.AddScoped<IActivityTypeService, ActivityTypeService>();
 			services.AddScoped<IUserAgentService, UserArgentService>();
+			services.AddScoped<INotificationService, NotificationService>();
+			services.AddHostedService<NotificationBackgroundService>();
 		}
 
 		public static void AddAutoMapperConfig(this IServiceCollection services)

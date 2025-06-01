@@ -1,13 +1,18 @@
+using LocalExplorer.Api.Hubs;
 using LocalExplorer.Api.Middlewares;
 using LocalExplorer.Core.Base;
 using LocalExplorer.Core.Utils;
 using LocalExplorer.Repositories;
 using LocalExplorer.Repositories.Context;
+using LocalExplorer.Repositories.Entities;
 using LocalExplorer.Services;
 using LocalExplorer.Services.ServiceSettings;
+using LocalExplorer.Services.WorkerServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using System.Net;
 using System.Threading.RateLimiting;
 
@@ -39,7 +44,12 @@ namespace LocalExplorer.Api
 			builder.Services.AddServiceConfig(builder.Configuration);
 			builder.Services.AddRepositoryConfig(builder.Configuration);
 
+
+			builder.Services.AddSignalR();
+
 			builder.Services.AddHttpContextAccessor();
+			builder.Services.AddHostedService<NotificationBackgroundService>();
+			builder.Services.AddSingleton<IUserIdProvider, NameUserIdProvider>();
 
 			builder.Services.AddRateLimiter(options =>
 			{
@@ -99,15 +109,14 @@ namespace LocalExplorer.Api
 				app.UseSwaggerUI();
 			}
 
-			app.UseHttpsRedirection();
+			app.UseCors("AllowSpecificOrigins");
+
+			//app.UseHttpsRedirection();
 			app.UseAuthentication();
 			app.UseAuthorization();
 
-			app.UseCors("AllowSpecificOrigins");
-
 			app.MapControllers();
-
-			
+			app.MapHub<NotificationHub>("/notificationHub");
 			app.UseRateLimiter();
 			//app.UseFixedLimit();
 
