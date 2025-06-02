@@ -1,5 +1,7 @@
 ﻿using LocalExplorer.Services.DTOs.ActivityDTO;
 using LocalExplorer.Services.DTOs.BusinessDTO;
+using LocalExplorer.Services.DTOs.BusinessServiceDTO;
+using LocalExplorer.Services.DTOs.BusinessTypeDTO;
 using LocalExplorer.Services.DTOs.DayDTO;
 using LocalExplorer.Services.DTOs.EventDTO;
 using LocalExplorer.Services.DTOs.FeedbackDTO;
@@ -7,7 +9,6 @@ using LocalExplorer.Services.DTOs.LocationDTO;
 using LocalExplorer.Services.DTOs.NotificationDTO;
 using LocalExplorer.Services.DTOs.PricingPlanDTO;
 using LocalExplorer.Services.DTOs.ScheduleDTO;
-using LocalExplorer.Services.DTOs.ServiceTypeDTO;
 
 namespace LocalExplorer.Services.Mapping
 {
@@ -19,13 +20,13 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap(typeof(BasePaginatedList<>), typeof(BasePaginatedList<>));
 
 			#region ServiceType Map
-			CreateMap<ServiceResponse, ServiceType>().ReverseMap();
-			CreateMap<CreateServiceRequest, ServiceType>().ReverseMap();
-			CreateMap<BusinessService, ServiceResponse>()
+			CreateMap<BusinessTypeResponse, ServiceType>().ReverseMap();
+			CreateMap<CreateBusinessTypeRequest, ServiceType>().ReverseMap();
+			CreateMap<BusinessService, BusinessTypeResponse>()
 				.ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.ServiceType.Id))
 				.ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.ServiceType.Name))
 				.ForMember(dest => dest.Icon, opt => opt.MapFrom(src => src.ServiceType.Icon))
-				.ForMember(dest => dest.Icon, opt => opt.MapFrom(src => src.ServiceType.Description));
+				.ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.ServiceType.Description));
 			#endregion
 
 			#region Business Map
@@ -40,11 +41,7 @@ namespace LocalExplorer.Services.Mapping
 				))
 				.ReverseMap();
 			CreateMap<GetEventResponse, Event>().ReverseMap();
-			CreateMap<Feedback, GetFeedbackResponse>()
-				.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.FirstName + " " + src.User.LastName))
-				.ForMember(dest => dest.UserAvatar, opt => opt.MapFrom(src => src.User.Avatar))
-				.ForMember(dest => dest.Images, opt => opt.MapFrom(src => src.Images.Select(img => img.ImageUrl).ToList()))
-				.ReverseMap();
+			CreateMap<GetServiceResponse, Service>().ReverseMap();
 			CreateMap<Business, GetBusinessOfUserResponse>()
 				.ForMember(dest => dest.PricingPlan, opt =>  opt.MapFrom(src => src.PricingPlan.Name))
 				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location.AddressDetail + ", "
@@ -53,6 +50,14 @@ namespace LocalExplorer.Services.Mapping
 					   + src.Location.ProvinceName + ", "
 					   + src.Location.CountryName))
 				.ForMember(dest => dest.ExpiredTime, opt => opt.MapFrom(src => src.ExpiredTime.ToString("dd-MM-yyyy")))
+				.ReverseMap();
+
+			CreateMap<Business, GetBusinessByLocationResponse>()
+				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location.AddressDetail + ", "
+					   + src.Location.WardName + ", "
+					   + src.Location.DistrictName + ", "
+					   + src.Location.ProvinceName + ", "
+					   + src.Location.CountryName))
 				.ReverseMap();
 			#endregion
 
@@ -64,9 +69,6 @@ namespace LocalExplorer.Services.Mapping
 					   + loc.DistrictName + ", "
 					   + loc.ProvinceName + ", "
 					   + loc.CountryName);
-
-			CreateMap<Business, GetBusinessByLocationResponse>()
-				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location));
 			#endregion
 
 			#region Pricing Plan Map
@@ -89,6 +91,26 @@ namespace LocalExplorer.Services.Mapping
 
 			#region Notification Map
 			CreateMap<Notification, GetNotificationResponse>() .ReverseMap();
+			#endregion
+
+			#region Feedback Map
+			CreateMap<Feedback, GetFeedbackResponse>()
+				.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.FirstName + " " + src.User.LastName))
+				.ForMember(dest => dest.UserAvatar, opt => opt.MapFrom(src => src.User.Avatar))
+				.ForMember(dest => dest.Images, opt => opt.MapFrom(src => src.Images.Select(img => img.ImageUrl).ToList()))
+				.ReverseMap();
+			#endregion
+
+			#region Event Map
+			CreateMap<CreateEventRequest, Event>()
+				.ForMember(dest => dest.Image, opt => opt.Ignore());
+			CreateMap<UpdateEventRequest, Event>()
+				.ForMember(dest => dest.Image, opt => opt.Ignore());
+			#endregion
+
+			#region Service Map
+			CreateMap<CreateServiceRequest, Service>().ReverseMap();
+			CreateMap<UpdateServiceRequest, Service>().ReverseMap();
 			#endregion
 		}
 	}

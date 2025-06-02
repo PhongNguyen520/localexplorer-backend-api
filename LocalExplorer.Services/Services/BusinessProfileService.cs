@@ -1,7 +1,7 @@
 ﻿using LocalExplorer.Services.DTOs.BusinessDTO;
 using LocalExplorer.Services.DTOs.EventDTO;
 using LocalExplorer.Services.DTOs.FeedbackDTO;
-using LocalExplorer.Services.DTOs.ServiceTypeDTO;
+using LocalExplorer.Services.DTOs.BusinessTypeDTO;
 
 namespace LocalExplorer.Services.Services
 {
@@ -156,6 +156,7 @@ namespace LocalExplorer.Services.Services
 		{
 			var business = await _unitOfWork.GetRepository<Business>().Entities
 				.Include(b => b.Events)
+				.Include(b => b.Services)
 				.Include(b => b.BusinessServices)
 					.ThenInclude(bs => bs.ServiceType)
 				.Include(b => b.Images)
@@ -169,14 +170,14 @@ namespace LocalExplorer.Services.Services
 
 			var result = _mapper.Map<GetBusinessDetailResponse>(business);
 
-			result.Services = _mapper.Map<List<ServiceResponse>>(business.BusinessServices);
+			result.Types = _mapper.Map<List<BusinessTypeResponse>>(business.BusinessServices);
 
 			return result;
 		}
 
 		public async Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
 		{
-			var query = _unitOfWork.GetRepository<Business>().Entities.Where(
+			var query = _unitOfWork.GetRepository<Business>().Entities.Include(b => b.Location).Where(
 							p =>
 							p.Location.CountryName == request.CountryName &&
 							(string.IsNullOrEmpty(request.ProvinceName) || p.Location.ProvinceName == request.ProvinceName) &&
@@ -207,7 +208,9 @@ namespace LocalExplorer.Services.Services
 				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
 			}
 
-			var query = _unitOfWork.GetRepository<Business>().Entities.Where(s => s.UserId == Guid.Parse(userId));
+			var query = _unitOfWork.GetRepository<Business>().Entities
+														.Include(b => b.Location)
+														.Include(b => b.PricingPlan).Where(s => s.UserId == Guid.Parse(userId));
 
 			var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, pageIndex, pageSize);
 
