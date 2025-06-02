@@ -1,4 +1,5 @@
-﻿using LocalExplorer.Services.DTOs.ServiceTypeDTO;
+﻿using LocalExplorer.Services.DTOs.BusinessDTO;
+using LocalExplorer.Services.DTOs.BusinessTypeDTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,19 +19,19 @@ namespace LocalExplorer.Services.Services
 			_mapper = mapper;
 		}
 
-		public async Task<List<ServiceResponse>> GetServiceTypeList()
+		public async Task<List<BusinessTypeResponse>> GetServiceTypeList()
 		{
 			var result = await _unitOfWork.GetRepository<ServiceType>().Entities.Where(s => s.Status == Status.Active.ToString()).ToListAsync();
-			return _mapper.Map<List<ServiceResponse>>(result);
+			return _mapper.Map<List<BusinessTypeResponse>>(result);
 		}
 
-		public async Task<List<ServiceResponse>> AdminGetServiceTypeList()
+		public async Task<List<BusinessTypeResponse>> AdminGetServiceTypeList()
 		{
 			var result = await _unitOfWork.GetRepository<ServiceType>().GetAllAsync();
-			return _mapper.Map<List<ServiceResponse>>(result);
+			return _mapper.Map<List<BusinessTypeResponse>>(result);
 		}
 
-		public async Task<ServiceResponse> CreateServiceType(CreateServiceRequest request)
+		public async Task<BusinessTypeResponse> CreateServiceType(CreateBusinessTypeRequest request)
 		{
 			_unitOfWork.BeginTransaction();
 			try
@@ -48,7 +49,7 @@ namespace LocalExplorer.Services.Services
 				await _unitOfWork.GetRepository<ServiceType>().InsertAsync(result);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
-				return _mapper.Map<ServiceResponse>(result);
+				return _mapper.Map<BusinessTypeResponse>(result);
 			}
 			catch
 			{

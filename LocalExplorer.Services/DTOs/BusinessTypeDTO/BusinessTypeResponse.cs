@@ -1,6 +1,6 @@
-﻿namespace LocalExplorer.Services.DTOs.ServiceTypeDTO
+﻿namespace LocalExplorer.Services.DTOs.BusinessTypeDTO
 {
-	public class ServiceResponse
+	public class BusinessTypeResponse
 	{
 		public Guid Id { get; set; }
 		public string Name { get; set; }

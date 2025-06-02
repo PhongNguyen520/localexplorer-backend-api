@@ -26,7 +26,7 @@ namespace LocalExplorer.Services.Services
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				var targetDate = DateTime.UtcNow.Date.AddDays(5);
+				var targetDate = DateTime.UtcNow.Date.AddDays(4);
 				var nextDate = targetDate.AddDays(1);
 
 				var businesses = await _unitOfWork.GetRepository<Business>().Entities
@@ -41,7 +41,7 @@ namespace LocalExplorer.Services.Services
 						Title = "Thông báo hết hạn",
 						Content = "Doanh nghiệp của bạn sẽ hết hạn trong 5 ngày tới. Vui lòng gia hạn.",
 						RelateId = business.Id,
-						RelateName = business.Name,
+						RelateName = "Business",
 						IsRead = false,
 						CreatedTime = DateTime.UtcNow,
 						Status = Status.Active.ToString(),
@@ -85,7 +85,7 @@ namespace LocalExplorer.Services.Services
 						Title = "Lịch trình du lịch sắp bắt đầu!!!",
 						Content = "Lịch trình du lịch của bạn sẽ bắt đầu vào ngày mai. Đừng quên chuẩn bị đầy đủ hành lý để có một kỳ nghỉ thật trọn vẹn. Chúc bạn có những trải nghiệm tuyệt vời trong chuyến đi!",
 						RelateId = schedule.Id,
-						RelateName = schedule.Name,
+						RelateName = "Schedule",
 						IsRead = false,
 						CreatedTime = DateTime.UtcNow,
 						Status = Status.Active.ToString(),
@@ -177,6 +177,8 @@ namespace LocalExplorer.Services.Services
 			try
 			{
 				notification.Status = Status.Delete.ToString();
+				notification.DeletedTime = DateTime.UtcNow;
+				notification.DeletedBy = userId;
 				await repo.UpdateAsync(notification);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();

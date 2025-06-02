@@ -16,7 +16,7 @@
 			while (!stoppingToken.IsCancellationRequested)
 			{
 				var now = DateTime.Now;
-				var nextRunTime = DateTime.Today.AddHours(23).AddMinutes(55);
+				var nextRunTime = DateTime.Today.AddHours(8);
 				if (now > nextRunTime)
 					nextRunTime = nextRunTime.AddDays(1);
 

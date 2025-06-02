@@ -1,11 +1,11 @@
-﻿using LocalExplorer.Services.DTOs.ServiceTypeDTO;
+﻿using LocalExplorer.Services.DTOs.BusinessTypeDTO;
 
 namespace LocalExplorer.Services.Interfaces
 {
 	public interface IServiceTypeService
 	{
-		Task<List<ServiceResponse>> GetServiceTypeList();
-		Task<List<ServiceResponse>> AdminGetServiceTypeList();
-		Task<ServiceResponse> CreateServiceType(CreateServiceRequest request);
+		Task<List<BusinessTypeResponse>> GetServiceTypeList();
+		Task<List<BusinessTypeResponse>> AdminGetServiceTypeList();
+		Task<BusinessTypeResponse> CreateServiceType(CreateBusinessTypeRequest request);
 	}
 }

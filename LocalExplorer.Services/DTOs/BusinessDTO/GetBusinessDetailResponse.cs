@@ -1,6 +1,7 @@
-﻿using LocalExplorer.Services.DTOs.EventDTO;
+﻿using LocalExplorer.Services.DTOs.BusinessServiceDTO;
+using LocalExplorer.Services.DTOs.BusinessTypeDTO;
+using LocalExplorer.Services.DTOs.EventDTO;
 using LocalExplorer.Services.DTOs.FeedbackDTO;
-using LocalExplorer.Services.DTOs.ServiceTypeDTO;
 
 namespace LocalExplorer.Services.DTOs.BusinessDTO
 {
@@ -20,7 +21,8 @@ namespace LocalExplorer.Services.DTOs.BusinessDTO
 		public string Location { get; set; }
 		public List<string> Images { get; set; }
 		public List<GetEventResponse> Events { get; set; }
-		public List<ServiceResponse> Services { get; set; }
+		public List<GetServiceResponse> Services { get; set; }
+		public List<BusinessTypeResponse> Types { get; set; }
 		public List<GetFeedbackResponse> Feedbacks { get; set; }
 	}
 }

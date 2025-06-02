@@ -1,6 +1,6 @@
 ﻿using LocalExplorer.Core.Base;
 using LocalExplorer.Core.Store;
-using LocalExplorer.Services.DTOs.ServiceTypeDTO;
+using LocalExplorer.Services.DTOs.BusinessTypeDTO;
 using LocalExplorer.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,38 +22,38 @@ namespace LocalExplorer.Api.Controllers
 		}
 
 		[HttpGet("get-all")]
-		public async Task<ActionResult<BaseResponse<List<ServiceResponse>>>> GetAll()
+		public async Task<ActionResult<BaseResponse<List<BusinessTypeResponse>>>> GetAll()
 		{
 			var result = await _serviceTypeService.GetServiceTypeList();
-			return BaseResponse<List<ServiceResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			return BaseResponse<List<BusinessTypeResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 		}
 
 		[HttpGet("admin-get-all")]
 		[Authorize(Roles = "Admin")]
-		public async Task<ActionResult<BaseResponse<List<ServiceResponse>>>> AdminGetAll()
+		public async Task<ActionResult<BaseResponse<List<BusinessTypeResponse>>>> AdminGetAll()
 		{
 			var result = await _serviceTypeService.AdminGetServiceTypeList();
-			return BaseResponse<List<ServiceResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			return BaseResponse<List<BusinessTypeResponse>>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 		}
 
 		[HttpPost("create")]
 		[Authorize(Roles = "Admin")]
-		public async Task<ActionResult<BaseResponse<ServiceResponse>>> CreateServiceType(CreateServiceRequest request)
+		public async Task<ActionResult<BaseResponse<BusinessTypeResponse>>> CreateServiceType(CreateBusinessTypeRequest request)
 		{
 			try
 			{
 				var result = await _serviceTypeService.CreateServiceType(request);
-				return BaseResponse<ServiceResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+				return BaseResponse<BusinessTypeResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{
 				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
-				return BadRequest(BaseResponse<ServiceResponse>.FailResponse(ex.ErrorMessage.ToString()));
+				return BadRequest(BaseResponse<BusinessTypeResponse>.FailResponse(ex.ErrorMessage.ToString()));
 			}
 			catch (Exception ex)
 			{
 				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
-				return StatusCode(500, BaseResponse<ServiceResponse>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+				return StatusCode(500, BaseResponse<BusinessTypeResponse>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
 	}
