@@ -11,6 +11,7 @@
 		public string? Hightlight { get; set; }
 		public TimeOnly OpenTime { get; set; }
 		public TimeOnly CloseTime { get; set; }
+		public double? Cost { get; set; }
 		public float AvgRating { get; set; }
 		public int TotalFeedback { get; set; }
 		public DateTimeOffset ExpiredTime { get; set; }

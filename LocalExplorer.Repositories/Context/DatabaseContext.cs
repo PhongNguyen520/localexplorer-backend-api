@@ -72,6 +72,7 @@
 			BusinessSeed.Seed(modelBuilder);
 			PricingPlanSeed.Seed(modelBuilder);
 			RoleSeed.Seed(modelBuilder);
+			ScheduleSeed.Seed(modelBuilder);
 			ServiceTypeSeed.Seed(modelBuilder);
 			#endregion
 		}

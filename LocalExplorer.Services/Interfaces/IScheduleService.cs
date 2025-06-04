@@ -6,5 +6,8 @@ namespace LocalExplorer.Services.Interfaces
 	{
 		Task<string> CreateSchedule(CreateScheduleRequest request);
 		Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize);
+		Task<GetScheduleDetailResponse> GetScheduleDetail(Guid id);
+		Task<string> UpdateScheduleInformation(UpdateScheduleRequest request);
+		Task<string> DeleteSchedule(Guid id);
 	}
 }

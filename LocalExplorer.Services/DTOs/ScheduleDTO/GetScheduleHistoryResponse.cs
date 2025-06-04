@@ -9,15 +9,15 @@ namespace LocalExplorer.Services.DTOs.ScheduleDTO
 	public class GetScheduleHistoryResponse
 	{
 		public Guid Id { get; set; }
-		public DateTimeOffset CreatedTime { get; set; }
-		public string Name { get; set; }
-		public string Description { get; set; }
-		public DateTime StartDate { get; set; }
-		public DateTime EndDate { get; set; }
+		public string CreatedTime { get; set; } = string.Empty;
+		public string Name { get; set; } = string.Empty;
+		public string Description { get; set; } = string.Empty;
+		public string StartDate { get; set; } = string.Empty;
+		public string EndDate { get; set; } = string.Empty;
 		public double Budget { get; set; }
-		public string Vehicle { get; set; }
-		public string Destination { get; set; }
+		public string Vehicle { get; set; } = string.Empty;
+		public string Destination { get; set; } = string.Empty;
 		public int MemberNumber { get; set; }
-		public string Accommodation { get; set; }
+		public string Accommodation { get; set; } = string.Empty;
 	}
 }

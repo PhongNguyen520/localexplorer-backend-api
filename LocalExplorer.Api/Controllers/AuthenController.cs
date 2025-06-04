@@ -51,7 +51,7 @@ namespace LocalExplorer.Api.Controllers
 		}
 
 		/// <summary>
-		/// Admin: admin@gmail.com | Admin@123 ------ Business: business@gmail.com | Business@123
+		/// Admin: admin@gmail.com | Admin@123 ------ Business: business@gmail.com | Business@123 ------ Traveler: traveler@gmail.com | Traveler@123
 		/// </summary>
 		/// <param name="model">Thông tin đăng nhập gồm email và mật khẩu</param>
 		/// <returns>Trả về token nếu đăng nhập thành công</returns>

@@ -78,11 +78,19 @@ namespace LocalExplorer.Services.Mapping
 
 			#region Schedule Map
 			CreateMap<Schedule, CreateBusinessRequest>().ReverseMap();
+			CreateMap<Activity, CreateActivityRequest>().ReverseMap();
+			CreateMap<Schedule, GetScheduleHistoryResponse>()
+				.ForMember(dest => dest.CreatedTime, opt => opt.MapFrom(src => src.CreatedTime.ToString("dd-MM-yyyy")))
+				.ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate.ToString("dd-MM-yyyy")))
+				.ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate.ToString("dd-MM-yyyy")));
+			CreateMap<Business, GetBusinessInActivityResponse>();
+			#endregion
+
+			#region Day Map
 			CreateMap<CreateDayRequest, Day>()
 				.ForMember(dest => dest.Activities, opt => opt.MapFrom(src => src.Activities))
 				.ReverseMap();
-			CreateMap<Activity, CreateActivityRequest>().ReverseMap();
-			CreateMap<Schedule, GetScheduleHistoryResponse>() .ReverseMap();
+			CreateMap<Day, GetDayResponse>();
 			#endregion
 
 			#region Activity Map
@@ -111,6 +119,15 @@ namespace LocalExplorer.Services.Mapping
 			#region Service Map
 			CreateMap<CreateServiceRequest, Service>().ReverseMap();
 			CreateMap<UpdateServiceRequest, Service>().ReverseMap();
+			#endregion
+
+			#region Schedule Detail Map
+			CreateMap<Activity, GetActivityResponse>();
+			CreateMap<Day, GetDayResponse>()
+				.ForMember(dest => dest.DateTime, opt => opt.MapFrom(src => src.DateTime.ToString("dd 'TH'MM")));
+			CreateMap<Schedule, GetScheduleDetailResponse>()
+				.ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate.ToString("dd-MM-yyyy")))
+				.ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate.ToString("dd-MM-yyyy")));
 			#endregion
 		}
 	}
