@@ -35,6 +35,11 @@
 				},
 				new IdentityUserRole<Guid>
 				{
+					UserId = Guid.Parse("8f131a96-3ac6-4929-ae29-57b6d5a3bbc2"),
+					RoleId = Guid.Parse("11111111-1111-1111-1111-000000000002")
+				},
+				new IdentityUserRole<Guid>
+				{
 					UserId = Guid.Parse("dc8fb61c-2da4-4de3-928d-3e6d8b96df36"),
 					RoleId = Guid.Parse("11111111-1111-1111-1111-000000000003")
 				}

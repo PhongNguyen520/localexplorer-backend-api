@@ -40,7 +40,6 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
-
 		/// <summary>
 		/// Traveler get their's all schedules. FromQuery type.
 		/// </summary>
@@ -61,6 +60,71 @@ namespace LocalExplorer.Api.Controllers
 			catch (Exception ex)
 			{
 				_logger.LogError(ex, "Lỗi xảy ra khi tạo lịch.");
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		[HttpGet("{id}/detail")]
+		public async Task<ActionResult<BaseResponse<GetScheduleDetailResponse>>> GetScheduleDetail(Guid id)
+		{
+			try
+			{
+				var result = await _scheduleService.GetScheduleDetail(id);
+				return BaseResponse<GetScheduleDetailResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		/// <summary>
+		/// Hàm này chỉ update thông tin trong bảng Schedule/ nếu Traveler update StatrtDate và EndDate sẽ có khả năng 1 vài Day bị xóa hoặc 1 vài Day trống được tạo
+		/// </summary>
+		/// <param name="request"></param>
+		/// <returns></returns>
+		[HttpPut("update")]
+		public async Task<ActionResult<BaseResponse<string>>> GetListScheduleHistory(UpdateScheduleRequest request)
+		{
+			try
+			{
+				var result = await _scheduleService.UpdateScheduleInformation(request);
+				return BaseResponse<string>.OkResponse(result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		[HttpDelete("{id}")]
+		public async Task<ActionResult<BaseResponse<string>>> DeleteSchedule(Guid id)
+		{
+			try
+			{
+				var result = await _scheduleService.DeleteSchedule(id);
+				return BaseResponse<string>.OkResponse(result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}

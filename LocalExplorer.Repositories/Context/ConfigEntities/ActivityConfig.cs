@@ -16,10 +16,6 @@
 				.HasMaxLength(100)
 				.IsRequired(false);
 
-			builder.Property(x => x.Cost)
-				.HasColumnType("decimal(18,2)")
-				.IsRequired(false);
-
 			builder.Property(x => x.Note)
 				.HasMaxLength(100)
 				.IsRequired(false);
