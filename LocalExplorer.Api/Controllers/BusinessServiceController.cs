@@ -28,7 +28,7 @@ namespace LocalExplorer.Api.Controllers
 			try
 			{
 				var result = await _serviceBusinessService.CreateBusinessService(request);
-				return BaseResponse<string>.OkResponse(result);
+				return BaseResponse<string>.OkResponse(HttpStatusCode.Created, null, result);
 			}
 			catch (BaseException ex)
 			{

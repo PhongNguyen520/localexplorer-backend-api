@@ -1,7 +1,9 @@
 ﻿using LocalExplorer.Services.DTOs.ActivityDTO;
+using LocalExplorer.Services.DTOs.BookmarkDTO;
 using LocalExplorer.Services.DTOs.BusinessDTO;
 using LocalExplorer.Services.DTOs.BusinessServiceDTO;
 using LocalExplorer.Services.DTOs.BusinessTypeDTO;
+using LocalExplorer.Services.DTOs.CollectionDTO;
 using LocalExplorer.Services.DTOs.DayDTO;
 using LocalExplorer.Services.DTOs.EventDTO;
 using LocalExplorer.Services.DTOs.FeedbackDTO;
@@ -128,6 +130,14 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap<Schedule, GetScheduleDetailResponse>()
 				.ForMember(dest => dest.StartDate, opt => opt.MapFrom(src => src.StartDate.ToString("dd-MM-yyyy")))
 				.ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => src.EndDate.ToString("dd-MM-yyyy")));
+			#endregion
+
+			#region Collection Map
+			CreateMap<Collection, GetCollectionResponse>();
+			#endregion
+
+			#region Bookmark Map
+			CreateMap<Bookmark, GetBookmarkResponse>();
 			#endregion
 		}
 	}

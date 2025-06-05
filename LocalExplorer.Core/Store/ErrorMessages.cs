@@ -29,6 +29,8 @@
 		public const string ErrorMessageEmailTaken = "Email này đã được sử dụng.";
 		public const string ErrorMessageWeakPassword = "Mật khẩu quá yếu. Ít nhất 8 ký tự và nhiều nhất 50 ký tự gồm chữ in hoa, chữ in thường, ký tự đặc biệt và chữ số.";
 		#endregion
+
+		public const string ErrorMessageCollectionName = "Tên bộ sưu tập đã tồn tại, vui lòng nhập tên khác.";
 		public const string ErrorMessageNotFound = "Dữ liệu không tồn tại hoặc đã bị xóa.";
 		public const string ErrorMessageDataRetrievel = "Có lỗi xảy ra khi truy vấn.";
 		public const string ErrorMessageNothingChange = "Không có gì thay đổi.";

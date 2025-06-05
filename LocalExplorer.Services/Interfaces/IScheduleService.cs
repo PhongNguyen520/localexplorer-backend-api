@@ -1,4 +1,5 @@
-﻿using LocalExplorer.Services.DTOs.ScheduleDTO;
+﻿using LocalExplorer.Services.DTOs.DayDTO;
+using LocalExplorer.Services.DTOs.ScheduleDTO;
 
 namespace LocalExplorer.Services.Interfaces
 {
@@ -8,6 +9,7 @@ namespace LocalExplorer.Services.Interfaces
 		Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize);
 		Task<GetScheduleDetailResponse> GetScheduleDetail(Guid id);
 		Task<string> UpdateScheduleInformation(UpdateScheduleRequest request);
+		Task<string> UpdateDayAndActivityInSchedule(UpdateDayRequest request);
 		Task<string> DeleteSchedule(Guid id);
 	}
 }

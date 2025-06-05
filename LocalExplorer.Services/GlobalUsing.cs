@@ -23,3 +23,4 @@ global using LocalExplorer.Services.Mapping;
 global using LocalExplorer.Core.Store;
 global using Microsoft.Extensions.Hosting;
 global using Microsoft.Extensions.Logging;
+global using LocalExplorer.Services.DTOs.LocationDTO;

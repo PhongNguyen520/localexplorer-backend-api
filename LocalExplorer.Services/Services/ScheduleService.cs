@@ -117,10 +117,12 @@ namespace LocalExplorer.Services.Services
 			}
 			schedule.Days = schedule.Days
 				.Where(d => d.Status == Status.Active.ToString())
+				.OrderBy(s => s.DateTime)
 				.Select(d =>
 				{
 					d.Activities = d.Activities
 						.Where(a => a.Status == Status.Active.ToString())
+						.OrderBy(s => s.Timeline)
 						.ToList();
 					return d;
 				}).ToList();
@@ -155,11 +157,18 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> UpdateScheduleInformation(UpdateScheduleRequest request)
 		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
 			Schedule? schedule = await _unitOfWork.GetRepository<Schedule>().Entities.FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString()) ?? null;
 
 			if (schedule == null)
 			{
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
+			}
+
+			if (userId != schedule.UserId.ToString())
+			{
+				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			}
 
 			if (schedule.EndDate < DateTime.UtcNow)
@@ -194,6 +203,88 @@ namespace LocalExplorer.Services.Services
 						await _unitOfWork.GetRepository<Day>().InsertAsync(day);
 					}
 				}
+				await _unitOfWork.SaveAsync();
+
+				_unitOfWork.CommitTransaction();
+
+				return SuccessMessages.SuccessMessageTaskCompleted;
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+		}
+
+		public async Task<string> UpdateDayAndActivityInSchedule(UpdateDayRequest request)
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+			Day? day = await _unitOfWork.GetRepository<Day>().Entities.Include(s => s.Schedule).FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString());
+
+			if (day == null)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
+			}
+
+			if (userId != day.Schedule.UserId.ToString())
+			{
+				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			}
+
+			if (day.Schedule.EndDate < DateTime.UtcNow)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageCantNotUpdateSchedule);
+			}
+
+			day.Note = request.Note;
+			day.Title = request.Title;
+			day.LastUpdatedBy = userId;
+			day.LastUpdatedTime = DateTime.UtcNow;
+
+			List<Activity> activities = await _unitOfWork.GetRepository<Activity>().Entities.Where(s => s.DayId == day.Id && s.Status == Status.Active.ToString()).ToListAsync();
+
+			var activityDict = request.Activities.Where(x => x.Id != Guid.Empty).ToDictionary(x => x.Id);
+
+			foreach (Activity activity in activities)
+			{
+				if (activityDict.TryGetValue(activity.Id, out var update))
+				{
+					activity.Timeline = update.Timeline;
+					activity.Note = update.Note;
+					activity.Description = update.Description;
+					activity.BusinessId = update.BusinessId ?? Guid.Empty;
+					activity.ActivityTypeId = update.ActivityTypeId;
+					activity.LastUpdatedBy = userId;
+					activity.LastUpdatedTime = DateTime.UtcNow;
+				}
+				else
+				{
+					activity.Status = Status.Delete.ToString();
+					activity.DeletedBy = userId;
+					activity.DeletedTime = DateTime.UtcNow;
+				}
+			}
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				var newActivities = request.Activities.Where(a => a.Id == Guid.Empty)
+														.Select(a => new Activity
+														{
+															Id = Guid.NewGuid(),
+															Note = a.Note,
+															Description = a.Description,
+															Status = Status.Active.ToString(),
+															BusinessId = a.BusinessId ?? null,
+															Timeline = a.Timeline,
+															CreatedTime = DateTime.UtcNow,
+															DayId = day.Id,
+															ActivityTypeId = a.ActivityTypeId,
+														}).ToList();
+
+				_unitOfWork.GetRepository<Activity>().InsertRange(newActivities);
+
 				await _unitOfWork.SaveAsync();
 
 				_unitOfWork.CommitTransaction();

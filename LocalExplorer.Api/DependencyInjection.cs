@@ -1,4 +1,5 @@
-﻿using LocalExplorer.Api.Hubs;
+﻿using LocalExplorer.Api.Filters.Swagger;
+using LocalExplorer.Api.Hubs;
 using LocalExplorer.Core.Base;
 using LocalExplorer.Core.Contracts;
 using LocalExplorer.Core.Store;
@@ -152,19 +153,20 @@ namespace LocalExplorer.Api
 				});
 
 				c.AddSecurityRequirement(new OpenApiSecurityRequirement
-			{
 				{
-					new OpenApiSecurityScheme
 					{
-						Reference = new OpenApiReference
+						new OpenApiSecurityScheme
 						{
-							Type = ReferenceType.SecurityScheme,
-							Id = "Bearer"
-						}
-					},
-					new string[]{}
-				}
-			});
+							Reference = new OpenApiReference
+							{
+								Type = ReferenceType.SecurityScheme,
+								Id = "Bearer"
+							}
+						},
+						new string[]{}
+					}
+				});
+				c.SchemaFilter<TimeOnlySchemaFilter>();
 			});
 		}
 
