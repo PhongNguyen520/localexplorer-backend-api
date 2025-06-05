@@ -1,6 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.LocationDTO;
-
-namespace LocalExplorer.Services.DTOs.BusinessDTO
+﻿namespace LocalExplorer.Services.DTOs.BusinessDTO
 {
 	public class CreateBusinessRequest
 	{

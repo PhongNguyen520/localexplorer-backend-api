@@ -24,6 +24,5 @@ namespace LocalExplorer.Services.DTOs.BusinessDTO
 		public List<GetEventResponse> Events { get; set; }
 		public List<GetServiceResponse> Services { get; set; }
 		public List<BusinessTypeResponse> Types { get; set; }
-		public List<GetFeedbackResponse> Feedbacks { get; set; }
 	}
 }

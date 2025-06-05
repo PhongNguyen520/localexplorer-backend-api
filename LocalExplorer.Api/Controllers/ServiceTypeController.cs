@@ -43,7 +43,7 @@ namespace LocalExplorer.Api.Controllers
 			try
 			{
 				var result = await _serviceTypeService.CreateServiceType(request);
-				return BaseResponse<BusinessTypeResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+				return BaseResponse<BusinessTypeResponse>.OkResponse(HttpStatusCode.Created, result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{

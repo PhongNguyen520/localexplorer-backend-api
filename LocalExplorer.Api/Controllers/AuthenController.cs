@@ -5,7 +5,6 @@ using LocalExplorer.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel.DataAnnotations;
 using System.Net;
 namespace LocalExplorer.Api.Controllers
 {
@@ -51,9 +50,14 @@ namespace LocalExplorer.Api.Controllers
 		}
 
 		/// <summary>
-		/// Admin: admin@gmail.com | Admin@123 ------ Business: business@gmail.com | Business@123 ------ Traveler: traveler@gmail.com | Traveler@123
+		/// Thông tin đăng nhập gồm email và mật khẩu
 		/// </summary>
-		/// <param name="model">Thông tin đăng nhập gồm email và mật khẩu</param>
+		/// <param name="model">
+		/// Account có sẵn: 
+		/// - Admin: admin@gmail.com | Admin@123
+		/// - Business: business@gmail.com | Business@123
+		/// - Traveler: traveler@gmail.com | Traveler@123
+		/// </param>
 		/// <returns>Trả về token nếu đăng nhập thành công</returns>
 		[HttpPost("login")]
 		public async Task<ActionResult<BaseResponse<AuthenResponse>>> Login(LoginRequest model)

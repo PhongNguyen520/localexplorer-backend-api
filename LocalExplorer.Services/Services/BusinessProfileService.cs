@@ -160,8 +160,6 @@ namespace LocalExplorer.Services.Services
 				.Include(b => b.BusinessServices)
 					.ThenInclude(bs => bs.ServiceType)
 				.Include(b => b.Images)
-				.Include(b => b.Feedbacks)
-					.ThenInclude(f => f.Images)
 				.Include(b => b.Location)
 				.FirstOrDefaultAsync(s => s.Id == id);
 
