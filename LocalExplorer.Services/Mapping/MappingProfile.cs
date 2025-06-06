@@ -1,24 +1,16 @@
-﻿using LocalExplorer.Services.DTOs.ActivityDTO;
-using LocalExplorer.Services.DTOs.BookmarkDTO;
-using LocalExplorer.Services.DTOs.BusinessDTO;
-using LocalExplorer.Services.DTOs.BusinessServiceDTO;
-using LocalExplorer.Services.DTOs.BusinessTypeDTO;
-using LocalExplorer.Services.DTOs.CollectionDTO;
-using LocalExplorer.Services.DTOs.DayDTO;
-using LocalExplorer.Services.DTOs.EventDTO;
-using LocalExplorer.Services.DTOs.FeedbackDTO;
-using LocalExplorer.Services.DTOs.LocationDTO;
-using LocalExplorer.Services.DTOs.NotificationDTO;
-using LocalExplorer.Services.DTOs.PricingPlanDTO;
-using LocalExplorer.Services.DTOs.ScheduleDTO;
-
-namespace LocalExplorer.Services.Mapping
+﻿namespace LocalExplorer.Services.Mapping
 {
 	public class MappingProfile : Profile
 	{
 		public MappingProfile() 
 		{ 
 			CreateMap<RegisterRequest, User>().ReverseMap();
+			CreateMap<UpdateProfileRequest, User>()
+				.ForMember(dest => dest.Avatar, opt => opt.Ignore());
+			CreateMap<User, GetProfileResponse>();
+			CreateMap<User, AdminGetAccountResponse>()
+				.ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.FirstName + " " + src.LastName))
+				.ForMember(dest => dest.CreateDate, opt => opt.MapFrom(s => s.CreatedTime.ToString("dd-MM-yyyy")));
 			CreateMap(typeof(BasePaginatedList<>), typeof(BasePaginatedList<>));
 
 			#region ServiceType Map
@@ -100,7 +92,8 @@ namespace LocalExplorer.Services.Mapping
 			#endregion
 
 			#region Notification Map
-			CreateMap<Notification, GetNotificationResponse>() .ReverseMap();
+			CreateMap<Notification, GetNotificationResponse>().ReverseMap();
+			CreateMap<CreateNotificationRequest, Notification>();
 			#endregion
 
 			#region Feedback Map

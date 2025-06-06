@@ -1,5 +1,4 @@
-﻿
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class TransactionService : ITransactionService
 	{

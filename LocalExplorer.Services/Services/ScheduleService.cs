@@ -1,9 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.BusinessDTO;
-using LocalExplorer.Services.DTOs.DayDTO;
-using LocalExplorer.Services.DTOs.ScheduleDTO;
-using System.Security.Cryptography.Xml;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class ScheduleService : IScheduleService
 	{

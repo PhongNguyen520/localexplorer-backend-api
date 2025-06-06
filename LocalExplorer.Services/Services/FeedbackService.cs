@@ -1,11 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.FeedbackDTO;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class FeedbackService : IFeedbackService
 	{
@@ -84,6 +77,44 @@ namespace LocalExplorer.Services.Services
 				throw;
 			}
         }
+
+		public async Task<string> BusinessRelyFeedback(UpdateRelyFeedbackRequest request)
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+			if (userId == null)
+			{
+				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+			}
+
+			var feedback = await _unitOfWork.GetRepository<Feedback>().Entities.Include(s => s.Business).FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString());
+
+			if (feedback == null)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
+			}
+
+			if (feedback.Business.UserId != Guid.Parse(userId))
+			{
+				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			}
+
+			feedback.Response = request.Response;
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				await _unitOfWork.SaveAsync();
+				_unitOfWork.CommitTransaction();
+				return SuccessMessages.SuccessMessageTaskCompleted;
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+
+		}
 
 		public async Task<string> DeleteFeedback(Guid id)
 		{

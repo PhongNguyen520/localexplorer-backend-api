@@ -1,6 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.ActivityDTO;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class ActivityTypeService : IActivityTypeService
 	{

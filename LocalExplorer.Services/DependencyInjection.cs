@@ -34,6 +34,7 @@ namespace LocalExplorer.Services
 			services.AddScoped<IBookmarkService, BookmarkService>();
 			services.AddScoped<ICollectionService, CollectionService>();
 			services.AddScoped<IFeedbackService, FeedbackService>();
+			services.AddScoped<IUserService, UserService>();
 			services.AddHostedService<NotificationBackgroundService>();
 		}
 

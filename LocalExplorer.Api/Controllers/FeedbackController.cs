@@ -62,6 +62,27 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
+		[Authorize(Roles = "Business")]
+		[HttpPut("rely-feedback")]
+		public async Task<ActionResult<BaseResponse<string>>> BusinessRelyFeedback(UpdateRelyFeedbackRequest request)
+		{
+			try
+			{
+				var result = await _feedbackService.BusinessRelyFeedback(request);
+				return BaseResponse<string>.OkResponse(result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
 		[HttpDelete("{id}")]
 		public async Task<ActionResult<BaseResponse<string>>> DeleteFeedback(Guid id)
 		{

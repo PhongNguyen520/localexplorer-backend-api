@@ -1,8 +1,4 @@
-﻿using LocalExplorer.Core.Contracts;
-using LocalExplorer.Repositories.Entities;
-using LocalExplorer.Services.DTOs.NotificationDTO;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class NotificationService : INotificationService
 	{
@@ -109,13 +105,33 @@ namespace LocalExplorer.Services.Services
 			}
 		}
 
+		public async Task<string> CreateNotification(CreateNotificationRequest request)
+		{
+			var result = _mapper.Map<Notification>(request);
+			
+			result.IsRead = false;
+			result.CreatedTime = DateTime.UtcNow;
+			result.Status = Status.Active.ToString();
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				await _unitOfWork.GetRepository<Notification>().InsertAsync(result);
+				await _unitOfWork.SaveAsync();
+				_unitOfWork.CommitTransaction();
+				return SuccessMessages.SuccessMessageTaskCompleted;
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+		}
+
 		public async Task<BasePaginatedList<GetNotificationResponse>> GetListNotification(int index, int pageSize)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? 
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(),ErrorMessages.ErrorMessageUnauthorized);
 			var query = _unitOfWork.GetRepository<Notification>().Entities.Where(s => s.UserId == Guid.Parse(userId) && s.Status == Status.Active.ToString());
 
 			var paging = await _unitOfWork.GetRepository<Notification>().GetPagging(query, index, pageSize);
@@ -128,12 +144,8 @@ namespace LocalExplorer.Services.Services
 		{
 			var repo = _unitOfWork.GetRepository<Notification>();
 
-			var query = await repo.FirstOrDefaultAsync(s => s.Id == id);
-
-			if (query == null)
-			{
-				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
+			var query = await repo.FirstOrDefaultAsync(s => s.Id == id) ??
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
 			if (!query.IsRead)
 			{
@@ -157,21 +169,13 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> DeleteNotification(Guid id)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
 
 			var repo = _unitOfWork.GetRepository<Notification>();
 
-			var notification = await repo.FirstOrDefaultAsync(s => s.UserId == Guid.Parse(userId) && s.Id == id) ?? null;
-
-			if (notification == null)
-			{
-				throw new BaseException(HttpStatusCode.BadRequest.ToString(userId), ErrorMessages.ErrorMessageNotFound);
-			}
+			var notification = await repo.FirstOrDefaultAsync(s => s.UserId == Guid.Parse(userId) && s.Id == id) ??
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(userId), ErrorMessages.ErrorMessageNotFound);
 
 			_unitOfWork.BeginTransaction();
 			try

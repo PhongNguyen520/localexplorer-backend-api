@@ -7,6 +7,7 @@
 		public string Description { get; set; }
 		public string? Logo { get; set; }
 		public string? Background { get; set; }
+		public int? FavoriteCount { get; set; }
 		public string? Website { get; set; }
 		public string? Hightlight { get; set; }
 		public TimeOnly OpenTime { get; set; }

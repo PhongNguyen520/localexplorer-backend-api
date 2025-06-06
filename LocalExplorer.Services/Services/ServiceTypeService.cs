@@ -1,12 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.BusinessDTO;
-using LocalExplorer.Services.DTOs.BusinessTypeDTO;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class ServiceTypeService : IServiceTypeService
 	{
