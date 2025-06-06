@@ -1,6 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.EventDTO;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class EventService : IEventService
 	{

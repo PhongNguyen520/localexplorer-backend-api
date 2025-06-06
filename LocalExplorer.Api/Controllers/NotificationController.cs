@@ -2,9 +2,7 @@
 using LocalExplorer.Core.Store;
 using LocalExplorer.Services.DTOs.NotificationDTO;
 using LocalExplorer.Services.Interfaces;
-using LocalExplorer.Services.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
@@ -22,6 +20,26 @@ namespace LocalExplorer.Api.Controllers
 		{
 			_notificationService = notificationService;
 			_logger = logger;
+		}
+
+		[HttpPost("create")]
+		public async Task<ActionResult<BaseResponse<string>>> CreateNotification(CreateNotificationRequest request)
+		{
+			try
+			{
+				var result = await _notificationService.CreateNotification(request);
+				return BaseResponse<string>.OkResponse(HttpStatusCode.Created, null, result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
 		}
 
 		[HttpGet("get-list")]

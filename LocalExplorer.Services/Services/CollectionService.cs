@@ -1,6 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.CollectionDTO;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class CollectionService : ICollectionService
 	{

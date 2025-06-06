@@ -1,6 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.BusinessDTO;
-
-namespace LocalExplorer.Services.Interfaces
+﻿namespace LocalExplorer.Services.Interfaces
 {
 	public interface IBusinessProfileService
 	{

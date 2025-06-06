@@ -1,7 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.BookmarkDTO;
-using LocalExplorer.Services.DTOs.BusinessDTO;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class BookmarkService : IBookmarkService
 	{
@@ -18,19 +15,11 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<BasePaginatedList<GetBookmarkResponse>> GetBookmarks(Guid id, int index, int pagesize)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? 
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
 
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-
-			var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == id && s.Status == Status.Active.ToString());
-
-			if (collection == null)
-			{
-				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
+			var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == id && s.Status == Status.Active.ToString()) ??
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
 			if (collection.UserId != Guid.Parse(userId))
 			{
@@ -48,12 +37,8 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> CreateBookmark(CreateBookmarkRequest request)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
+			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
 
 			_unitOfWork.BeginTransaction();
 			try
@@ -62,12 +47,9 @@ namespace LocalExplorer.Services.Services
 
 				if (request.CollectionId == null && request.Collection != null)
 				{
-					var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Name.Equals(request.Collection.Name) && s.UserId == Guid.Parse(userId));
+					var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Name.Equals(request.Collection.Name) && s.UserId == Guid.Parse(userId)) ??
+										throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageCollectionName);
 
-					if (collection != null)
-					{
-						throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageCollectionName);
-					}
 					var newCollection = new Collection()
 					{
 						Id = Guid.NewGuid(),
@@ -83,13 +65,8 @@ namespace LocalExplorer.Services.Services
 				}
 				else
 				{
-					var existingCollection = await _unitOfWork.GetRepository<Collection>()
-						.FirstOrDefaultAsync(s => s.Id == request.CollectionId);
-
-					if (existingCollection == null)
-					{
-						throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-					}
+					var existingCollection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == request.CollectionId) ??
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
 					collectionId = existingCollection.Id;
 				}
@@ -120,19 +97,11 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> DeleteBookmark(Guid id)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
 
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-
-			var bookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.Id == id && s.Status == Status.Active.ToString());
-
-			if (bookmark == null)
-			{
-				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
+			var bookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.Id == id && s.Status == Status.Active.ToString()) ??
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
 			_unitOfWork.BeginTransaction();
 			try

@@ -43,6 +43,9 @@
 					)
 				.HasColumnType("time")
 				.IsRequired();
+			builder.Property(x => x.FavoriteCount)
+				.HasColumnType("int")
+				.IsRequired(false);
 			builder.Property(x => x.Cost)
 				.HasColumnType("decimal(18,2)")
 				.IsRequired(false);

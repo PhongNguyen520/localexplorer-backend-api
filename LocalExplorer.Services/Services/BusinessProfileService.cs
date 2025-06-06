@@ -1,9 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.BusinessDTO;
-using LocalExplorer.Services.DTOs.EventDTO;
-using LocalExplorer.Services.DTOs.FeedbackDTO;
-using LocalExplorer.Services.DTOs.BusinessTypeDTO;
-
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class BusinessProfileService : IBusinessProfileService
 	{
@@ -69,6 +64,7 @@ namespace LocalExplorer.Services.Services
 					Hightlight = string.Join("@trimposition@", request.Hightlight),
 					OpenTime = request.OpenTime,
 					CloseTime = request.CloseTime,
+					FavoriteCount = 0,
 					AvgRating = 0,
 					TotalFeedback = 0,
 					ExpiredTime = DateTime.Now,

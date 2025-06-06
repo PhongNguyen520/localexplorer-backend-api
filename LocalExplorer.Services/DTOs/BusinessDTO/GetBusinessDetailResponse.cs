@@ -17,6 +17,7 @@ namespace LocalExplorer.Services.DTOs.BusinessDTO
 		public TimeOnly OpenTime { get; set; }
 		public TimeOnly CloseTime { get; set; }
 		public double? Cost { get; set; } = 0;
+		public int? FavoriteCount { get; set; } = 0;
 		public float AvgRating { get; set; }
 		public int TotalFeedback { get; set; }
 		public string Location { get; set; }

@@ -1,7 +1,4 @@
-﻿using LocalExplorer.Services.DTOs.DayDTO;
-using LocalExplorer.Services.DTOs.ScheduleDTO;
-
-namespace LocalExplorer.Services.Interfaces
+﻿namespace LocalExplorer.Services.Interfaces
 {
 	public interface IScheduleService
 	{

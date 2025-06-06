@@ -1,10 +1,4 @@
-﻿using LocalExplorer.Services.ServiceSettings;
-using Microsoft.Extensions.Options;
-using MailKit.Net.Smtp;
-using MimeKit;
-using System.Web;
-using Microsoft.AspNetCore.Identity;
-namespace LocalExplorer.Services.Services
+﻿namespace LocalExplorer.Services.Services
 {
 	public class EmailService : IEmailService
 	{
@@ -258,7 +252,7 @@ namespace LocalExplorer.Services.Services
 																	<table class=""social-table"" width=""72px"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; display: inline-block;"">
 																		<tr>
 																			<td style=""padding:0 2px 0 2px;""><a href=""https://www.facebook.com/profile.php?id=61560017073626"" target=""_blank""><img src=""https://app-rsrc.getbee.io/public/resources/social-networks-icon-sets/t-only-logo-dark-gray/facebook@2x.png"" width=""32"" height=""auto"" alt=""facebook"" title=""facebook"" style=""display: block; height: auto; border: 0;""></a></td>
-																			<td style=""padding:0 2px 0 2px;""><a href=""https://www.instagram.com/"" target=""_blank""><img src=""https://app-rsrc.getbee.io/public/resources/social-networks-icon-sets/t-only-logo-dark-gray/instagram@2x.png"" width=""32"" height=""auto"" alt=""instagram"" title=""instagram"" style=""display: block; height: auto; border: 0;""></a></td>
+																			<td style=""padding:0 2px 0 2px;""><a href=""https://www.instagram.com/local_explorer1/"" target=""_blank""><img src=""https://app-rsrc.getbee.io/public/resources/social-networks-icon-sets/t-only-logo-dark-gray/instagram@2x.png"" width=""32"" height=""auto"" alt=""instagram"" title=""instagram"" style=""display: block; height: auto; border: 0;""></a></td>
 																		</tr>
 																	</table>
 																</div>
