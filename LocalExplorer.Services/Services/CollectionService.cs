@@ -15,14 +15,10 @@
 
 		public async Task<BasePaginatedList<GetCollectionResponse>> GetCollections(int index, int pagesize)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? 
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
 
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-
-			var query = _unitOfWork.GetRepository<Collection>().Entities.Where(s => s.UserId == Guid.Parse(userId) && s.Status == Status.Active.ToString());
+			var query = _unitOfWork.GetRepository<Collection>().Entities.Include(s => s.Bookmarks).Where(s => s.UserId == Guid.Parse(userId) && s.Status == Status.Active.ToString());
 
 			var pagging = await _unitOfWork.GetRepository<Collection>().GetPagging(query, index, pagesize);
 

@@ -26,7 +26,7 @@
 				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			}
 
-			var query = _unitOfWork.GetRepository<Bookmark>().Entities.Include(s => s.Business).Where(s => s.CollectionId == id);
+			var query = _unitOfWork.GetRepository<Bookmark>().Entities.Include(s => s.Business).Where(s => s.CollectionId == id && s.Status == Status.Active.ToString());
 
 			var pagging = await _unitOfWork.GetRepository<Bookmark>().GetPagging(query, index, pagesize);
 

@@ -6,6 +6,8 @@ using LocalExplorer.Repositories;
 using LocalExplorer.Repositories.Context;
 using LocalExplorer.Repositories.Entities;
 using LocalExplorer.Services;
+using LocalExplorer.Services.Interfaces;
+using LocalExplorer.Services.Services;
 using LocalExplorer.Services.ServiceSettings;
 using LocalExplorer.Services.WorkerServices;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +37,7 @@ namespace LocalExplorer.Api
 				{
 					options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
 					options.JsonSerializerOptions.Converters.Add(new TimeOnlyJsonConverter());
+					options.JsonSerializerOptions.Converters.Add(new DateTimeJsonConverter());
 				});
 
 			// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -50,6 +53,8 @@ namespace LocalExplorer.Api
 			builder.Services.AddHttpContextAccessor();
 			builder.Services.AddHostedService<NotificationBackgroundService>();
 			builder.Services.AddSingleton<IUserIdProvider, NameUserIdProvider>();
+			builder.Services.AddHttpClient<IAIPlanAnalyzerService, AIPlanAnalyzerService>();
+
 
 			builder.Services.AddRateLimiter(options =>
 			{
@@ -106,7 +111,11 @@ namespace LocalExplorer.Api
 			if (app.Environment.IsDevelopment())
 			{
 				app.UseSwagger();
-				app.UseSwaggerUI();
+				app.UseSwaggerUI(c =>
+				{
+					c.SwaggerEndpoint("/swagger/v1/swagger.json", "LocalExplorer.API v1");
+					c.InjectJavascript("/swagger-authtoken.js");
+				});
 			}
 
 			app.UseCors("AllowSpecificOrigins");
@@ -146,7 +155,7 @@ namespace LocalExplorer.Api
 					logger.LogError(ex, "An error occurred while migrating the database.");
 				}
 			}
-
+			app.UseStaticFiles();
 			app.Run();
 		}
 	}

@@ -3,6 +3,7 @@ using LocalExplorer.Core.Store;
 using LocalExplorer.Services.DTOs.DayDTO;
 using LocalExplorer.Services.DTOs.ScheduleDTO;
 using LocalExplorer.Services.Interfaces;
+using LocalExplorer.Services.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -15,12 +16,14 @@ namespace LocalExplorer.Api.Controllers
 	public class ScheduleController : ControllerBase
 	{
 		private readonly IScheduleService _scheduleService;
+		private readonly IAIPlanAnalyzerService _aiPlanAnalyzerService;
 		private readonly ILogger<ScheduleController> _logger;
 
-		public ScheduleController(IScheduleService scheduleService, ILogger<ScheduleController> logger)
+		public ScheduleController(IScheduleService scheduleService, ILogger<ScheduleController> logger, IAIPlanAnalyzerService aiPlanAnalyzerService)
 		{
 			_scheduleService = scheduleService;
 			_logger = logger;
+			_aiPlanAnalyzerService = aiPlanAnalyzerService;
 		}
 
 		[HttpPost("create")]
@@ -30,6 +33,40 @@ namespace LocalExplorer.Api.Controllers
 			{
 				var result = await _scheduleService.CreateSchedule(request);
 				return BaseResponse<string>.OkResponse(HttpStatusCode.Created, null, result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Lỗi xảy ra khi tạo lịch.");
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		[HttpPost("generate-schedule")]
+		public async Task<ActionResult<BaseResponse<CreateScheduleRequest>>> GenerateSchedule([FromBody] CreateScheduleByAIRequest request)
+		{
+			try
+			{
+				var days = await _aiPlanAnalyzerService.GenerateDaysFromScheduleAsync(request);
+
+				var result = new CreateScheduleRequest
+				{
+					Name = request.Name,
+					Description = request.Description,
+					StartDate = request.StartDate,
+					EndDate = request.EndDate,
+					Budget = request.Budget,
+					Vehicle = request.Vehicle,
+					Destination = request.Destination,
+					MemberNumber = request.MemberNumber,
+					Accommodation = request.Accommodation,
+					Days = days
+				};
+				return BaseResponse<CreateScheduleRequest>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
 			}
 			catch (BaseException ex)
 			{
