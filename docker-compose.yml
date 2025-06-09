@@ -1,0 +1,21 @@
+version: '3.4'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      - SA_PASSWORD=EXE201@LocalExplorer
+      - ACCEPT_EULA=Y
+    ports:
+      - "1433:1433"
+
+  localexplorer.api:
+    image: ${DOCKER_REGISTRY-}localexplorerapi
+    build:
+      context: .
+      dockerfile: LocalExplorer.Api/Dockerfile
+    depends_on:
+      - sqlserver
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ConnectionStrings__MyDB=Server=sqlserver;Database=LoExDB;UID=sa;PWD=EXE201@LocalExplorer;TrustServerCertificate=True

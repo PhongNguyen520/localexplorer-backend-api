@@ -27,28 +27,16 @@
 
 		public async Task<string> CreateFeedback(CreateFeedbackRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
 
-			if (userId == null)
+			var business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == request.BusinessId) ??
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
+
+			if (request.Rating < 1 || request.Rating > 5)
 			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidRating);
 			}
-
-			var business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == request.BusinessId);
-
-			if (business == null)
-			{
-				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
-
-			var imageUrls = await _uploadImageService.UploadListImageAsync(request.Images);
-			var feedbackImages = imageUrls.Select(url => new FeedbackImage
-			{
-				Id = Guid.NewGuid(),
-				ImageUrl = url,
-				CreatedTime = DateTime.UtcNow,
-				Status = Status.Active.ToString()
-			}).ToList();
 
 			var feedback = new Feedback()
 			{
@@ -60,13 +48,27 @@
 				Rating = request.Rating,
 				UserId = Guid.Parse(userId),
 				CreatedTime = DateTime.UtcNow,
-				Images = feedbackImages
+				Images = new List<FeedbackImage>()
 			};
 
 			_unitOfWork.BeginTransaction();
 			try
 			{
 				await _unitOfWork.GetRepository<Feedback>().InsertAsync(feedback);
+				business.TotalFeedback++;
+				business.AvgRating = (float)Math.Round((business.AvgRating * (business.TotalFeedback - 1) + feedback.Rating) / business.TotalFeedback, 1);
+				if (request.Images != null)
+				{
+					var imageUrls = await _uploadImageService.UploadListImageAsync(request.Images);
+					feedback.Images = imageUrls.Select(url => new FeedbackImage
+					{
+						Id = Guid.NewGuid(),
+						ImageUrl = url,
+						CreatedTime = DateTime.UtcNow,
+						Status = Status.Active.ToString()
+					}).ToList();
+				}
+
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return SuccessMessages.SuccessMessageTaskCompleted;
@@ -76,7 +78,7 @@
 				_unitOfWork.RollBack();
 				throw;
 			}
-        }
+		}
 
 		public async Task<string> BusinessRelyFeedback(UpdateRelyFeedbackRequest request)
 		{

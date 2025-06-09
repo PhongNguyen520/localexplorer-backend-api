@@ -6,6 +6,6 @@
 		public string Content { get; set; }
 		public int Rating { get; set; }
 		public Guid BusinessId { get; set; }
-		public List<IFormFile> Images { get; set; }
+		public List<IFormFile>? Images { get; set; }
 	}
 }

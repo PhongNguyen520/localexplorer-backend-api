@@ -36,6 +36,8 @@ namespace LocalExplorer.Services
 			services.AddScoped<IFeedbackService, FeedbackService>();
 			services.AddScoped<IUserService, UserService>();
 			services.AddHostedService<NotificationBackgroundService>();
+			services.AddScoped<IDashboardService, DashboardService>();
+			services.AddScoped<IAIPlanAnalyzerService, AIPlanAnalyzerService>();
 		}
 
 		public static void AddAutoMapperConfig(this IServiceCollection services)

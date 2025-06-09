@@ -27,6 +27,7 @@
 			CreateMap<CreateBusinessRequest, Business>().ReverseMap();
 			CreateMap<BusinessImage, string>().ConvertUsing(src => src.ImageUrl);
 			CreateMap<Business, GetBusinessDetailResponse>()
+				.ForMember(dest => dest.AvgRating, opt => opt.MapFrom(src => (float)Math.Round(src.AvgRating, 1)))
 				.ForMember(dest => dest.Images, opt => opt.MapFrom(src => src.Images))
 				.ForMember(dest => dest.Hightlight, opt => opt.MapFrom(src =>
 				string.IsNullOrEmpty(src.Hightlight)
@@ -37,6 +38,7 @@
 			CreateMap<GetEventResponse, Event>().ReverseMap();
 			CreateMap<GetServiceResponse, Service>().ReverseMap();
 			CreateMap<Business, GetBusinessOfUserResponse>()
+				.ForMember(dest => dest.AvgRating, opt => opt.MapFrom(src => (float)Math.Round(src.AvgRating, 1)))
 				.ForMember(dest => dest.PricingPlan, opt =>  opt.MapFrom(src => src.PricingPlan.Name))
 				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location.AddressDetail + ", "
 					   + src.Location.WardName + ", "
@@ -47,6 +49,7 @@
 				.ReverseMap();
 
 			CreateMap<Business, GetBusinessByLocationResponse>()
+				.ForMember(dest => dest.AvgRating, opt => opt.MapFrom(src => (float)Math.Round(src.AvgRating, 1)))
 				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location.AddressDetail + ", "
 					   + src.Location.WardName + ", "
 					   + src.Location.DistrictName + ", "
@@ -126,7 +129,8 @@
 			#endregion
 
 			#region Collection Map
-			CreateMap<Collection, GetCollectionResponse>();
+			CreateMap<Collection, GetCollectionResponse>()
+				.ForMember(dest => dest.BookmarkCount, opt => opt.MapFrom(src => src.Bookmarks.Count(b => b.Status != Status.Delete.ToString())));
 			#endregion
 
 			#region Bookmark Map

@@ -1,4 +1,6 @@
-﻿namespace LocalExplorer.Services.Services
+﻿using LocalExplorer.Repositories.Entities;
+
+namespace LocalExplorer.Services.Services
 {
 	public class NotificationService : INotificationService
 	{
@@ -118,6 +120,7 @@
 			{
 				await _unitOfWork.GetRepository<Notification>().InsertAsync(result);
 				await _unitOfWork.SaveAsync();
+				await _notificationSender.SendNotificationToUserAsync(request.UserId, "Thông báo mới");
 				_unitOfWork.CommitTransaction();
 				return SuccessMessages.SuccessMessageTaskCompleted;
 			}

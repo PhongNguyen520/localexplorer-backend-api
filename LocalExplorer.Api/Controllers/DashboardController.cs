@@ -1,0 +1,47 @@
+﻿using LocalExplorer.Core.Base;
+using LocalExplorer.Core.Store;
+using LocalExplorer.Services.DTOs.BusinessDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO;
+using LocalExplorer.Services.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Net;
+
+namespace LocalExplorer.Api.Controllers
+{
+	[Route("api/dashboard")]
+	[ApiController]
+	public class DashboardController : ControllerBase
+	{
+		private readonly IDashboardService _dashboardService;
+		private readonly ILogger<DashboardController> _logger;
+
+		public DashboardController(IDashboardService dashboardService, ILogger<DashboardController> logger)
+		{
+			_dashboardService = dashboardService;
+			_logger = logger;
+		}
+
+		[Authorize(Roles = "Business")]
+		[HttpGet("business-overview")]
+		public async Task<ActionResult<BaseResponse<BusinessDashboardResponse>>> GetBusinessDashboard()
+		{
+			try
+			{
+				var result = await _dashboardService.GetBusinessDashboard();
+				return BaseResponse<BusinessDashboardResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+	}
+}

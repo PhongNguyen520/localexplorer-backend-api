@@ -37,6 +37,7 @@ global using LocalExplorer.Services.DTOs.DayDTO;
 global using LocalExplorer.Services.DTOs.ScheduleDTO;
 global using LocalExplorer.Services.DTOs.BusinessServiceDTO;
 global using LocalExplorer.Services.DTOs.UserDTO;
+global using LocalExplorer.Services.DTOs.DashboardDTO;
 global using LocalExplorer.Core.Contracts;
 global using LocalExplorer.Services.DTOs.NotificationDTO;
 global using Microsoft.Extensions.Options;
