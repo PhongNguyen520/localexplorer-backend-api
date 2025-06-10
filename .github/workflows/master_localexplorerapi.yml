@@ -70,7 +70,7 @@ jobs:
         with:
           app-name: 'LocalExplorerAPI'
           slot-name: 'Production'
-          package: ${{ github.workspace }}/LocalExplorer.Api
+          package: C:\a\LocalExplorer.Api\LocalExplorer.Api
 
 
           
