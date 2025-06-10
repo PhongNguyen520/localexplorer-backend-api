@@ -30,7 +30,7 @@ jobs:
         run: dotnet publish LocalExplorer.Api.sln -c Release -o ./myapp
           
       - name: Verify output folder
-        run: ls -al ./myapp
+        run: Get-ChildItem -Path ./myapp -Force
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
