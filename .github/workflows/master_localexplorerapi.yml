@@ -25,13 +25,16 @@ jobs:
 
       - name: Build with dotnet
         run: dotnet build LocalExplorer.Api.sln --configuration Release
-
+        
       - name: dotnet publish
         run: dotnet publish LocalExplorer.Api.sln -c Release -o ./myapp
-          
+      
       - name: Verify output folder
         run: Get-ChildItem -Path ./myapp -Force
-
+      
+      - name: Ensure output exists before uploading
+        run: if (!(Test-Path -Path ./myapp)) { throw "Output directory ./myapp not found" }
+      
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
