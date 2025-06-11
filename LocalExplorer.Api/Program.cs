@@ -129,32 +129,6 @@ namespace LocalExplorer.Api
 			app.UseRateLimiter();
 			//app.UseFixedLimit();
 
-			using (var scope = app.Services.CreateScope())
-			{
-				var services = scope.ServiceProvider;
-				try
-				{
-					var context = services.GetRequiredService<DatabaseContext>();
-					
-					if (context.Database.CanConnect())
-					{
-						var pendingMigrations = context.Database.GetPendingMigrations();
-						if (pendingMigrations.Any())
-						{
-							context.Database.Migrate();
-						}
-					}
-					else
-					{
-						context.Database.Migrate();
-					}
-				}
-				catch (Exception ex)
-				{
-					var logger = services.GetRequiredService<ILogger<Program>>();
-					logger.LogError(ex, "An error occurred while migrating the database.");
-				}
-			}
 			app.UseStaticFiles();
 			app.Run();
 		}
