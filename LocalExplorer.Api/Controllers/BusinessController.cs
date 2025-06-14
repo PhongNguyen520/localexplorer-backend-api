@@ -64,6 +64,111 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
+		[Authorize(Roles = "Business")]
+		[HttpPut("{businessId}/profile")]
+		public async Task<ActionResult<BaseResponse<string>>> UpdateBusinessProfile(Guid businessId, UpdateBusinessProfileRequest request)
+		{
+			try
+			{
+				var result = await _businessService.UpdateBusinessProfile(businessId, request);
+				return BaseResponse<string>.OkResponse(result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		[Authorize(Roles = "Business")]
+		[HttpPut("{businessId}/logo")]
+		public async Task<ActionResult<BaseResponse<string>>> UpdateLogo(Guid businessId, IFormFile logo )
+		{
+			try
+			{
+				var result = await _businessService.UpdateLogoImage(logo, businessId);
+				return BaseResponse<string>.OkResponse(result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		[Authorize(Roles = "Business")]
+		[HttpPut("{businessId}/background")]
+		public async Task<ActionResult<BaseResponse<string>>> UpdateBackground(Guid businessId, IFormFile background )
+		{
+			try
+			{
+				var result = await _businessService.UpdateBackgroundImage(background, businessId);
+				return BaseResponse<string>.OkResponse(result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		[Authorize(Roles = "Business")]
+		[HttpPost("{businessId}/images")]
+		public async Task<ActionResult<BaseResponse<string>>> AddBusinessImgage(Guid businessId, [FromForm] List<IFormFile> imgList)
+		{
+			try
+			{
+				var result = await _businessService.AddBusinessImage(imgList, businessId);
+				return BaseResponse<string>.OkResponse(result, SuccessMessages.SuccessMessageCreate);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		[Authorize(Roles = "Business")]
+		[HttpDelete("{businessId}/images")]
+		public async Task<ActionResult<BaseResponse<string>>> DeleteBusinessImgage(Guid businessId, List<Guid> imgList)
+		{
+			try
+			{
+				var result = await _businessService.DeleteBusinessImage(imgList, businessId);
+				return BaseResponse<string>.OkResponse(result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
 		[HttpGet("{id}")]
 		public async Task<ActionResult<BaseResponse<GetBusinessDetailResponse>>> GetBusinessDetail(Guid id)
 		{
