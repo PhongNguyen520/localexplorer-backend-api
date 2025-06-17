@@ -126,6 +126,27 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
+		[Authorize]
+		[HttpPost("change-password")]
+		public async Task<ActionResult<BaseResponse<string>>> ChangePassword(ChangePasswordRequest request)
+		{
+			try
+			{
+				var result = await _authenService.ChangePasswordAsync(request);
+				return BaseResponse<string>.OkResponse(result);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageResetPasswordError);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
 		/// <summary>
 		/// Get token and email in return url from mail reset password
 		/// </summary>

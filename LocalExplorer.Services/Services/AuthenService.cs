@@ -174,6 +174,32 @@
 			return SuccessMessages.SuccessMessagePasswordResetLinkSent;
 		}
 
+		public async Task<string> ChangePasswordAsync(ChangePasswordRequest request)
+		{
+			var email = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.Email)?.Value ??
+				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized); ;
+			var user = await _userManager.FindByEmailAsync(email);
+			if (user == null || !user.EmailConfirmed)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidEmail);
+			}
+
+			var isPasswordValid = await _userManager.CheckPasswordAsync(user, request.CurrentPassword);
+			if (!isPasswordValid)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageIncorrectPassword);
+			}
+
+			var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+
+			if (result.Succeeded)
+			{
+				return SuccessMessages.SuccessMessageResetPassword;
+			}
+
+			throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageResetPasswordError);
+		}
+
 		public async Task<string> ResetPasswordAsync(ResetPasswordRequest request)
 		{
 			var user = await _userManager.FindByEmailAsync(request.Email)
