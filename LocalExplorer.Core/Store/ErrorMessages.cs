@@ -57,5 +57,6 @@
 		public const string ErrorMessageInvalidFileType = "Kiểu file này không được hỗ trợ.";
 		public const string ErrorMessageTransactionNotFound = "Không tìm thấy giao dịch.";
 		public const string ErrorMessageCantNotUpdateSchedule = "Lịch trình này không được phép chỉnh sửa.";
+		public const string ErrorMessageIncorrectConfirm = "Mật khẩu xác nhận không khớp.";
 	}
 }
