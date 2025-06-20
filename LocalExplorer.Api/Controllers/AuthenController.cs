@@ -79,7 +79,28 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
-		[AllowAnonymous]
+        [HttpPost("refresh-token")]
+        public async Task<ActionResult<BaseResponse<AuthenResponse>>> RefreshToken(TokenRequest request)
+        {
+            try
+            {
+                var result = await _authenService.RefreshToken(request);
+                return BaseResponse<AuthenResponse>.OkResponse(result, SuccessMessages.SuccessMessageLogin);
+            }
+            catch (BaseException ex)
+            {
+                _logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+                return BadRequest(BaseResponse<AuthenResponse>.FailResponse(ex.ErrorMessage.ToString()));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Lỗi xảy ra khi đăng nhập tài khoản.");
+                return StatusCode(500, BaseResponse<AuthenResponse>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+            }
+        }
+
+
+        [AllowAnonymous]
 		[HttpGet("confirm-email")]
 		public async Task<ActionResult<BaseResponse<string>>> ConfirmEmail([FromQuery]ConfirmEmailRequest request)
 		{

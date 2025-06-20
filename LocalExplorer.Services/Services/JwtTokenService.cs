@@ -46,18 +46,42 @@
 
 		public async Task<string> GenerateRefreshToken(User user)
 		{
-			string? refreshToken = Guid.NewGuid().ToString();
+            string refreshToken = Guid.NewGuid().ToString();
 
-			string? initToken = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshToken");
-			if (initToken != null)
-			{
+            string? initToken = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshToken");
+            if (initToken != null)
+            {
+                await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshToken");
+                await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
+            }
 
-				await _userManager.RemoveAuthenticationTokenAsync(user, "Default", "RefreshToken");
+            await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshToken", refreshToken);
+            await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime", DateTime.UtcNow.AddDays(7).ToString("O"));
 
-			}
+            return refreshToken;
+        }
 
-			await _userManager.SetAuthenticationTokenAsync(user, "Default", "RefreshToken", refreshToken);
-			return refreshToken;
-		}
-	}
+        public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
+        {
+            var tokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateAudience = false,
+                ValidateIssuer = false,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]!)),
+                ValidateLifetime = false
+            };
+
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var principal = tokenHandler.ValidateToken(token, tokenValidationParameters, out var securityToken);
+
+            if (securityToken is not JwtSecurityToken jwtSecurityToken ||
+                !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha512, StringComparison.InvariantCultureIgnoreCase))
+            {
+                throw new SecurityTokenException("Invalid token");
+            }
+
+            return principal;
+        }
+    }
 }

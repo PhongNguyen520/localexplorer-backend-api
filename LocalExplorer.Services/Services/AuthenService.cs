@@ -114,8 +114,9 @@
 
 				string token = await _jwtTokenService.GenerateJwtToken(user);
 				string refreshToken = await _jwtTokenService.GenerateRefreshToken(user);
+                await _userManager.UpdateAsync(user);
 
-				return new AuthenResponse
+                return new AuthenResponse
 				{
 					AccessToken = token,
 					RefreshToken = refreshToken,
@@ -126,6 +127,40 @@
 				throw;
 			}
 		}
+
+		public async Task<AuthenResponse> RefreshToken(TokenRequest request)
+		{
+            var principal = _jwtTokenService.GetPrincipalFromExpiredToken(request.AccessToken);
+            var username = principal.FindFirst(ClaimTypes.Email)?.Value ?? throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized); ;
+
+            var user = await _userManager.FindByNameAsync(username!);
+            if (user == null)
+            {
+                throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            }
+
+            var savedRefreshToken = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshToken");
+            var expiryTimeStr = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
+
+            if (string.IsNullOrEmpty(savedRefreshToken) || string.IsNullOrEmpty(expiryTimeStr))
+            {
+                throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageInvalidToken);
+            }
+
+            if (savedRefreshToken != request.RefreshToken || DateTime.Parse(expiryTimeStr) <= DateTime.UtcNow)
+            {
+                throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            }
+
+            var newAccessToken = await _jwtTokenService.GenerateJwtToken(user);
+            var newRefreshToken = await _jwtTokenService.GenerateRefreshToken(user);
+
+            return new AuthenResponse
+            {
+                AccessToken = newAccessToken,
+                RefreshToken = newRefreshToken
+            };
+        }
 
 		public async Task<string> ConfirmEmailAsync(ConfirmEmailRequest request)
 		{
