@@ -1,6 +1,7 @@
 ﻿using LocalExplorer.Repositories.Entities;
 using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.Base;
+using LocalExplorer.Services.DTOs.DashboardDTO.BusinessManageDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.UserManageDTO;
 
@@ -273,7 +274,6 @@ namespace LocalExplorer.Services.Services
 		public async Task<UserMangeResponse> GetUserManageData(GetUserManageRequest request)
 		{
 			var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
-			var travelerRoleId = await GetTravelerRoleIdAsync(RoleEnum.Traveler.ToString());
 
 			var baseQuery = _unitOfWork.GetRepository<User>().Entities.AsQueryable();
 
@@ -289,7 +289,8 @@ namespace LocalExplorer.Services.Services
 			var active = await baseQuery.CountAsync(u => u.Status == UserStatus.Active.ToString());
 			var banned = await baseQuery.CountAsync(u => u.Status == UserStatus.Banned.ToString());
 			var pending = await baseQuery.CountAsync(u => u.Status == UserStatus.Pending.ToString());
-			var previousCounts = await GetPreviousUserCountsAsync(thirtyDaysAgo, travelerRoleId);
+			var previousCounts = await GetPreviousUserCountsAsync(thirtyDaysAgo);
+
 
 			IOrderedQueryable<User> orderedQuery;
 			if (string.IsNullOrEmpty(request.SortBy))
@@ -315,10 +316,10 @@ namespace LocalExplorer.Services.Services
 			{
 				Stats = new StatsDTO
 				{
-					CartOne = CalculateUserStatItem(total, previousCounts.TotalUser),
-					CartTwo = CalculateUserStatItem(active, previousCounts.ActiveUser),
-					CartThree = CalculateUserStatItem(banned, previousCounts.BannedUser),
-					CartFour = CalculateUserStatItem(pending, previousCounts.PendingUser)
+					CartOne = CalculateStatItem(total, previousCounts.TotalUser),
+					CartTwo = CalculateStatItem(active, previousCounts.ActiveUser),
+					CartThree = CalculateStatItem(banned, previousCounts.BannedUser),
+					CartFour = CalculateStatItem(pending, previousCounts.PendingUser)
 				},
 				Users = new BasePaginatedList<UserInfoDTO>(
 					_mapper.Map<List<UserInfoDTO>>(pagedUsers),
@@ -328,8 +329,8 @@ namespace LocalExplorer.Services.Services
 			};
 		}
 
-		private async Task<(int TotalUser, int ActiveUser, int BannedUser, int PendingUser, int TravelerUser)>
-			GetPreviousUserCountsAsync(DateTime thirtyDaysAgo, Guid travelerRoleId)
+		private async Task<(int TotalUser, int ActiveUser, int BannedUser, int PendingUser)>
+			GetPreviousUserCountsAsync(DateTime thirtyDaysAgo)
 		{
 			var previousTotal = await _unitOfWork.GetRepository<User>()
 				.Entities
@@ -347,19 +348,12 @@ namespace LocalExplorer.Services.Services
 				.Entities
 				.CountAsync(u => u.Status == UserStatus.Pending.ToString() && u.CreatedTime < thirtyDaysAgo);
 
-			var previousTraveler = await _unitOfWork.GetRepository<User>()
-				.Entities
-				.Join(_unitOfWork.GetRepository<IdentityUserRole<Guid>>().Entities,
-					u => u.Id,
-					ur => ur.UserId,
-					(u, ur) => new { User = u, UserRole = ur })
-				.Where(x => x.UserRole.RoleId == travelerRoleId && x.User.CreatedTime < thirtyDaysAgo)
-				.CountAsync();
 
-			return (previousTotal, previousActive, previousBanned, previousPending, previousTraveler);
+
+			return (previousTotal, previousActive, previousBanned, previousPending);
 		}
 
-		private StatItemDTO CalculateUserStatItem(int currentCount, int previousCount)
+		private StatItemDTO CalculateStatItem(int currentCount, int previousCount)
 		{
 			var (change, trend, difference) = CalculateStats(currentCount, previousCount);
 
@@ -372,6 +366,85 @@ namespace LocalExplorer.Services.Services
 			};
 		}
 
+
+		public async Task<BusinessManageResponse> GetBusinessManageData(GetBusinessManageRequest request)
+		{
+
+			var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
+
+			var baseQuery = _unitOfWork.GetRepository<Business>().Entities.Include(b => b.PricingPlan).Include(b => b.Location).AsQueryable();
+
+			if (!string.IsNullOrEmpty(request.Search))
+				baseQuery = baseQuery.Where(b =>
+									b.Name.Contains(request.Search) ||
+														b.Description.Contains(request.Search));
+
+			if (!string.IsNullOrEmpty(request.Status))
+				baseQuery = baseQuery.Where(b => b.Status == request.Status);
+			var total = baseQuery.Count();
+			var active = baseQuery.Count(b => b.Status == BusinessStatus.Active.ToString());
+			var stop = baseQuery.Count(b => b.Status == BusinessStatus.Stop.ToString());
+			var pending = baseQuery.Count(b => b.Status == BusinessStatus.Pending.ToString());
+			var previousCounts = await GetPreviousBusinessCountsAsync(thirtyDaysAgo);
+
+
+			IOrderedQueryable<Business> orderedQuery;
+			if (string.IsNullOrEmpty(request.SortBy))
+			{
+				orderedQuery = request.IsDescending
+					? baseQuery.OrderByDescending(u => u.CreatedTime)
+					: baseQuery.OrderBy(u => u.CreatedTime);
+			}
+			else
+			{
+				orderedQuery = request.IsDescending
+					? baseQuery.OrderByDescending(u => EF.Property<object>(u, request.SortBy))
+					: baseQuery.OrderBy(u => EF.Property<object>(u, request.SortBy));
+			}
+
+			var pagedBusinesses = await orderedQuery
+				.Skip((request.PageIndex - 1) * request.PageSize)
+				.Take(request.PageSize)
+				.ToListAsync();
+
+
+			return new BusinessManageResponse
+			{
+				Stats = new StatsDTO
+				{
+					CartOne = CalculateStatItem(total, previousCounts.TotalBusiness),
+					CartTwo = CalculateStatItem(active, previousCounts.ActiveBusiness),
+					CartThree = CalculateStatItem(stop, previousCounts.PendingBusiness),
+					CartFour = CalculateStatItem(pending, previousCounts.StopBusiness)
+				},
+				Businesses = new BasePaginatedList<BusinessInfoDTO>(
+					_mapper.Map<List<BusinessInfoDTO>>(pagedBusinesses),
+					total,
+					request.PageIndex,
+					request.PageSize)
+			};
+		}
+		private async Task<(int TotalBusiness, int ActiveBusiness, int StopBusiness, int PendingBusiness)>
+		GetPreviousBusinessCountsAsync(DateTime thirtyDaysAgo)
+		{
+			var previousTotal = await _unitOfWork.GetRepository<Business>()
+				.Entities
+				.CountAsync(u => u.CreatedTime < thirtyDaysAgo);
+
+			var previousActive = await _unitOfWork.GetRepository<Business>()
+				.Entities
+				.CountAsync(u => u.Status == BusinessStatus.Active.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousStop = await _unitOfWork.GetRepository<Business>()
+				.Entities
+				.CountAsync(u => u.Status == BusinessStatus.Stop.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousPending = await _unitOfWork.GetRepository<Business>()
+				.Entities
+				.CountAsync(u => u.Status == BusinessStatus.Pending.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			return (previousTotal, previousActive, previousStop, previousPending);
+		}
 
 	}
 }

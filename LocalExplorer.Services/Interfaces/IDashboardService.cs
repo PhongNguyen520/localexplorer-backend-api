@@ -6,6 +6,7 @@
 		Task<TravelerOverviewResponse> GetTravelerOverview();
 		Task<AdminOverviewResponse> GetAdminOverview();
 		Task<UserMangeResponse> GetUserManageData(GetUserManageRequest request);
+		Task<BusinessManageResponse> GetBusinessManageData(GetBusinessManageRequest request);
 
 	}
 }

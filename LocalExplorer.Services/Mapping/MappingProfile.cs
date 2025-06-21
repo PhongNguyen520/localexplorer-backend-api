@@ -1,4 +1,5 @@
 ﻿using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.BusinessManageDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.UserManageDTO;
 
@@ -182,6 +183,14 @@ namespace LocalExplorer.Services.Mapping
 				.ForMember(dest => dest.IsVerify, opt => opt.MapFrom(src => src.EmailConfirmed))
 				.ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status))
 				.ForMember(dest => dest.LastUpdated, opt => opt.MapFrom(src => src.LastUpdatedTime));
+			#endregion
+
+			#region Business Management
+			CreateMap<Business, BusinessInfoDTO>()
+				.ForMember(dest => dest.Location, opt => opt
+				.MapFrom(src => src.Location.ProvinceName))
+				.ForMember(dest => dest.PricingPlan, opt => opt.MapFrom(src => src.PricingPlan.Name))
+				.ForMember(dest => dest.AvgRating, opt => opt.MapFrom(src => (float)Math.Round(src.AvgRating, 1)));
 			#endregion
 
 

@@ -110,5 +110,28 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
+
+
+		[Authorize(Roles = "Admin")]
+		[HttpGet("business-manage")]
+		public async Task<ActionResult<BaseResponse<BusinessManageResponse>>> GetBusinessManageData([FromQuery] GetBusinessManageRequest request)
+		{
+			try
+			{
+				var result = await _dashboardService.GetBusinessManageData(request);
+				return BaseResponse<BusinessManageResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
 	}
 }
