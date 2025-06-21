@@ -2,6 +2,7 @@
 using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.Base;
 using LocalExplorer.Services.DTOs.DashboardDTO.BusinessManageDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.ServiceManageDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.UserManageDTO;
 
@@ -442,6 +443,70 @@ namespace LocalExplorer.Services.Services
 			var previousPending = await _unitOfWork.GetRepository<Business>()
 				.Entities
 				.CountAsync(u => u.Status == BusinessStatus.Pending.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			return (previousTotal, previousActive, previousStop, previousPending);
+		}
+
+		public async Task<EventManageResponse> GetEventManageData(GetEventManageRequest request)
+		{
+
+			var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
+
+			var baseQuery = _unitOfWork.GetRepository<Event>().Entities.Include(b => b.Business).AsQueryable();
+
+			if (!string.IsNullOrEmpty(request.Search))
+				baseQuery = baseQuery.Where(b =>
+									b.Name.Contains(request.Search) ||
+														b.Description.Contains(request.Search));
+
+			if (!string.IsNullOrEmpty(request.Status))
+				baseQuery = baseQuery.Where(b => b.Status == request.Status);
+			var total = baseQuery.Count();
+			var active = baseQuery.Count(b => b.Status == Status.Active.ToString());
+			var stop = baseQuery.Count(b => b.Status == Status.Delete.ToString());
+			var pending = baseQuery.Count(b => b.Status == Status.InActive.ToString());
+			var previousCounts = await GetPreviousEventCountsAsync(thirtyDaysAgo);
+
+			var pagedEvent = await baseQuery
+				.Skip((request.PageIndex - 1) * request.PageSize)
+				.Take(request.PageSize)
+				.ToListAsync();
+
+			return new EventManageResponse
+			{
+				Stats = new StatsDTO
+				{
+					CartOne = CalculateStatItem(total, previousCounts.TotalEvent),
+					CartTwo = CalculateStatItem(active, previousCounts.ActiveEvent),
+					CartThree = CalculateStatItem(stop, previousCounts.StopEvent),
+					CartFour = CalculateStatItem(pending, previousCounts.PendingEvent)
+				},
+				Events = new BasePaginatedList<EventInfoDTO>(
+				_mapper.Map<List<EventInfoDTO>>(pagedEvent),
+				total,
+				request.PageIndex,
+				request.PageSize)
+			};
+		}
+
+		private async Task<(int TotalEvent, int ActiveEvent, int StopEvent, int PendingEvent)>
+		GetPreviousEventCountsAsync(DateTime thirtyDaysAgo)
+		{
+			var previousTotal = await _unitOfWork.GetRepository<Event>()
+				.Entities
+				.CountAsync(u => u.CreatedTime < thirtyDaysAgo);
+
+			var previousActive = await _unitOfWork.GetRepository<Event>()
+				.Entities
+				.CountAsync(u => u.Status == Status.Active.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousStop = await _unitOfWork.GetRepository<Event>()
+				.Entities
+				.CountAsync(u => u.Status == Status.Delete.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousPending = await _unitOfWork.GetRepository<Event>()
+				.Entities
+				.CountAsync(u => u.Status == Status.InActive.ToString() && u.CreatedTime < thirtyDaysAgo);
 
 			return (previousTotal, previousActive, previousStop, previousPending);
 		}

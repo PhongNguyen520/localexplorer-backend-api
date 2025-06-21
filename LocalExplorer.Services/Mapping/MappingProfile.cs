@@ -1,5 +1,6 @@
 ﻿using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.BusinessManageDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.ServiceManageDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.UserManageDTO;
 
@@ -192,6 +193,13 @@ namespace LocalExplorer.Services.Mapping
 				.ForMember(dest => dest.PricingPlan, opt => opt.MapFrom(src => src.PricingPlan.Name))
 				.ForMember(dest => dest.AvgRating, opt => opt.MapFrom(src => (float)Math.Round(src.AvgRating, 1)));
 			#endregion
+
+			#region Event Management
+			CreateMap<Event, EventInfoDTO>()
+				.ForMember(dest => dest.BusinessLogo, opt => opt.MapFrom(src => src.Business.Logo))
+				.ForMember(dest => dest.BusinessName, opt => opt.MapFrom(src => src.Business.Name));
+			#endregion
+
 
 
 		}
