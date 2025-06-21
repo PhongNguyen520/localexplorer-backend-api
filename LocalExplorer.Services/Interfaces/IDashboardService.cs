@@ -4,6 +4,7 @@
 	{
 		Task<BusinessDashboardResponse> GetBusinessDashboard();
 		Task<TravelerOverviewResponse> GetTravelerOverview();
+		Task<AdminOverviewResponse> GetAdminOverview();
 
 	}
 }

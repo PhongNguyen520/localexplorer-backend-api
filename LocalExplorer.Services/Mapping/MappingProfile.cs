@@ -1,4 +1,5 @@
-﻿using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
+﻿using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
 
 namespace LocalExplorer.Services.Mapping
 {
@@ -157,6 +158,21 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap<Business, BusinessEventDTO>();
 			CreateMap<Event, EventResponse>().ForMember(dest => dest.Business, opt => opt.MapFrom(src => src.Business != null ? src.Business : null));
 			#endregion
+
+
+			#region Admin Overview
+			CreateMap<Notification, NotificationsDTO>()
+				.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.FirstName + " " + src.User.LastName))
+				.ForMember(dest => dest.Avatar, opt => opt.MapFrom(src => src.User.Avatar));
+
+			CreateMap<Transaction, ChartDataDTO>().ReverseMap();
+			CreateMap<Business, TopBusinessDTO>().ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location.DistrictName + ", " + src.Location.ProvinceName));
+
+			CreateMap<Notification, NotificationsDTO>()
+				.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.FirstName + " " + src.User.LastName))
+				.ForMember(dest => dest.Avatar, opt => opt.MapFrom(src => src.User.Avatar));
+			#endregion
+
 
 		}
 	}

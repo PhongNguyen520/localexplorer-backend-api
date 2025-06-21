@@ -65,5 +65,30 @@ namespace LocalExplorer.Api.Controllers
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
+
+
+
+		[Authorize(Roles = "Admin")]
+		[HttpGet("admin-overview")]
+		public async Task<ActionResult<BaseResponse<AdminOverviewResponse>>> GetAdminOverviewData()
+		{
+			try
+			{
+				var result = await _dashboardService.GetAdminOverview();
+				return BaseResponse<AdminOverviewResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+
 	}
 }

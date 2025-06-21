@@ -1,4 +1,6 @@
 ﻿using LocalExplorer.Repositories.Entities;
+using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.Base;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
 
 namespace LocalExplorer.Services.Services
@@ -86,6 +88,188 @@ namespace LocalExplorer.Services.Services
 
 			return response;
 		}
+
+
+		public async Task<AdminOverviewResponse> GetAdminOverview()
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+
+			var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
+
+			var travelerRoleId = await GetTravelerRoleIdAsync(RoleEnum.Traveler.ToString());
+
+			var travelerUsers = await GetTravelerUsersAsync(travelerRoleId);
+
+			var businesses = await _unitOfWork.GetRepository<Business>().Entities.Include(b => b.Location).ToListAsync();
+
+			var users = await _unitOfWork.GetRepository<User>().Entities.ToListAsync();
+
+			var transactions = await _unitOfWork.GetRepository<Transaction>().Entities.Where(t => t.Status == PaymentStatus.Completed.ToString()).ToListAsync();
+
+			var notifications = await _unitOfWork.GetRepository<Notification>().Entities.Where(n => n.UserId == Guid.Parse(userId))
+		   .Include(n => n.User)
+		   .OrderByDescending(n => n.CreatedTime)
+		   .Take(5)
+		   .ToListAsync();
+
+			var previousTransactions = await _unitOfWork.GetRepository<Transaction>().Entities
+				.Where(t => t.CreatedTime >= thirtyDaysAgo && t.Status == PaymentStatus.Completed.ToString())
+				.ToListAsync();
+
+			var previousCounts = await GetPreviousCountsAsync(thirtyDaysAgo, travelerRoleId);
+
+			var currentRevenue = transactions.Sum(t => t.Amount);
+
+			var stats = CalculateAllStats(
+				businesses.Count, users.Count, currentRevenue, travelerUsers.Count,
+				previousCounts.Business, previousCounts.User, previousCounts.Revenue, previousCounts.Traveler
+			);
+
+			return new AdminOverviewResponse
+			{
+				Stats = stats,
+				Charts = _mapper.Map<List<ChartDataDTO>>(transactions),
+				TopBusinesses = businesses
+							   .OrderByDescending(b => b.FavoriteCount)
+							   .Take(5)
+							   .Select(b => _mapper.Map<TopBusinessDTO>(b))
+							   .ToList(),
+				Notifications = _mapper.Map<List<NotificationsDTO>>(notifications)
+			};
+		}
+
+		private async Task<Guid> GetTravelerRoleIdAsync(string roleName)
+		{
+			return await _unitOfWork.GetRepository<IdentityRole<Guid>>()
+				.Entities
+				.Where(r => r.Name == roleName)
+				.Select(r => r.Id)
+				.FirstOrDefaultAsync();
+		}
+
+		private async Task<(int Business, int User, double Revenue, int Traveler)> GetPreviousCountsAsync(
+	DateTime thirtyDaysAgo, Guid travelerRoleId)
+		{
+			var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
+
+			var previousBusinessCount = await _unitOfWork.GetRepository<Business>()
+				.Entities
+				.CountAsync(b => b.CreatedTime < thirtyDaysAgo);
+
+			var previousUserCount = await _unitOfWork.GetRepository<User>()
+				.Entities
+				.CountAsync(u => u.CreatedTime < thirtyDaysAgo);
+
+			var previousRevenue = await _unitOfWork.GetRepository<Transaction>()
+				.Entities
+				.Where(t => t.Status == PaymentStatus.Completed.ToString() && t.CreatedTime < thirtyDaysAgo)
+				.SumAsync(t => t.Amount);
+
+			var previousTravelerCount = await _unitOfWork.GetRepository<User>()
+				.Entities
+				.Join(_unitOfWork.GetRepository<IdentityUserRole<Guid>>().Entities,
+					u => u.Id,
+					ur => ur.UserId,
+					(u, ur) => new { User = u, UserRole = ur })
+				.Where(x => x.UserRole.RoleId == travelerRoleId && x.User.CreatedTime < sevenDaysAgo)
+				.CountAsync();
+
+			return (previousBusinessCount, previousUserCount, previousRevenue, previousTravelerCount);
+		}
+
+		private async Task<List<User>> GetTravelerUsersAsync(Guid travelerRoleId)
+		{
+			return await _unitOfWork.GetRepository<User>()
+				.Entities
+				.Join(_unitOfWork.GetRepository<IdentityUserRole<Guid>>().Entities,
+					u => u.Id,
+					ur => ur.UserId,
+					(u, ur) => new { User = u, UserRole = ur })
+				.Where(x => x.UserRole.RoleId == travelerRoleId)
+				.Select(x => x.User)
+				.ToListAsync();
+		}
+
+		private StatsDTO CalculateAllStats(
+	int businessCount, int userCount, double currentRevenue, int travelerCount,
+	int previousBusinessCount, int previousUserCount, double previousRevenue, int previousTravelerCount)
+		{
+			var (businessChange, businessTrend, businessDiff) = CalculateStats(businessCount, previousBusinessCount);
+			var (userChange, userTrend, userDiff) = CalculateStats(userCount, previousUserCount);
+			var (revenueChange, revenueTrend, revenueDiff) = CalculateRevenueStats(currentRevenue, previousRevenue);
+			var (downloadsChange, downloadsTrend, downloadsDiff) = CalculateStats(travelerCount, previousTravelerCount);
+
+			return new StatsDTO
+			{
+				CartOne = new StatItemDTO
+				{
+					Value = businessCount,
+					Change = businessChange,
+					Trend = businessTrend,
+					Difference = businessDiff
+				},
+				CartTwo = new StatItemDTO
+				{
+					Value = userCount,
+					Change = userChange,
+					Trend = userTrend,
+					Difference = userDiff
+				},
+				CartThree = new StatItemDTO
+				{
+					Value = (int)currentRevenue,
+					Change = revenueChange,
+					Trend = revenueTrend,
+					Difference = (int)revenueDiff
+				},
+				CartFour = new StatItemDTO
+				{
+					Value = travelerCount,
+					Change = downloadsChange,
+					Trend = downloadsTrend,
+					Difference = downloadsDiff
+				}
+			};
+		}
+
+		private (string change, string trend, double difference) CalculateRevenueStats(double currentRevenue, double previousRevenue)
+		{
+			if (previousRevenue == 0)
+			{
+				return currentRevenue == 0
+					? ("0%", "neutral", 0)
+					: ("+100%", "up", currentRevenue);
+			}
+
+			var difference = currentRevenue - previousRevenue;
+			var percentageChange = (difference / previousRevenue) * 100;
+			var trend = difference > 0 ? "up" : difference < 0 ? "down" : "neutral";
+
+			var change = $"{(percentageChange >= 0 ? "+" : "")}{percentageChange:0.0}%";
+
+			return (change, trend, Math.Abs(difference));
+		}
+
+		private (string change, string trend, int difference) CalculateStats(int currentCount, int previousCount)
+		{
+			if (previousCount == 0)
+			{
+				return currentCount == 0
+					? ("0%", "neutral", 0)
+					: ("+100%", "up", currentCount);
+			}
+
+			var difference = currentCount - previousCount;
+			var percentageChange = (difference / (double)previousCount) * 100;
+			var trend = percentageChange > 100 ? "up" : percentageChange < 100 ? "down" : "neutral";
+
+			var change = $"{(percentageChange >= 100 ? "+" : "")}{percentageChange - 100:0.0}%";
+
+			return (change, trend, Math.Abs(difference));
+		}
+
+
 
 	}
 }
