@@ -2,6 +2,7 @@
 using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.Base;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.UserManageDTO;
 
 namespace LocalExplorer.Services.Services
 {
@@ -269,6 +270,107 @@ namespace LocalExplorer.Services.Services
 			return (change, trend, Math.Abs(difference));
 		}
 
+		public async Task<UserMangeResponse> GetUserManageData(GetUserManageRequest request)
+		{
+			var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
+			var travelerRoleId = await GetTravelerRoleIdAsync(RoleEnum.Traveler.ToString());
+
+			var baseQuery = _unitOfWork.GetRepository<User>().Entities.AsQueryable();
+
+			if (!string.IsNullOrEmpty(request.Search))
+				baseQuery = baseQuery.Where(u =>
+					u.UserName.Contains(request.Search) ||
+					u.Email.Contains(request.Search));
+
+			if (!string.IsNullOrEmpty(request.Status))
+				baseQuery = baseQuery.Where(u => u.Status == request.Status);
+
+			var total = await baseQuery.CountAsync();
+			var active = await baseQuery.CountAsync(u => u.Status == UserStatus.Active.ToString());
+			var banned = await baseQuery.CountAsync(u => u.Status == UserStatus.Banned.ToString());
+			var pending = await baseQuery.CountAsync(u => u.Status == UserStatus.Pending.ToString());
+			var previousCounts = await GetPreviousUserCountsAsync(thirtyDaysAgo, travelerRoleId);
+
+			IOrderedQueryable<User> orderedQuery;
+			if (string.IsNullOrEmpty(request.SortBy))
+			{
+				orderedQuery = request.IsAscending
+					? baseQuery.OrderBy(u => u.CreatedTime)
+					: baseQuery.OrderByDescending(u => u.CreatedTime);
+			}
+			else
+			{
+				orderedQuery = request.IsAscending
+					? baseQuery.OrderBy(u => EF.Property<object>(u, request.SortBy))
+					: baseQuery.OrderByDescending(u => EF.Property<object>(u, request.SortBy));
+			}
+
+			var pagedUsers = await orderedQuery
+				.Skip((request.PageIndex - 1) * request.PageSize)
+				.Take(request.PageSize)
+				.ToListAsync();
+
+
+			return new UserMangeResponse
+			{
+				Stats = new StatsDTO
+				{
+					CartOne = CalculateUserStatItem(total, previousCounts.TotalUser),
+					CartTwo = CalculateUserStatItem(active, previousCounts.ActiveUser),
+					CartThree = CalculateUserStatItem(banned, previousCounts.BannedUser),
+					CartFour = CalculateUserStatItem(pending, previousCounts.PendingUser)
+				},
+				Users = new BasePaginatedList<UserInfoDTO>(
+					_mapper.Map<List<UserInfoDTO>>(pagedUsers),
+					total,
+					request.PageIndex,
+					request.PageSize)
+			};
+		}
+
+		private async Task<(int TotalUser, int ActiveUser, int BannedUser, int PendingUser, int TravelerUser)>
+			GetPreviousUserCountsAsync(DateTime thirtyDaysAgo, Guid travelerRoleId)
+		{
+			var previousTotal = await _unitOfWork.GetRepository<User>()
+				.Entities
+				.CountAsync(u => u.CreatedTime < thirtyDaysAgo);
+
+			var previousActive = await _unitOfWork.GetRepository<User>()
+				.Entities
+				.CountAsync(u => u.Status == UserStatus.Active.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousBanned = await _unitOfWork.GetRepository<User>()
+				.Entities
+				.CountAsync(u => u.Status == UserStatus.Banned.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousPending = await _unitOfWork.GetRepository<User>()
+				.Entities
+				.CountAsync(u => u.Status == UserStatus.Pending.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousTraveler = await _unitOfWork.GetRepository<User>()
+				.Entities
+				.Join(_unitOfWork.GetRepository<IdentityUserRole<Guid>>().Entities,
+					u => u.Id,
+					ur => ur.UserId,
+					(u, ur) => new { User = u, UserRole = ur })
+				.Where(x => x.UserRole.RoleId == travelerRoleId && x.User.CreatedTime < thirtyDaysAgo)
+				.CountAsync();
+
+			return (previousTotal, previousActive, previousBanned, previousPending, previousTraveler);
+		}
+
+		private StatItemDTO CalculateUserStatItem(int currentCount, int previousCount)
+		{
+			var (change, trend, difference) = CalculateStats(currentCount, previousCount);
+
+			return new StatItemDTO
+			{
+				Value = currentCount,
+				Change = change,
+				Trend = trend,
+				Difference = difference
+			};
+		}
 
 
 	}

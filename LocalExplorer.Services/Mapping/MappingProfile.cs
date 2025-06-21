@@ -1,5 +1,6 @@
 ﻿using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.UserManageDTO;
 
 namespace LocalExplorer.Services.Mapping
 {
@@ -171,6 +172,16 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap<Notification, NotificationsDTO>()
 				.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.FirstName + " " + src.User.LastName))
 				.ForMember(dest => dest.Avatar, opt => opt.MapFrom(src => src.User.Avatar));
+			#endregion
+
+
+			#region User Management
+			CreateMap<User, UserInfoDTO>()
+				.ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.FirstName + " " + src.LastName))
+				.ForMember(dest => dest.Age, opt => opt.MapFrom(src => (DateTime.Now - src.DOB).Days / 365))
+				.ForMember(dest => dest.IsVerify, opt => opt.MapFrom(src => src.EmailConfirmed))
+				.ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status))
+				.ForMember(dest => dest.LastUpdated, opt => opt.MapFrom(src => src.LastUpdatedTime));
 			#endregion
 
 

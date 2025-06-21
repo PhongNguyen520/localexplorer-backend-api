@@ -89,6 +89,26 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
+		[Authorize(Roles = "Admin")]
+		[HttpGet("user-manage")]
+		public async Task<ActionResult<BaseResponse<UserMangeResponse>>> GetUserManageData([FromQuery] GetUserManageRequest request)
+		{
+			try
+			{
+				var result = await _dashboardService.GetUserManageData(request);
+				return BaseResponse<UserMangeResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
 
 	}
 }
