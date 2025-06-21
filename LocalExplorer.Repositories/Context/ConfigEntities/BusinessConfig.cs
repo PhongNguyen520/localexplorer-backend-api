@@ -115,7 +115,7 @@
 			builder.HasMany(x => x.Bookmarks)
 				.WithOne(x => x.Business)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Restrict);
+				.OnDelete(DeleteBehavior.Cascade);
 			#endregion
 		}
 	}

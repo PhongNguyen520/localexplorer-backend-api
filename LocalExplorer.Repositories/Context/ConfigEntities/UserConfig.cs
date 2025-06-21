@@ -73,7 +73,7 @@
 			builder.HasMany(u => u.Collections)
 				.WithOne(n => n.User)
 				.HasForeignKey(n => n.UserId)
-				.OnDelete(DeleteBehavior.Restrict);
+				.OnDelete(DeleteBehavior.Cascade);
 
 			builder.HasMany(u => u.Businesses)
 				.WithOne(n => n.User)

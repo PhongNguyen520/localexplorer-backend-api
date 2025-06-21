@@ -30,12 +30,12 @@
 			builder.HasOne(x => x.Business)
 				.WithMany(x => x.Bookmarks)
 				.HasForeignKey(x => x.BusinessId)
-				.OnDelete(DeleteBehavior.Restrict);
+				.OnDelete(DeleteBehavior.Cascade);
 
 			builder.HasOne(x => x.Collection)
 				.WithMany(x => x.Bookmarks)
 				.HasForeignKey(x => x.CollectionId)
-				.OnDelete(DeleteBehavior.Restrict);
+				.OnDelete(DeleteBehavior.Cascade);
 		}
 	}
 }
