@@ -1,4 +1,6 @@
-﻿namespace LocalExplorer.Services.Mapping
+﻿using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
+
+namespace LocalExplorer.Services.Mapping
 {
 	public class MappingProfile : Profile
 	{
@@ -145,6 +147,17 @@
 			#region Bookmark Map
 			CreateMap<Bookmark, GetBookmarkResponse>();
 			#endregion
+
+
+			#region Traveler Overview
+			CreateMap<ServiceType, ServiceTypeResponse>();
+			CreateMap<Schedule, ScheduleResponse>().ForMember(dest => dest.Duration, opt => opt.MapFrom(src => $"{(src.EndDate - src.StartDate).TotalDays} ngày")).ForMember(dest => dest.DayToGo, opt => opt.MapFrom(src => $"{(int)(src.StartDate - DateTime.Now).TotalDays} ngày"));
+			CreateMap<Business, BusinessResponse>();
+
+			CreateMap<Business, BusinessEventDTO>();
+			CreateMap<Event, EventResponse>().ForMember(dest => dest.Business, opt => opt.MapFrom(src => src.Business != null ? src.Business : null));
+			#endregion
+
 		}
 	}
 }

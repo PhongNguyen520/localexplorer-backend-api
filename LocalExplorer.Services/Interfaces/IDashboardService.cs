@@ -3,5 +3,7 @@
 	public interface IDashboardService
 	{
 		Task<BusinessDashboardResponse> GetBusinessDashboard();
+		Task<TravelerOverviewResponse> GetTravelerOverview();
+
 	}
 }

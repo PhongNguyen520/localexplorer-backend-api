@@ -43,5 +43,27 @@ namespace LocalExplorer.Api.Controllers
 				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
 			}
 		}
+
+
+		[Authorize(Roles = "Traveler")]
+		[HttpGet("traveler-overview")]
+		public async Task<ActionResult<BaseResponse<TravelerOverviewResponse>>> GetTravelerOverviewData()
+		{
+			try
+			{
+				var result = await _dashboardService.GetTravelerOverview();
+				return BaseResponse<TravelerOverviewResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
 	}
 }
