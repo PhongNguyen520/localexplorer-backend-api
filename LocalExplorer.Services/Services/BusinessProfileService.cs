@@ -1,4 +1,5 @@
 ﻿using LocalExplorer.Repositories.Entities;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace LocalExplorer.Services.Services
 {
@@ -314,25 +315,46 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
 		{
-			var query = _unitOfWork.GetRepository<Business>().Entities.Include(b => b.Location).Where(
-							p =>
-							p.Location.CountryName == request.CountryName &&
-							(string.IsNullOrEmpty(request.ProvinceName) || p.Location.ProvinceName == request.ProvinceName) &&
-							(string.IsNullOrEmpty(request.DistrictName) || p.Location.DistrictName == request.DistrictName) &&
-							(string.IsNullOrEmpty(request.WardName) || p.Location.WardName == request.WardName));
+            string[] parts = request.SearchTerm.Split(", ");
+            string country = parts[0];
+            string? province = parts.Length > 1 ? parts[1] : null;
+            string? district = parts.Length > 2 ? parts[2] : null;
+            string? ward = parts.Length > 3 ? parts[3] : null;
 
-			query = query.OrderBy(s => s.PricingPlan.Level);
+
+            var query = _unitOfWork.GetRepository<Business>()
+						.Entities
+						.Include(b => b.Location)
+						.Where(p =>
+							(string.IsNullOrEmpty(country) || p.Location.CountryName == country) &&
+							(string.IsNullOrEmpty(province) || p.Location.ProvinceName == province &&
+								(string.IsNullOrEmpty(district) || p.Location.DistrictName == district &&
+									(string.IsNullOrEmpty(ward) || p.Location.WardName == ward)
+								)
+							)
+			);
+
+
+            query = query.OrderBy(s => s.PricingPlan.Level);
 
 			if (request.SortBy == SortByEnum.MostReview)
 			{
 				query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.TotalFeedback);
 			}
-			else
+			else if (request.SortBy == SortByEnum.MostRate)
 			{
 				query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.AvgRating);
 			}
+            else if (request.SortBy == SortByEnum.MaxCost)
+            {
+                query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.Cost);
+            }
+			else
+			{
+                query = ((IOrderedQueryable<Business>)query).ThenBy(s => s.Cost);
+            }
 
-			var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, request.PageIndex, request.PageSize);
+            var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, request.PageIndex, request.PageSize);
 
 			return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
 		}

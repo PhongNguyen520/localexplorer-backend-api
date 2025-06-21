@@ -29,12 +29,8 @@
 
 		public async Task<string> CreateCollection(CreateCollectionRequest request)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-			if (userId == null)
-			{
+			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
 				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
 
 			var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Name.Equals(request.Name) && s.UserId == Guid.Parse(userId));
 
@@ -72,19 +68,11 @@
 
 		public async Task<string> DeleteCollection(Guid id)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-			if (userId == null)
-			{
+			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
 				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
 
-			var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == id && s.Status == Status.Active.ToString());
-
-			if (collection == null)
-			{
+			var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == id) ?? 
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
 
 			if (collection.UserId != Guid.Parse(userId))
 			{
@@ -94,9 +82,7 @@
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				collection.Status = Status.Delete.ToString();
-				collection.DeletedBy = userId;
-				collection.DeletedTime = DateTime.UtcNow;
+				await _unitOfWork.GetRepository<Collection>().DeleteAsync(id);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return SuccessMessages.SuccessMessageTaskCompleted;

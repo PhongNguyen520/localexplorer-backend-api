@@ -1,6 +1,6 @@
 ﻿namespace LocalExplorer.Services.Services
 {
-	public class BookmarkService : IBookmarkService
+    public class BookmarkService : IBookmarkService
 	{
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IHttpContextAccessor _contextAccessor;
@@ -47,10 +47,14 @@
 
 				if (request.CollectionId == null && request.Collection != null)
 				{
-					var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Name.Equals(request.Collection.Name) && s.UserId == Guid.Parse(userId)) ??
-										throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageCollectionName);
+                    var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Name.Equals(request.Collection.Name) && s.UserId == Guid.Parse(userId));
 
-					var newCollection = new Collection()
+                    if (collection != null)
+                    {
+                        throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageCollectionName);
+                    }
+
+                    var newCollection = new Collection()
 					{
 						Id = Guid.NewGuid(),
 						Name = request.Collection.Name,
@@ -100,15 +104,13 @@
 			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
 							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
 
-			var bookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.Id == id && s.Status == Status.Active.ToString()) ??
+			var bookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.Id == id) ??
 							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				bookmark.Status = Status.Delete.ToString();
-				bookmark.DeletedBy = userId;
-				bookmark.DeletedTime = DateTime.UtcNow;
+				await _unitOfWork.GetRepository<Bookmark>().DeleteAsync(id);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return SuccessMessages.SuccessMessageTaskCompleted;
