@@ -1,6 +1,7 @@
 ﻿using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.BusinessManageDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.ServiceManageDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.TransactionDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.UserManageDTO;
 
@@ -200,6 +201,11 @@ namespace LocalExplorer.Services.Mapping
 				.ForMember(dest => dest.BusinessName, opt => opt.MapFrom(src => src.Business.Name));
 			#endregion
 
+			#region Transaction Management
+			CreateMap<Transaction, TransactionInfoDTO>()
+				.ForMember(dest => dest.Avatar, opt => opt.MapFrom(src => src.User.Avatar))
+				.ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.FirstName + " " + src.User.LastName));
+			#endregion
 
 
 		}

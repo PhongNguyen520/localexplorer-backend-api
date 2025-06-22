@@ -133,5 +133,48 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
+
+		[Authorize(Roles = "Admin")]
+		[HttpGet("event-manage")]
+		public async Task<ActionResult<BaseResponse<EventManageResponse>>> GetEventManageData([FromQuery] GetEventManageRequest request)
+		{
+			try
+			{
+				var result = await _dashboardService.GetEventManageData(request);
+				return BaseResponse<EventManageResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
+		[Authorize(Roles = "Admin")]
+		[HttpGet("transaction-manage")]
+		public async Task<ActionResult<BaseResponse<TransactionManageResponse>>> GetTransactionManageData([FromQuery] GetTransactionManageRequest request)
+		{
+			try
+			{
+				var result = await _dashboardService.GetTransactionManageData(request);
+				return BaseResponse<TransactionManageResponse>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+			}
+			catch (BaseException ex)
+			{
+				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, ErrorMessages.ErrorMessageDataRetrievel);
+				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
+			}
+		}
+
 	}
 }

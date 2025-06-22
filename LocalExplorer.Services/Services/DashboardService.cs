@@ -3,6 +3,7 @@ using LocalExplorer.Services.DTOs.DashboardDTO.AdminOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.Base;
 using LocalExplorer.Services.DTOs.DashboardDTO.BusinessManageDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.ServiceManageDTO;
+using LocalExplorer.Services.DTOs.DashboardDTO.TransactionDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.TravelerOverviewDTO;
 using LocalExplorer.Services.DTOs.DashboardDTO.UserManageDTO;
 
@@ -511,5 +512,83 @@ namespace LocalExplorer.Services.Services
 			return (previousTotal, previousActive, previousStop, previousPending);
 		}
 
+		public async Task<TransactionManageResponse> GetTransactionManageData(GetTransactionManageRequest request)
+		{
+			var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
+
+			var baseQuery = _unitOfWork.GetRepository<Transaction>().Entities.Include(b => b.User).AsQueryable();
+
+			if (!string.IsNullOrEmpty(request.Search))
+				baseQuery = baseQuery.Where(b =>
+									b.User.LastName.Contains(request.Search) ||
+														b.Description.Contains(request.Search));
+
+			if (!string.IsNullOrEmpty(request.Status))
+				baseQuery = baseQuery.Where(b => b.Status == request.Status);
+			var total = baseQuery.Count();
+			var active = baseQuery.Count(b => b.Status == PaymentStatus.Completed.ToString());
+			var stop = baseQuery.Count(b => b.Status == PaymentStatus.Failed.ToString());
+			var pending = baseQuery.Count(b => b.Status == PaymentStatus.Pending.ToString());
+			var previousCounts = await GetPreviousTransactionCountsAsync(thirtyDaysAgo);
+
+
+			IOrderedQueryable<Transaction> orderedQuery;
+			if (string.IsNullOrEmpty(request.SortBy))
+			{
+				orderedQuery = request.IsDescending
+					? baseQuery.OrderByDescending(u => u.CreatedTime)
+					: baseQuery.OrderBy(u => u.CreatedTime);
+			}
+			else
+			{
+				orderedQuery = request.IsDescending
+					? baseQuery.OrderByDescending(u => EF.Property<object>(u, request.SortBy))
+					: baseQuery.OrderBy(u => EF.Property<object>(u, request.SortBy));
+			}
+
+			var pagedTransaction = await orderedQuery
+				.Skip((request.PageIndex - 1) * request.PageSize)
+				.Take(request.PageSize)
+				.ToListAsync();
+
+
+			return new TransactionManageResponse
+			{
+				Stats = new StatsDTO
+				{
+					CartOne = CalculateStatItem(total, previousCounts.TotalTransaction),
+					CartTwo = CalculateStatItem(active, previousCounts.ActiveTransaction),
+					CartThree = CalculateStatItem(stop, previousCounts.PendingTransaction),
+					CartFour = CalculateStatItem(pending, previousCounts.StopTransaction)
+				},
+				Transactions = new BasePaginatedList<TransactionInfoDTO>(
+					_mapper.Map<List<TransactionInfoDTO>>(pagedTransaction),
+					total,
+					request.PageIndex,
+					request.PageSize)
+			};
+		}
+
+		private async Task<(int TotalTransaction, int ActiveTransaction, int StopTransaction, int PendingTransaction)>
+	GetPreviousTransactionCountsAsync(DateTime thirtyDaysAgo)
+		{
+			var previousTotal = await _unitOfWork.GetRepository<Transaction>()
+				.Entities
+				.CountAsync(u => u.CreatedTime < thirtyDaysAgo);
+
+			var previousActive = await _unitOfWork.GetRepository<Transaction>()
+				.Entities
+				.CountAsync(u => u.Status == PaymentStatus.Completed.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousStop = await _unitOfWork.GetRepository<Transaction>()
+				.Entities
+				.CountAsync(u => u.Status == PaymentStatus.Failed.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			var previousPending = await _unitOfWork.GetRepository<Transaction>()
+				.Entities
+				.CountAsync(u => u.Status == PaymentStatus.Pending.ToString() && u.CreatedTime < thirtyDaysAgo);
+
+			return (previousTotal, previousActive, previousStop, previousPending);
+		}
 	}
 }
