@@ -3,25 +3,21 @@
 	public class ScheduleService : IScheduleService
 	{
 		private readonly IUnitOfWork _unitOfWork;
-		private readonly IHttpContextAccessor _httpContextAccessor;
-		private readonly IMapper _mapper;
+        private readonly IUserContextService _userContextService;
+        private readonly IMapper _mapper;
 
-		public ScheduleService(IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, IMapper mapper)
+		public ScheduleService(IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper)
 		{
 			_unitOfWork = unitOfWork;
-			_httpContextAccessor = httpContextAccessor;
-			_mapper = mapper;
+            _userContextService = userContextService;
+            _mapper = mapper;
 		}
 
 		public async Task<string> CreateSchedule(CreateScheduleRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageMissingClaims);
-			}
+            var userId = _userContextService.GetUserId();
 
-			if (request.StartDate > request.EndDate)
+            if (request.StartDate > request.EndDate)
 			{
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidDateRange);
 			}
@@ -52,7 +48,7 @@
 				MemberNumber = request.MemberNumber,
 				Accommodation = request.Accommodation,
 				Status = Status.Active.ToString(),
-				UserId = Guid.Parse(userId),
+				UserId = userId,
 				Days = listDay
 			};
 
@@ -75,13 +71,9 @@
 
 		public async Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize)
 		{
-			string? userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageMissingClaims);
-			}
+            var userId = _userContextService.GetUserId();
 
-			IQueryable<Schedule> list = _unitOfWork.GetRepository<Schedule>().Entities.Where(s => s.UserId == Guid.Parse(userId) && s.Status != Status.Delete.ToString());
+            IQueryable<Schedule> list = _unitOfWork.GetRepository<Schedule>().Entities.Where(s => s.UserId == userId && s.Status != Status.Delete.ToString());
 			BasePaginatedList<Schedule> result = await _unitOfWork.GetRepository<Schedule>().GetPagging(list, index, pageSize);
 
 			return _mapper.Map<BasePaginatedList<GetScheduleHistoryResponse>>(result);
@@ -89,13 +81,9 @@
 
 		public async Task<GetScheduleDetailResponse> GetScheduleDetail(Guid id)
 		{
-			string? userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageMissingClaims);
-			}
+            var userId = _userContextService.GetUserId();
 
-			Schedule? schedule = await _unitOfWork.GetRepository<Schedule>().Entities
+            Schedule? schedule = await _unitOfWork.GetRepository<Schedule>().Entities
 				.Include(s => s.Days)
 					.ThenInclude(d => d.Activities)
 						.ThenInclude(a => a.ActivityType)
@@ -106,7 +94,7 @@
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 			}
 
-			if (schedule.UserId.ToString() != userId)
+			if (schedule.UserId != userId)
 			{
 				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			}
@@ -152,16 +140,12 @@
 
 		public async Task<string> UpdateScheduleInformation(UpdateScheduleRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = _userContextService.GetUserId();
 
-			Schedule? schedule = await _unitOfWork.GetRepository<Schedule>().Entities.FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString()) ?? null;
-
-			if (schedule == null)
-			{
+            Schedule? schedule = await _unitOfWork.GetRepository<Schedule>().Entities.FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString()) ?? 
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
 
-			if (userId != schedule.UserId.ToString())
+			if (userId != schedule.UserId)
 			{
 				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			}
@@ -213,16 +197,12 @@
 
 		public async Task<string> UpdateDayAndActivityInSchedule(UpdateDayRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = _userContextService.GetUserId();
 
-			Day? day = await _unitOfWork.GetRepository<Day>().Entities.Include(s => s.Schedule).FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString());
-
-			if (day == null)
-			{
+            Day? day = await _unitOfWork.GetRepository<Day>().Entities.Include(s => s.Schedule).FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString()) ?? 
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
 
-			if (userId != day.Schedule.UserId.ToString())
+			if (userId != day.Schedule.UserId)
 			{
 				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			}
@@ -234,7 +214,7 @@
 
 			day.Note = request.Note;
 			day.Title = request.Title;
-			day.LastUpdatedBy = userId;
+			day.LastUpdatedBy = userId.ToString();
 			day.LastUpdatedTime = DateTime.UtcNow;
 
 			List<Activity> activities = await _unitOfWork.GetRepository<Activity>().Entities.Where(s => s.DayId == day.Id && s.Status == Status.Active.ToString()).ToListAsync();
@@ -250,13 +230,13 @@
 					activity.Description = update.Description;
 					activity.BusinessId = update.BusinessId ?? Guid.Empty;
 					activity.ActivityTypeId = update.ActivityTypeId;
-					activity.LastUpdatedBy = userId;
+					activity.LastUpdatedBy = userId.ToString();
 					activity.LastUpdatedTime = DateTime.UtcNow;
 				}
 				else
 				{
 					activity.Status = Status.Delete.ToString();
-					activity.DeletedBy = userId;
+					activity.DeletedBy = userId.ToString();
 					activity.DeletedTime = DateTime.UtcNow;
 				}
 			}
@@ -295,19 +275,10 @@
 
 		public async Task<string> DeleteSchedule(Guid id)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = _userContextService.GetUserId();
 
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-
-			Schedule? schedule = await _unitOfWork.GetRepository<Schedule>().FirstOrDefaultAsync(s => s.Id == id && s.UserId == Guid.Parse(userId) && s.Status != Status.Delete.ToString()) ?? null;
-
-			if (schedule == null)
-			{
+            Schedule? schedule = await _unitOfWork.GetRepository<Schedule>().FirstOrDefaultAsync(s => s.Id == id && s.UserId == userId && s.Status != Status.Delete.ToString()) ?? 
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
 
 			_unitOfWork.BeginTransaction();
 			try

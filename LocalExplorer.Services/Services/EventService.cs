@@ -5,15 +5,15 @@
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IMapper _mapper;
 		private readonly IUploadImageService _uploadImageService;
-		private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IUserContextService _userContextService;
 
-		public EventService(IUnitOfWork unitOfWork, IMapper mapper, IUploadImageService uploadImageService, IHttpContextAccessor httpContextAccessor)
+        public EventService(IUnitOfWork unitOfWork, IMapper mapper, IUploadImageService uploadImageService, IUserContextService userContextService)
 		{
 			_unitOfWork = unitOfWork;
 			_mapper = mapper;
 			_uploadImageService = uploadImageService;
-			_httpContextAccessor = httpContextAccessor;
-		}
+            _userContextService = userContextService;
+        }
 
 		public async Task<string> CreateEvent(CreateEventRequest request)
 		{
@@ -45,14 +45,9 @@
 
 		public async Task<string> UpdateEvent(UpdateEventRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = _userContextService.GetUserId();
 
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-
-			if (request == null)
+            if (request == null)
 			{
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNothingChange);
 			}
@@ -71,7 +66,7 @@
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				businessEvent.LastUpdatedBy = userId;
+				businessEvent.LastUpdatedBy = userId.ToString();
 				businessEvent.LastUpdatedTime = DateTime.Now;
 				await repo.UpdateAsync(businessEvent);
 				await _unitOfWork.SaveAsync();
@@ -87,13 +82,8 @@
 
 		public async Task<string> DeleteEvent(Guid id)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-			var repo = _unitOfWork.GetRepository<Event>();
+            var userId = _userContextService.GetUserId();
+            var repo = _unitOfWork.GetRepository<Event>();
 
 			var businessEvent = await repo.FirstOrDefaultAsync(s => s.Id == id) ?? null;
 
@@ -106,7 +96,7 @@
 			try
 			{
 				businessEvent.Status = Status.Delete.ToString();
-				businessEvent.DeletedBy = userId;
+				businessEvent.DeletedBy = userId.ToString();
 				businessEvent.DeletedTime = DateTime.Now;
 				await repo.UpdateAsync(businessEvent);
 				await _unitOfWork.SaveAsync();

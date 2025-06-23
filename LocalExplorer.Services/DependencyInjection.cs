@@ -35,6 +35,7 @@ namespace LocalExplorer.Services
 			services.AddScoped<ICollectionService, CollectionService>();
 			services.AddScoped<IFeedbackService, FeedbackService>();
 			services.AddScoped<IUserService, UserService>();
+			services.AddScoped<IUserContextService, UserContextService>();
 			services.AddHostedService<NotificationBackgroundService>();
 			services.AddScoped<IDashboardService, DashboardService>();
 			services.AddScoped<IAIPlanAnalyzerService, AIPlanAnalyzerService>();
