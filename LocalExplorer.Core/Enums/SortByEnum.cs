@@ -3,8 +3,6 @@
 	public enum SortByEnum
 	{
 		MostReview,
-		MostRate,
-		MinCost,
-		MaxCost
+		MostRate
 	}
 }

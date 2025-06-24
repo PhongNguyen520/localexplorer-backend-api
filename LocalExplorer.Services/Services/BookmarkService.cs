@@ -3,25 +3,24 @@
     public class BookmarkService : IBookmarkService
 	{
 		private readonly IUnitOfWork _unitOfWork;
-		private readonly IHttpContextAccessor _contextAccessor;
+		private readonly IUserContextService _userContextService;
 		private readonly IMapper _mapper;
 
-		public BookmarkService(IUnitOfWork unitOfWork , IHttpContextAccessor contextAccessor, IMapper mapper)
+		public BookmarkService(IUnitOfWork unitOfWork , IUserContextService userContextService, IMapper mapper)
 		{
 			_unitOfWork = unitOfWork;
-			_contextAccessor = contextAccessor;
+            _userContextService = userContextService;
 			_mapper = mapper;
 		}
 
 		public async Task<BasePaginatedList<GetBookmarkResponse>> GetBookmarks(Guid id, int index, int pagesize)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? 
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            var userId = _userContextService.GetUserId();
 
-			var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == id && s.Status == Status.Active.ToString()) ??
+            var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == id && s.Status == Status.Active.ToString()) ??
 							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
-			if (collection.UserId != Guid.Parse(userId))
+			if (collection.UserId != userId)
 			{
 				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			}
@@ -37,17 +36,16 @@
 
 		public async Task<string> CreateBookmark(CreateBookmarkRequest request)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            var userId = _userContextService.GetUserId();
 
-			_unitOfWork.BeginTransaction();
+            _unitOfWork.BeginTransaction();
 			try
 			{
 				Guid collectionId;
 
 				if (request.CollectionId == null && request.Collection != null)
 				{
-                    var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Name.Equals(request.Collection.Name) && s.UserId == Guid.Parse(userId));
+                    var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Name.Equals(request.Collection.Name) && s.UserId == userId);
 
                     if (collection != null)
                     {
@@ -60,7 +58,7 @@
 						Name = request.Collection.Name,
 						Note = request.Collection.Note ?? "Danh sách của tôi",
 						Status = Status.Active.ToString(),
-						UserId = Guid.Parse(userId),
+						UserId = userId,
 						CreatedTime = DateTime.UtcNow,
 					};
 
@@ -71,7 +69,8 @@
 				{
 					var existingCollection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == request.CollectionId) ??
 							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-
+					var existingBookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.CollectionId == request.CollectionId && s.BusinessId == request.BusinessId) ?? 
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageExistedBookmark); 
 					collectionId = existingCollection.Id;
 				}
 
@@ -101,8 +100,7 @@
 
 		public async Task<string> DeleteBookmark(Guid id)
 		{
-			var userId = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+			var userId = _userContextService.GetUserId();
 
 			var bookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.Id == id) ??
 							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);

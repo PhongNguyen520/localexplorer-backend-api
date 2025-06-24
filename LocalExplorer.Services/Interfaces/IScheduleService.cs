@@ -3,7 +3,8 @@
 	public interface IScheduleService
 	{
 		Task<string> CreateSchedule(CreateScheduleRequest request);
-		Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize);
+		Task<GetScheduleDetailResponse> CreateScheduleByAI(CreateScheduleByAIRequest request);
+        Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize);
 		Task<GetScheduleDetailResponse> GetScheduleDetail(Guid id);
 		Task<string> UpdateScheduleInformation(UpdateScheduleRequest request);
 		Task<string> UpdateDayAndActivityInSchedule(UpdateDayRequest request);

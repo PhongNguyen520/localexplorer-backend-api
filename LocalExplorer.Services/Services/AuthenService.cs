@@ -9,9 +9,10 @@
 		private readonly IJwtTokenService _jwtTokenService;
 		private readonly IMapper _mapper;
 		private readonly IUnitOfWork _unitOfWork;
-		private readonly IHttpContextAccessor _contextAccessor;
+        private readonly IUserContextService _userContextService;
+		private readonly IHttpContextAccessor _HttpContextAccessor;
 
-		public AuthenService(UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, SignInManager<User> signInManager, IEmailService emailService, IJwtTokenService jwtTokenService, IMapper mapper, IUnitOfWork unitOfWork, IHttpContextAccessor contextAccessor)
+        public AuthenService(UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, SignInManager<User> signInManager, IEmailService emailService, IJwtTokenService jwtTokenService, IMapper mapper, IUnitOfWork unitOfWork, IUserContextService userContextService, IHttpContextAccessor httpContextAccessor)
 		{
 			_userManager = userManager;
 			_roleManager = roleManager;
@@ -20,8 +21,9 @@
 			_jwtTokenService = jwtTokenService;
 			_mapper = mapper;
 			_unitOfWork = unitOfWork;
-			_contextAccessor = contextAccessor;
-		}
+            _userContextService = userContextService;
+			_HttpContextAccessor = httpContextAccessor;
+        }
 
 		public async Task<string> Register(RegisterRequest request)
 		{
@@ -211,8 +213,7 @@
 
 		public async Task<string> ChangePasswordAsync(ChangePasswordRequest request)
 		{
-			var email = _contextAccessor.HttpContext.User.FindFirst(ClaimTypes.Email)?.Value ??
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized); ;
+			var email = _userContextService.GetUserEmail();
 			var user = await _userManager.FindByEmailAsync(email);
 			if (user == null || !user.EmailConfirmed)
 			{
@@ -253,7 +254,7 @@
 
 		public async Task<string> HandleGoogleLoginCallback(string returnUrl)
 		{
-			var context = _contextAccessor.HttpContext;
+			var context = _HttpContextAccessor.HttpContext;
 			if (context == null) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageValidationFailed);
 
 			var result = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);

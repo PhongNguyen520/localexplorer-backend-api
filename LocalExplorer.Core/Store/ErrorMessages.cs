@@ -31,7 +31,8 @@
 		#endregion
 
 		public const string ErrorMessageCollectionName = "Tên bộ sưu tập đã tồn tại, vui lòng nhập tên khác.";
-		public const string ErrorMessageNotFound = "Dữ liệu không tồn tại hoặc đã bị xóa.";
+        public const string ErrorMessageExistedBookmark = "Đã tồn tại doanh nghiệp này tỏng bộ sưu tập.";
+        public const string ErrorMessageNotFound = "Dữ liệu không tồn tại hoặc đã bị xóa.";
 		public const string ErrorMessageDataRetrievel = "Có lỗi xảy ra khi truy vấn.";
 		public const string ErrorMessageNothingChange = "Không có gì thay đổi.";
 		public const string ErrorMessageNoPermission = "Bạn không có quyền truy cập vào tài nguyên này.";
