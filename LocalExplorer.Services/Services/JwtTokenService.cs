@@ -22,6 +22,7 @@
 				new Claim(ClaimTypes.Email, user.Email),
 				new Claim(ClaimTypes.Name, user.FirstName + " " + user.LastName),
 				new Claim("Avatar", user.Avatar ?? ""),
+				new Claim("ScheduleCount", user.ScheduleCount.ToString() ?? "0"),
 				new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
 			};
 
@@ -34,7 +35,7 @@
 			var tokenDescriptor = new SecurityTokenDescriptor
 			{
 				Subject = new ClaimsIdentity(claims),
-				Expires = DateTime.UtcNow.AddHours(1),
+				Expires = DateTime.UtcNow.AddMinutes(15),
 				Issuer = _configuration["JWT:ValidIssuer"] ?? throw new Exception("JWT_ISSUER is not set"),
 				Audience = _configuration["JWT:ValidAudience"] ?? throw new Exception("JWT_AUDIENCE is not set"),
 				SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha512Signature)

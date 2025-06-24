@@ -230,8 +230,9 @@ namespace LocalExplorer.Services.Services
 			if (imgList == null || !imgList.Any()) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNothingChange);
 
 			List<string> images = await _uploadImageService.UploadListImageAsync(imgList);
-
-			_unitOfWork.BeginTransaction();
+            if (business.Images == null)
+                business.Images = new List<BusinessImage>();
+            _unitOfWork.BeginTransaction();
 			try
 			{
 				foreach (var image in images)
@@ -307,53 +308,55 @@ namespace LocalExplorer.Services.Services
 			return result;
 		}
 
-		public async Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
-		{
-            string[] parts = request.SearchTerm.Split(", ");
-            string country = parts[0];
-            string? province = parts.Length > 1 ? parts[1] : null;
-            string? district = parts.Length > 2 ? parts[2] : null;
-            string? ward = parts.Length > 3 ? parts[3] : null;
-
+        public async Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
+        {
+            string[] parts = (request.SearchTerm ?? "").Split(", ");
+            string country = parts.ElementAtOrDefault(0);
+            string? province = parts.ElementAtOrDefault(1);
+            string? district = parts.ElementAtOrDefault(2);
+            string? ward = parts.ElementAtOrDefault(3);
 
             var query = _unitOfWork.GetRepository<Business>()
-						.Entities
-						.Include(b => b.Location)
-						.Where(p =>
-							(string.IsNullOrEmpty(country) || p.Location.CountryName == country) &&
-							(string.IsNullOrEmpty(province) || p.Location.ProvinceName == province &&
-								(string.IsNullOrEmpty(district) || p.Location.DistrictName == district &&
-									(string.IsNullOrEmpty(ward) || p.Location.WardName == ward)
-								)
-							)
-			);
+                .Entities
+                .Include(b => b.Location)
+                .Include(b => b.BusinessServices)
+                .Where(p => p.Cost >= request.MinCost && p.Cost <= request.MaxCost);
 
+            if (!string.IsNullOrEmpty(country))
+                query = query.Where(p => p.Location.CountryName == country);
 
-            query = query.OrderBy(s => s.PricingPlan.Level);
-
-			if (request.SortBy == SortByEnum.MostReview)
-			{
-				query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.TotalFeedback);
-			}
-			else if (request.SortBy == SortByEnum.MostRate)
-			{
-				query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.AvgRating);
-			}
-            else if (request.SortBy == SortByEnum.MaxCost)
+            if (!string.IsNullOrEmpty(province))
             {
-                query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.Cost);
+                query = query.Where(p => p.Location.ProvinceName == province);
+
+                if (!string.IsNullOrEmpty(district))
+                {
+                    query = query.Where(p => p.Location.DistrictName == district);
+
+                    if (!string.IsNullOrEmpty(ward))
+                        query = query.Where(p => p.Location.WardName == ward);
+                }
             }
-			else
-			{
-                query = ((IOrderedQueryable<Business>)query).ThenBy(s => s.Cost);
+
+            if (request.ServiceTypeId != null)
+            {
+                query = query.Where(p => p.BusinessServices.Any(x => x.ServiceTypeId == request.ServiceTypeId));
             }
 
-            var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, request.PageIndex, request.PageSize);
+            IOrderedQueryable<Business> orderedQuery = query.OrderBy(p => p.PricingPlan.Level);
 
-			return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
-		}
+            orderedQuery = request.SortBy == SortByEnum.MostReview
+                ? orderedQuery.ThenByDescending(p => p.TotalFeedback)
+                : orderedQuery.ThenByDescending(p => p.AvgRating);
 
-		public async Task<BasePaginatedList<GetBusinessOfUserResponse>> GetListBusinessByUserId(int pageIndex, int pageSize)
+            var result = await _unitOfWork.GetRepository<Business>()
+                .GetPagging(orderedQuery, request.PageIndex, request.PageSize);
+
+            return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
+        }
+
+
+        public async Task<BasePaginatedList<GetBusinessOfUserResponse>> GetListBusinessByUserId(int pageIndex, int pageSize)
 		{
             var userId = _userContextService.GetUserId();
 

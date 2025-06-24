@@ -4,13 +4,15 @@
 	{
 		private readonly IUnitOfWork _unitOfWork;
         private readonly IUserContextService _userContextService;
+		private readonly IAIPlanAnalyzerService _analyzerService;
         private readonly IMapper _mapper;
 
-		public ScheduleService(IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper)
+		public ScheduleService(IUnitOfWork unitOfWork, IUserContextService userContextService, IMapper mapper, IAIPlanAnalyzerService analyzerService)
 		{
 			_unitOfWork = unitOfWork;
             _userContextService = userContextService;
             _mapper = mapper;
+			_analyzerService = analyzerService;
 		}
 
 		public async Task<string> CreateSchedule(CreateScheduleRequest request)
@@ -22,20 +24,9 @@
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidDateRange);
 			}
 
-			var listDay = _mapper.Map<List<Day>>(request.Days);
+            var listDay = GenerateDays(request.StartDate, request.EndDate);
 
-			foreach (Day day in listDay)
-			{
-				day.Id = Guid.NewGuid();
-				day.Status = Status.Active.ToString();
-				foreach (var activity in day.Activities)
-				{
-					activity.Id = Guid.NewGuid();
-					activity.Status = Status.Active.ToString();
-				}
-			}
-
-			Schedule result = new Schedule()
+            Schedule result = new Schedule()
 			{
 				Id = Guid.NewGuid(),
 				Name = request.Name,
@@ -69,11 +60,67 @@
 			}
 		}
 
-		public async Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize)
+        public async Task<GetScheduleDetailResponse> CreateScheduleByAI(CreateScheduleByAIRequest request)
+        {
+            var userId = _userContextService.GetUserId();
+
+            if (request.StartDate > request.EndDate)
+            {
+                throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidDateRange);
+            }
+			var aiGenerateDays = await _analyzerService.GenerateDaysFromScheduleAsync(request);
+            var listDay = _mapper.Map<List<Day>>(aiGenerateDays);
+
+            foreach (Day day in listDay)
+            {
+                day.Id = Guid.NewGuid();
+                day.Status = Status.Active.ToString();
+                foreach (var activity in day.Activities)
+                {
+                    activity.Id = Guid.NewGuid();
+                    activity.Status = Status.Active.ToString();
+                }
+            }
+
+            Schedule result = new Schedule()
+            {
+                Id = Guid.NewGuid(),
+                Name = request.Name,
+                Description = request.Description,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate,
+                Budget = request.Budget,
+                Vehicle = request.Vehicle,
+                Destination = request.Destination,
+                MemberNumber = request.MemberNumber,
+                Accommodation = request.Accommodation,
+                Status = Status.Active.ToString(),
+                UserId = userId,
+                Days = listDay
+            };
+
+            _unitOfWork.BeginTransaction();
+            try
+            {
+                await _unitOfWork.GetRepository<Schedule>().InsertAsync(result);
+                await _unitOfWork.SaveAsync();
+
+                _unitOfWork.CommitTransaction();
+
+				return await GetScheduleDetail(result.Id);
+            }
+            catch
+            {
+                _unitOfWork.RollBack();
+                throw;
+            }
+        }
+
+        public async Task<BasePaginatedList<GetScheduleHistoryResponse>> GetScheduleHistory(int index, int pageSize)
 		{
             var userId = _userContextService.GetUserId();
 
-            IQueryable<Schedule> list = _unitOfWork.GetRepository<Schedule>().Entities.Where(s => s.UserId == userId && s.Status != Status.Delete.ToString());
+            IQueryable<Schedule> list = _unitOfWork.GetRepository<Schedule>().Entities.Where(s => s.UserId == userId && s.Status != Status.Delete.ToString()).OrderByDescending(s => s.CreatedTime);
 			BasePaginatedList<Schedule> result = await _unitOfWork.GetRepository<Schedule>().GetPagging(list, index, pageSize);
 
 			return _mapper.Map<BasePaginatedList<GetScheduleHistoryResponse>>(result);
@@ -363,5 +410,26 @@
 			}
 		}
 
-	}
+        private List<Day> GenerateDays(DateTime startDate, DateTime endDate)
+        {
+            var numberOfDays = (endDate - startDate).Days + 1;
+            var days = new List<Day>();
+
+            for (int i = 1; i <= numberOfDays; i++)
+            {
+                days.Add(new Day
+                {
+                    Id = Guid.NewGuid(),
+                    DayNumber = i,
+                    Title = $"Ngày {i}",
+                    Note = $"Hoạt động trong ngày {i}",
+                    DateTime = startDate.AddDays(i - 1),
+                    Status = Status.Active.ToString()
+                });
+            }
+
+            return days;
+        }
+
+    }
 }
