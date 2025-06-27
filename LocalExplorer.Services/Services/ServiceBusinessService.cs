@@ -53,7 +53,7 @@
 
 			var repo = _unitOfWork.GetRepository<Service>();
 
-			var businessService = await repo.FirstOrDefaultAsync(s => s.Id == request.Id) ?? null;
+			var businessService = await repo.Entities.AsNoTracking().FirstOrDefaultAsync(s => s.Id == request.Id) ?? null;
 
 			if (businessService == null)
 			{

@@ -54,14 +54,13 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<TravelerOverviewResponse> GetTravelerOverview()
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+			var userId = _userContextService.GetUserId();
 
 			var serviceTypes = await _unitOfWork.GetRepository<ServiceType>().Entities.Where(s => s.Status == "Active").Take(10).ToListAsync();
 
 			var currentSchedule = await _unitOfWork
 				.GetRepository<Schedule>().Entities
-				.Where(sch => sch.UserId == Guid.Parse(userId) && sch.EndDate >= DateTime.Now)
+				.Where(sch => sch.UserId == userId && sch.EndDate >= DateTime.Now)
 				.OrderByDescending(sch => sch.StartDate <= DateTime.Now)
 				.ThenBy(sch => sch.StartDate)
 				.FirstOrDefaultAsync();
@@ -95,8 +94,7 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<AdminOverviewResponse> GetAdminOverview()
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+			var userId = _userContextService.GetUserId();
 
 			var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30);
 
@@ -110,7 +108,7 @@ namespace LocalExplorer.Services.Services
 
 			var transactions = await _unitOfWork.GetRepository<Transaction>().Entities.Where(t => t.Status == PaymentStatus.Completed.ToString()).ToListAsync();
 
-			var notifications = await _unitOfWork.GetRepository<Notification>().Entities.Where(n => n.UserId == Guid.Parse(userId))
+			var notifications = await _unitOfWork.GetRepository<Notification>().Entities.Where(n => n.UserId == userId)
 		   .Include(n => n.User)
 		   .OrderByDescending(n => n.CreatedTime)
 		   .Take(5)

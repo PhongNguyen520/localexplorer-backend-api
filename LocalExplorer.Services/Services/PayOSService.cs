@@ -11,12 +11,14 @@ namespace LocalExplorer.Services.Services
 		private readonly PayOS _payOS;
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IHttpContextAccessor _httpContextAccessor;
+		private readonly IConfiguration _configuration;
 
-		public PayOSService(PayOS payOS, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor)
+		public PayOSService(PayOS payOS, IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, IConfiguration configuration)
 		{
 			_payOS = payOS;
 			_unitOfWork = unitOfWork;
 			_httpContextAccessor = httpContextAccessor;
+			_configuration = configuration;
 		}
 
 		public async Task<string> CreatePaymentLink(Guid pricingPlanId, Guid? businessId)
@@ -45,8 +47,7 @@ namespace LocalExplorer.Services.Services
 				ItemData item = new ItemData(PricingPlan.Name, 1, (int)PricingPlan.Fee);
 				List<ItemData> items = new List<ItemData> { item };
 
-				var request = _httpContextAccessor.HttpContext.Request;
-				var baseUrl = $"{request.Scheme}://{request.Host}";
+				var baseUrl = _configuration["Frontend:BaseUrl"];
 
 				PaymentData paymentData = new PaymentData(
 					orderCode,
