@@ -9,6 +9,7 @@
 		Task<string> UpdateBackgroundImage(IFormFile background, Guid businessId);
 		Task<string> AddBusinessImage(List<IFormFile> imgList, Guid businessId);
 		Task<string> DeleteBusinessImage(List<Guid> imgList, Guid businessId);
+		Task<List<Business>> StopBusiness();
 		Task<GetBusinessDetailResponse> GetBusinessDetail(Guid id);
 		Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request);
 		Task<BasePaginatedList<GetBusinessOfUserResponse>> GetListBusinessByUserId(int pageIndex, int pageSize);

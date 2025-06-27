@@ -261,7 +261,7 @@ namespace LocalExplorer.Services.Services
 		{
             var userId = _userContextService.GetUserId();
 
-            Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+            var business = _unitOfWork.GetRepository<Business>().Entities.Include(s => s.Images).FirstOrDefaultAsync(s => s.Id == businessId).Result ??
 									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
 
 			if (!business.UserId.Equals(userId)) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
@@ -273,7 +273,7 @@ namespace LocalExplorer.Services.Services
 				foreach (var item in imgList)
 				{
 					var image = business.Images.FirstOrDefault(s => s.Id == item) ?? throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageFileNotFound); ;
-					image.Status = Status.Delete.ToString();
+					await _unitOfWork.GetRepository<BusinessImage>().DeleteAsync(item);
 				}
 
 				await _unitOfWork.SaveAsync();
@@ -286,6 +286,27 @@ namespace LocalExplorer.Services.Services
 				throw;
 			}
 		}
+
+		public async Task<List<Business>> StopBusiness()
+		{
+            var businesses = _unitOfWork.GetRepository<Business>().Entities.Where(s => s.ExpiredTime.Date == DateTime.Now.Date);
+            _unitOfWork.BeginTransaction();
+            try
+            {
+                foreach(var business in businesses)
+				{
+					business.Status = Status.InActive.ToString();
+				}
+                await _unitOfWork.SaveAsync();
+                _unitOfWork.CommitTransaction();
+                return businesses.ToList();
+            }
+            catch
+            {
+                _unitOfWork.RollBack();
+                throw;
+            }
+        }
 
 		public async Task<GetBusinessDetailResponse> GetBusinessDetail(Guid id)
 		{

@@ -120,12 +120,15 @@
 			CreateMap<CreateEventRequest, Event>()
 				.ForMember(dest => dest.Image, opt => opt.Ignore());
 			CreateMap<UpdateEventRequest, Event>()
-				.ForMember(dest => dest.Image, opt => opt.Ignore());
-			#endregion
+				.ForMember(dest => dest.Image, opt => opt.Ignore())
+				.ForMember(dest => dest.StartDate, opt => opt.Ignore())
+				.ForMember(dest => dest.EndDate, opt => opt.Ignore());
+            #endregion
 
-			#region Service Map
-			CreateMap<CreateServiceRequest, Service>().ReverseMap();
-			CreateMap<UpdateServiceRequest, Service>().ReverseMap();
+            #region Service Map
+            CreateMap<CreateServiceRequest, Service>().ReverseMap();
+			CreateMap<UpdateServiceRequest, Service>()
+				.ForMember(dest => dest.BusinessId, opt => opt.Ignore());
 			#endregion
 
 			#region Schedule Detail Map
