@@ -4,14 +4,14 @@
 	{
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IMapper _mapper;
-		private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IUserContextService _userContextService;
 
-		public ServiceBusinessService(IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor)
+        public ServiceBusinessService(IUnitOfWork unitOfWork, IMapper mapper, IUserContextService userContextService)
 		{
 			_unitOfWork = unitOfWork;
 			_mapper = mapper;
-			_httpContextAccessor = httpContextAccessor;
-		}
+            _userContextService = userContextService;
+        }
 
 		public async Task<string> CreateBusinessService(CreateServiceRequest request)
 		{
@@ -44,14 +44,9 @@
 
 		public async Task<string> UpdateBusinessService(UpdateServiceRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = _userContextService.GetUserId();
 
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-
-			if (request == null)
+            if (request == null)
 			{
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNothingChange);
 			}
@@ -69,7 +64,7 @@
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				businessService.LastUpdatedBy = userId;
+				businessService.LastUpdatedBy = userId.ToString();
 				businessService.LastUpdatedTime = DateTime.Now;
 				await repo.UpdateAsync(businessService);
 				await _unitOfWork.SaveAsync();
@@ -85,13 +80,8 @@
 
 		public async Task<string> DeleteBusinessService(Guid id)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-			var repo = _unitOfWork.GetRepository<Service>();
+            var userId = _userContextService.GetUserId();
+            var repo = _unitOfWork.GetRepository<Service>();
 
 			var businessService = await repo.FirstOrDefaultAsync(s => s.Id == id) ?? null;
 
@@ -104,7 +94,7 @@
 			try
 			{
 				businessService.Status = Status.Delete.ToString();
-				businessService.DeletedBy = userId;
+				businessService.DeletedBy = userId.ToString();
 				businessService.DeletedTime = DateTime.Now;
 				await repo.UpdateAsync(businessService);
 				await _unitOfWork.SaveAsync();

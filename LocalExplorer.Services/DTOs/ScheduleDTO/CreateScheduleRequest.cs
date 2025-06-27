@@ -13,6 +13,5 @@ namespace LocalExplorer.Services.DTOs.ScheduleDTO
 		public string Destination { get; set; }
 		public int MemberNumber { get; set; }
 		public string Accommodation { get; set; }
-		public List<CreateDayRequest> Days { get; set; }
 	}
 }

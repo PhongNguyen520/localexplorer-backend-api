@@ -6,16 +6,16 @@ namespace LocalExplorer.Services.Services
 	{
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly INotificationSender _notificationSender;
-		private readonly IHttpContextAccessor _httpContextAccessor;
-		private readonly IMapper _mapper;
+        private readonly IUserContextService _userContextService;
+        private readonly IMapper _mapper;
 		private readonly ILogger<NotificationService> _logger;
 
-		public NotificationService(IUnitOfWork unitOfWork, INotificationSender notificationSender, ILogger<NotificationService> logger, IHttpContextAccessor httpContextAccessor, IMapper mapper)
+		public NotificationService(IUnitOfWork unitOfWork, INotificationSender notificationSender, ILogger<NotificationService> logger, IUserContextService userContextService, IMapper mapper)
 		{
 			_unitOfWork = unitOfWork;
 			_notificationSender = notificationSender;
-			_httpContextAccessor = httpContextAccessor;
-			_logger = logger;
+            _userContextService = userContextService;
+            _logger = logger;
 			_mapper = mapper;
 		}
 
@@ -133,9 +133,8 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<BasePaginatedList<GetNotificationResponse>> GetListNotification(int index, int pageSize)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? 
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(),ErrorMessages.ErrorMessageUnauthorized);
-			var query = _unitOfWork.GetRepository<Notification>().Entities.Where(s => s.UserId == Guid.Parse(userId) && s.Status == Status.Active.ToString());
+            var userId = _userContextService.GetUserId();
+            var query = _unitOfWork.GetRepository<Notification>().Entities.Where(s => s.UserId == userId && s.Status == Status.Active.ToString());
 
 			var paging = await _unitOfWork.GetRepository<Notification>().GetPagging(query, index, pageSize);
 
@@ -172,20 +171,19 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> DeleteNotification(Guid id)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            var userId = _userContextService.GetUserId();
 
-			var repo = _unitOfWork.GetRepository<Notification>();
+            var repo = _unitOfWork.GetRepository<Notification>();
 
-			var notification = await repo.FirstOrDefaultAsync(s => s.UserId == Guid.Parse(userId) && s.Id == id) ??
-							throw new BaseException(HttpStatusCode.BadRequest.ToString(userId), ErrorMessages.ErrorMessageNotFound);
+			var notification = await repo.FirstOrDefaultAsync(s => s.UserId == userId && s.Id == id) ??
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
 			_unitOfWork.BeginTransaction();
 			try
 			{
 				notification.Status = Status.Delete.ToString();
 				notification.DeletedTime = DateTime.UtcNow;
-				notification.DeletedBy = userId;
+				notification.DeletedBy = userId.ToString();
 				await repo.UpdateAsync(notification);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();

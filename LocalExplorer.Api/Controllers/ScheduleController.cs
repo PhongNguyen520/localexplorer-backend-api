@@ -3,7 +3,6 @@ using LocalExplorer.Core.Store;
 using LocalExplorer.Services.DTOs.DayDTO;
 using LocalExplorer.Services.DTOs.ScheduleDTO;
 using LocalExplorer.Services.Interfaces;
-using LocalExplorer.Services.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
@@ -16,16 +15,19 @@ namespace LocalExplorer.Api.Controllers
 	public class ScheduleController : ControllerBase
 	{
 		private readonly IScheduleService _scheduleService;
-		private readonly IAIPlanAnalyzerService _aiPlanAnalyzerService;
 		private readonly ILogger<ScheduleController> _logger;
 
-		public ScheduleController(IScheduleService scheduleService, ILogger<ScheduleController> logger, IAIPlanAnalyzerService aiPlanAnalyzerService)
+		public ScheduleController(IScheduleService scheduleService, ILogger<ScheduleController> logger)
 		{
 			_scheduleService = scheduleService;
 			_logger = logger;
-			_aiPlanAnalyzerService = aiPlanAnalyzerService;
 		}
 
+		/// <summary>
+		/// Tạo schedule thủ công
+		/// </summary>
+		/// <param name="request"></param>
+		/// <returns></returns>
 		[HttpPost("create")]
 		public async Task<ActionResult<BaseResponse<string>>> CreateSchedule(CreateScheduleRequest request)
 		{
@@ -46,27 +48,18 @@ namespace LocalExplorer.Api.Controllers
 			}
 		}
 
+		/// <summary>
+		/// Tạo schedule bằng Genemi AI
+		/// </summary>
+		/// <param name="request"></param>
+		/// <returns></returns>
 		[HttpPost("generate-schedule")]
-		public async Task<ActionResult<BaseResponse<CreateScheduleRequest>>> GenerateSchedule([FromBody] CreateScheduleByAIRequest request)
+		public async Task<ActionResult<BaseResponse<GetScheduleDetailResponse>>> GenerateSchedule([FromBody] CreateScheduleByAIRequest request)
 		{
 			try
 			{
-				var days = await _aiPlanAnalyzerService.GenerateDaysFromScheduleAsync(request);
-
-				var result = new CreateScheduleRequest
-				{
-					Name = request.Name,
-					Description = request.Description,
-					StartDate = request.StartDate,
-					EndDate = request.EndDate,
-					Budget = request.Budget,
-					Vehicle = request.Vehicle,
-					Destination = request.Destination,
-					MemberNumber = request.MemberNumber,
-					Accommodation = request.Accommodation,
-					Days = days
-				};
-				return BaseResponse<CreateScheduleRequest>.OkResponse(result, SuccessMessages.SuccessMessageTaskCompleted);
+				var result = await _scheduleService.CreateScheduleByAI(request);
+				return BaseResponse<GetScheduleDetailResponse>.OkResponse(result, SuccessMessages.SuccessMessageCreate);
 			}
 			catch (BaseException ex)
 			{
