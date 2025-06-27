@@ -10,6 +10,5 @@
 		public TimeOnly OpenTime { get; set; }
 		public TimeOnly CloseTime { get; set; }
 		public double? Cost { get; set; }
-		public UpdateLocationRequest Location { get; set; }
 	}
 }

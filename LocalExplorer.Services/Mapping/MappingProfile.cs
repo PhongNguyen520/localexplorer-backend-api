@@ -70,10 +70,11 @@ namespace LocalExplorer.Services.Mapping
 					   + src.Location.ProvinceName + ", "
 					   + src.Location.CountryName))
 				.ReverseMap();
-			#endregion
+            #endregion
 
-			#region Location Map
-			CreateMap<CreateLocationRequest, Location>().ReverseMap();
+            #region Location Map
+            CreateMap<Location, GetLocationResponse>();
+            CreateMap<CreateLocationRequest, Location>().ReverseMap();
 			CreateMap<UpdateLocationRequest, Location>();
 			CreateMap<Location, string>()
 						.ConvertUsing(loc => loc.AddressDetail + ", "
@@ -127,12 +128,15 @@ namespace LocalExplorer.Services.Mapping
 			CreateMap<CreateEventRequest, Event>()
 				.ForMember(dest => dest.Image, opt => opt.Ignore());
 			CreateMap<UpdateEventRequest, Event>()
-				.ForMember(dest => dest.Image, opt => opt.Ignore());
-			#endregion
+				.ForMember(dest => dest.Image, opt => opt.Ignore())
+				.ForMember(dest => dest.StartDate, opt => opt.Ignore())
+				.ForMember(dest => dest.EndDate, opt => opt.Ignore());
+            #endregion
 
-			#region Service Map
-			CreateMap<CreateServiceRequest, Service>().ReverseMap();
-			CreateMap<UpdateServiceRequest, Service>().ReverseMap();
+            #region Service Map
+            CreateMap<CreateServiceRequest, Service>().ReverseMap();
+			CreateMap<UpdateServiceRequest, Service>()
+				.ForMember(dest => dest.BusinessId, opt => opt.Ignore());
 			#endregion
 
 			#region Schedule Detail Map

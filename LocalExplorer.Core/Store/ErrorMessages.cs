@@ -40,7 +40,8 @@
 		public const string ErrorMessageUnauthorized = "Bạn chưa đăng nhập.";
 		public const string ErrorMessagePhoneTaken = "Số điện thoại này đã được sử dụng.";
 		public const string ErrorMessageInvalidAddress = "Địa chỉ không hợp lệ.";
-		public const string ErrorMessageInvalidEmail = "Email chưa được xác thực.";
+        public const string ErrorMessageInvalidFormatDate = "Định dạng ngày không hợp lệ.";
+        public const string ErrorMessageInvalidEmail = "Email chưa được xác thực.";
 		public const string ErrorMessageEmailConfirmed = "Email đã được xác thực rồi.";
 		public const string ErrorMessageResetPasswordError = "Lỗi xảy ra khi đổi lại mật khẩu.";
 		public const string ErrorMessageEmailConfirmationError = "Lỗi xảy ra khi xác thực email của bạn.";

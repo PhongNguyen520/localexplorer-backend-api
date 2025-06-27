@@ -60,12 +60,14 @@
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 			}
 
-			businessService = _mapper.Map<Service>(request);
+            var businessId = businessService.BusinessId;
+            businessService = _mapper.Map<Service>(request);
 			_unitOfWork.BeginTransaction();
 			try
 			{
 				businessService.LastUpdatedBy = userId.ToString();
 				businessService.LastUpdatedTime = DateTime.Now;
+				businessService.BusinessId = businessId;
 				await repo.UpdateAsync(businessService);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
@@ -93,10 +95,7 @@
 			_unitOfWork.BeginTransaction();
 			try
 			{
-				businessService.Status = Status.Delete.ToString();
-				businessService.DeletedBy = userId.ToString();
-				businessService.DeletedTime = DateTime.Now;
-				await repo.UpdateAsync(businessService);
+				await repo.DeleteAsync(id);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return SuccessMessages.SuccessMessageTaskCompleted;
