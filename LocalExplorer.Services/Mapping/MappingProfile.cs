@@ -63,10 +63,11 @@
 					   + src.Location.ProvinceName + ", "
 					   + src.Location.CountryName))
 				.ReverseMap();
-			#endregion
+            #endregion
 
-			#region Location Map
-			CreateMap<CreateLocationRequest, Location>().ReverseMap();
+            #region Location Map
+            CreateMap<Location, GetLocationResponse>();
+            CreateMap<CreateLocationRequest, Location>().ReverseMap();
 			CreateMap<UpdateLocationRequest, Location>();
 			CreateMap<Location, string>()
 						.ConvertUsing(loc => loc.AddressDetail + ", "

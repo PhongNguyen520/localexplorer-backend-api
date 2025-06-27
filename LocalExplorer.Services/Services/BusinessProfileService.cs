@@ -147,7 +147,7 @@ namespace LocalExplorer.Services.Services
 		{
             var userId = _userContextService.GetUserId();
 
-            Business business = await _unitOfWork.GetRepository<Business>().Entities.Include(s => s.Location).FirstOrDefaultAsync(s => s.Id == id) ??
+            Business business = await _unitOfWork.GetRepository<Business>().Entities.FirstOrDefaultAsync(s => s.Id == id) ??
 									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
 
 			if (!business.UserId.Equals(userId)) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
@@ -156,7 +156,6 @@ namespace LocalExplorer.Services.Services
 			try
 			{
 				_mapper.Map(request, business);
-				_mapper.Map(request.Location, business.Location);
 
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
@@ -169,7 +168,39 @@ namespace LocalExplorer.Services.Services
 			}
 		}
 
-		public async Task<string> UpdateLogoImage(IFormFile logo, Guid businessId)
+        public async Task<GetLocationResponse> GetBusinessLocation(Guid id)
+        {
+            var userId = _userContextService.GetUserId();
+
+            var location = await _unitOfWork.GetRepository<Business>().Entities.Where(s => s.Id == id).Select(s => s.Location).FirstOrDefaultAsync() ??
+                                    throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+
+			return _mapper.Map<GetLocationResponse>(location);
+        }
+
+        public async Task<string> UpdateBusinessLocation(Guid id, UpdateLocationRequest request)
+        {
+            var location = await _unitOfWork.GetRepository<Location>().Entities.FirstOrDefaultAsync(s => s.Id == id) ??
+                                    throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+			var businessId = location.BusinessId;
+            _unitOfWork.BeginTransaction();
+            try
+            {
+                _mapper.Map(request, location);
+				location.Id = id;
+				location.BusinessId = businessId;
+                await _unitOfWork.SaveAsync();
+                _unitOfWork.CommitTransaction();
+                return SuccessMessages.SuccessMessageTaskCompleted;
+            }
+            catch
+            {
+                _unitOfWork.RollBack();
+                throw;
+            }
+        }
+
+        public async Task<string> UpdateLogoImage(IFormFile logo, Guid businessId)
 		{
             var userId = _userContextService.GetUserId();
 
