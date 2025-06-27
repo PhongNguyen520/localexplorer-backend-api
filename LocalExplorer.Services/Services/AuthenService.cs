@@ -155,12 +155,11 @@
             }
 
             var newAccessToken = await _jwtTokenService.GenerateJwtToken(user);
-            var newRefreshToken = await _jwtTokenService.GenerateRefreshToken(user);
 
             return new AuthenResponse
             {
                 AccessToken = newAccessToken,
-                RefreshToken = newRefreshToken
+                RefreshToken = request.RefreshToken,
             };
         }
 

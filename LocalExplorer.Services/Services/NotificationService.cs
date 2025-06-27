@@ -107,6 +107,43 @@ namespace LocalExplorer.Services.Services
 			}
 		}
 
+        public async Task<string> SendBusinessExpiredNotifications(List<Business> businesses)
+        {
+            _unitOfWork.BeginTransaction();
+            try
+            {
+                foreach (var business in businesses)
+                {
+                    Notification notify = new Notification()
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "Thông báo dừng hoạt động",
+                        Content = $"Doanh nghiệp {business.Name} của bạn đã dừng hoạt động do hết hạn gói dịch vụ. Để doanh nghiệp hoạt động trở lại vui lòng gia hạn gói dịch vụ.",
+                        RelateId = business.Id,
+                        RelateName = "Business",
+                        IsRead = false,
+                        CreatedTime = DateTime.UtcNow,
+                        Status = Status.Active.ToString(),
+                        UserId = business.UserId,
+                    };
+
+                    await _unitOfWork.GetRepository<Notification>().InsertAsync(notify);
+
+                    await _notificationSender.SendNotificationToUserAsync(business.UserId, "Thông báo mới");
+                }
+                await _unitOfWork.SaveAsync();
+                _unitOfWork.CommitTransaction();
+                _logger.LogInformation("Successfull");
+                return SuccessMessages.SuccessMessageCreate;
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.RollBack();
+                _logger.LogError(ex.Message);
+                throw;
+            }
+        }
+        
 		public async Task<string> CreateNotification(CreateNotificationRequest request)
 		{
 			var result = _mapper.Map<Notification>(request);
@@ -134,7 +171,7 @@ namespace LocalExplorer.Services.Services
 		public async Task<BasePaginatedList<GetNotificationResponse>> GetListNotification(int index, int pageSize)
 		{
             var userId = _userContextService.GetUserId();
-            var query = _unitOfWork.GetRepository<Notification>().Entities.Where(s => s.UserId == userId && s.Status == Status.Active.ToString());
+            var query = _unitOfWork.GetRepository<Notification>().Entities.Where(s => s.UserId == userId && s.Status == Status.Active.ToString()).OrderByDescending(s => s.CreatedTime);
 
 			var paging = await _unitOfWork.GetRepository<Notification>().GetPagging(query, index, pageSize);
 
