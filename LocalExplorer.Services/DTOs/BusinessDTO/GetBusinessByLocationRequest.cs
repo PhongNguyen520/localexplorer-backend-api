@@ -3,6 +3,7 @@
 	public class GetBusinessByLocationRequest
 	{
 		public string SearchTerm { get; set; } = string.Empty;
+		public string SearchName { get; set; } = string.Empty;
 		public SortByEnum SortBy { get; set; }
 		public double MinCost { get; set; } = 10000;
 		public double MaxCost { get; set; } = 1000000;

@@ -374,6 +374,12 @@ namespace LocalExplorer.Services.Services
                 .Include(b => b.BusinessServices)
                 .Where(p => p.Cost >= request.MinCost && p.Cost <= request.MaxCost);
 
+			var userRole = _userContextService.GetUserRole();
+
+            if (userRole == RoleEnum.Traveler.ToString()) {
+				query = query.Where(s => s.Status == Status.Active.ToString());
+			}
+
             if (!string.IsNullOrEmpty(country))
                 query = query.Where(p => p.Location.CountryName == country);
 
@@ -390,10 +396,15 @@ namespace LocalExplorer.Services.Services
                 }
             }
 
-            if (request.ServiceTypeId != null)
+            if (request.ServiceTypeId.HasValue)
             {
                 query = query.Where(p => p.BusinessServices.Any(x => x.ServiceTypeId == request.ServiceTypeId));
             }
+
+            if (!request.SearchName.IsNullOrEmpty())
+			{
+				query = query.Where(s => s.Name.Contains(request.SearchName));
+			}
 
             IOrderedQueryable<Business> orderedQuery = query.OrderBy(p => p.PricingPlan.Level);
 

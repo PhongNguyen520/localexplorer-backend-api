@@ -45,9 +45,9 @@
 
 				if (request.CollectionId == null && request.Collection != null)
 				{
-                    var collection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Name.Equals(request.Collection.Name) && s.UserId == userId);
+                    var isExistCollection = await _unitOfWork.GetRepository<Collection>().Entities.AnyAsync(s => s.Name.Equals(request.Collection.Name) && s.UserId == userId);
 
-                    if (collection != null)
+                    if (isExistCollection)
                     {
                         throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageCollectionName);
                     }
@@ -67,12 +67,22 @@
 				}
 				else
 				{
-					var existingCollection = await _unitOfWork.GetRepository<Collection>().FirstOrDefaultAsync(s => s.Id == request.CollectionId) ??
-							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-					var existingBookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.CollectionId == request.CollectionId && s.BusinessId == request.BusinessId) ?? 
-							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageExistedBookmark); 
-					collectionId = existingCollection.Id;
-				}
+                    var existingBookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.CollectionId == request.CollectionId && s.BusinessId == request.BusinessId);
+
+                    if (existingBookmark != null)
+                    {
+                        throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageExistedBookmark);
+                    }
+
+                    var isExistCollection = await _unitOfWork.GetRepository<Collection>().Entities.AnyAsync(s => s.Id == request.CollectionId);
+
+                    if (!isExistCollection)
+                    {
+                        throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
+                    }
+
+                    collectionId = request.CollectionId!.Value;
+                }
 
 				var newBookmark = new Bookmark()
 				{
