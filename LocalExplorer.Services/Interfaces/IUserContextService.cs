@@ -5,5 +5,6 @@
         Guid GetUserId();
         string GetUserEmail();
         string GetUserName();
+        string GetUserRole();
     }
 }
