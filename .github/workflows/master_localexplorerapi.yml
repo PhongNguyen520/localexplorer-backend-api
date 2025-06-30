@@ -24,10 +24,10 @@ jobs:
           dotnet-version: '8.x'
 
       - name: Build with dotnet
-        run: dotnet build LocalExplorer.Api.sln --configuration Release
+        run: dotnet build ./LocalExplorer.Api/LocalExplorer.Api.csproj --configuration Release
         
       - name: dotnet publish
-        run: dotnet publish LocalExplorer.Api.sln -c Release -o ./myapp
+        run: dotnet publish ./LocalExplorer.Api/LocalExplorer.Api.csproj -c Release -o ./myapp
       
       - name: Verify output folder
         run: Get-ChildItem -Path ./myapp -Force
