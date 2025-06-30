@@ -1,4 +1,6 @@
-﻿namespace LocalExplorer.Services.Services
+﻿using LocalExplorer.Repositories.Entities;
+
+namespace LocalExplorer.Services.Services
 {
 	public class BusinessProfileService : IBusinessProfileService
 	{
@@ -133,6 +135,154 @@
 				_unitOfWork.CommitTransaction();
 
 				return "Successful";
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+		}
+
+		public async Task<string> UpdateBusinessProfile(Guid id, UpdateBusinessProfileRequest request)
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+
+			Business business = await _unitOfWork.GetRepository<Business>().Entities.Include(s => s.Location).FirstOrDefaultAsync(s => s.Id == id) ??
+									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+
+			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				_mapper.Map(request, business);
+				_mapper.Map(request.Location, business.Location);
+
+				await _unitOfWork.SaveAsync();
+				_unitOfWork.CommitTransaction();
+				return SuccessMessages.SuccessMessageTaskCompleted;
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+		}
+
+		public async Task<string> UpdateLogoImage(IFormFile logo, Guid businessId)
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+
+			Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+
+			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+
+			business.Logo = await _uploadImageService.UploadImageAsync(logo);
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				await _unitOfWork.SaveAsync();
+				_unitOfWork.CommitTransaction();
+				return SuccessMessages.SuccessMessageTaskCompleted;
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+		}
+
+		public async Task<string> UpdateBackgroundImage(IFormFile background, Guid businessId)
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+
+			Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+
+			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+
+			business.Background = await _uploadImageService.UploadImageAsync(background);
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				await _unitOfWork.SaveAsync();
+				_unitOfWork.CommitTransaction();
+				return SuccessMessages.SuccessMessageTaskCompleted;
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+		}
+
+		public async Task<string> AddBusinessImage(List<IFormFile> imgList, Guid businessId)
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+
+			Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+
+			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			if (imgList == null || !imgList.Any()) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNothingChange);
+
+			List<string> images = await _uploadImageService.UploadListImageAsync(imgList);
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				foreach (var image in images)
+				{
+					business.Images.Add(new BusinessImage()
+					{
+						Id = Guid.NewGuid(),
+						BusinessId = businessId,
+						ImageUrl = image,
+						Status = Status.Active.ToString(),
+						CreatedTime = DateTime.UtcNow,
+					});
+				}
+				await _unitOfWork.SaveAsync();
+				_unitOfWork.CommitTransaction();
+				return SuccessMessages.SuccessMessageTaskCompleted;
+			}
+			catch
+			{
+				_unitOfWork.RollBack();
+				throw;
+			}
+		}
+
+		public async Task<string> DeleteBusinessImage(List<Guid> imgList, Guid businessId)
+		{
+			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+
+			Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+
+			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			if (imgList == null || !imgList.Any()) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNothingChange);
+
+			_unitOfWork.BeginTransaction();
+			try
+			{
+				foreach (var item in imgList)
+				{
+					var image = business.Images.FirstOrDefault(s => s.Id == item) ?? throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageFileNotFound); ;
+					image.Status = Status.Delete.ToString();
+				}
+
+				await _unitOfWork.SaveAsync();
+				_unitOfWork.CommitTransaction();
+				return SuccessMessages.SuccessMessageTaskCompleted;
 			}
 			catch
 			{

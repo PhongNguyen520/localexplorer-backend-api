@@ -25,6 +25,13 @@
 
 			#region Business Map
 			CreateMap<CreateBusinessRequest, Business>().ReverseMap();
+			CreateMap<UpdateBusinessProfileRequest, Business>()
+				.ForMember(dest => dest.Location, opt => opt.Ignore());
+			CreateMap<Business, GetBusinessDashboardRequest>()
+				.ForMember(dest => dest.Types, opt => opt.MapFrom(s => s.BusinessServices.Select(s => s.ServiceType)))
+				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location.DistrictName + ", "
+																		   + src.Location.ProvinceName + ", "
+																		   + src.Location.CountryName));
 			CreateMap<BusinessImage, string>().ConvertUsing(src => src.ImageUrl);
 			CreateMap<Business, GetBusinessDetailResponse>()
 				.ForMember(dest => dest.AvgRating, opt => opt.MapFrom(src => (float)Math.Round(src.AvgRating, 1)))
@@ -60,6 +67,7 @@
 
 			#region Location Map
 			CreateMap<CreateLocationRequest, Location>().ReverseMap();
+			CreateMap<UpdateLocationRequest, Location>();
 			CreateMap<Location, string>()
 						.ConvertUsing(loc => loc.AddressDetail + ", "
 					   + loc.WardName + ", "
@@ -95,7 +103,8 @@
 			#endregion
 
 			#region Notification Map
-			CreateMap<Notification, GetNotificationResponse>().ReverseMap();
+			CreateMap<Notification, GetNotificationResponse>()
+				.ForMember(dest => dest.CreateAt, opt => opt.MapFrom(src => src.CreatedTime.ToString("HH:mm, dd-MM-yyyy")));
 			CreateMap<CreateNotificationRequest, Notification>();
 			#endregion
 
