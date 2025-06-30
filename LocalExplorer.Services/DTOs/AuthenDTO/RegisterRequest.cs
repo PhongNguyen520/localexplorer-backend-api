@@ -32,6 +32,7 @@ namespace LocalExplorer.Services.DTOs.AuthenDTO
 		[Required(ErrorMessage = ErrorMessages.ErrorMessagePasswordRequired)]
 		[MinLength(8, ErrorMessage = ErrorMessages.ErrorMessageWeakPassword)]
 		[MaxLength(50, ErrorMessage = ErrorMessages.ErrorMessageWeakPassword)]
+		[RegularExpression(@"^(?=.*[A-Z])(?=.*[\W_]).{8,}$", ErrorMessage = ErrorMessages.ErrorMessageWeakPassword)]
 		public string Password { get; set; } = null!;
 
 		[Required(ErrorMessage = "Date of Birth is required")]

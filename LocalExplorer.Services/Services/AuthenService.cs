@@ -9,9 +9,10 @@
 		private readonly IJwtTokenService _jwtTokenService;
 		private readonly IMapper _mapper;
 		private readonly IUnitOfWork _unitOfWork;
-		private readonly IHttpContextAccessor _contextAccessor;
+        private readonly IUserContextService _userContextService;
+		private readonly IHttpContextAccessor _HttpContextAccessor;
 
-		public AuthenService(UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, SignInManager<User> signInManager, IEmailService emailService, IJwtTokenService jwtTokenService, IMapper mapper, IUnitOfWork unitOfWork, IHttpContextAccessor contextAccessor)
+        public AuthenService(UserManager<User> userManager, RoleManager<IdentityRole<Guid>> roleManager, SignInManager<User> signInManager, IEmailService emailService, IJwtTokenService jwtTokenService, IMapper mapper, IUnitOfWork unitOfWork, IUserContextService userContextService, IHttpContextAccessor httpContextAccessor)
 		{
 			_userManager = userManager;
 			_roleManager = roleManager;
@@ -20,8 +21,9 @@
 			_jwtTokenService = jwtTokenService;
 			_mapper = mapper;
 			_unitOfWork = unitOfWork;
-			_contextAccessor = contextAccessor;
-		}
+            _userContextService = userContextService;
+			_HttpContextAccessor = httpContextAccessor;
+        }
 
 		public async Task<string> Register(RegisterRequest request)
 		{
@@ -114,8 +116,9 @@
 
 				string token = await _jwtTokenService.GenerateJwtToken(user);
 				string refreshToken = await _jwtTokenService.GenerateRefreshToken(user);
+                await _userManager.UpdateAsync(user);
 
-				return new AuthenResponse
+                return new AuthenResponse
 				{
 					AccessToken = token,
 					RefreshToken = refreshToken,
@@ -126,6 +129,39 @@
 				throw;
 			}
 		}
+
+		public async Task<AuthenResponse> RefreshToken(TokenRequest request)
+		{
+            var principal = _jwtTokenService.GetPrincipalFromExpiredToken(request.AccessToken);
+            var username = principal.FindFirst(ClaimTypes.Email)?.Value ?? throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized); ;
+
+            var user = await _userManager.FindByNameAsync(username!);
+            if (user == null)
+            {
+                throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            }
+
+            var savedRefreshToken = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshToken");
+            var expiryTimeStr = await _userManager.GetAuthenticationTokenAsync(user, "Default", "RefreshTokenExpiryTime");
+
+            if (string.IsNullOrEmpty(savedRefreshToken) || string.IsNullOrEmpty(expiryTimeStr))
+            {
+                throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageInvalidToken);
+            }
+
+            if (savedRefreshToken != request.RefreshToken || DateTime.Parse(expiryTimeStr) <= DateTime.UtcNow)
+            {
+                throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            }
+
+            var newAccessToken = await _jwtTokenService.GenerateJwtToken(user);
+
+            return new AuthenResponse
+            {
+                AccessToken = newAccessToken,
+                RefreshToken = request.RefreshToken,
+            };
+        }
 
 		public async Task<string> ConfirmEmailAsync(ConfirmEmailRequest request)
 		{
@@ -174,6 +210,31 @@
 			return SuccessMessages.SuccessMessagePasswordResetLinkSent;
 		}
 
+		public async Task<string> ChangePasswordAsync(ChangePasswordRequest request)
+		{
+			var email = _userContextService.GetUserEmail();
+			var user = await _userManager.FindByEmailAsync(email);
+			if (user == null || !user.EmailConfirmed)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageInvalidEmail);
+			}
+
+			var isPasswordValid = await _userManager.CheckPasswordAsync(user, request.CurrentPassword);
+			if (!isPasswordValid)
+			{
+				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageIncorrectPassword);
+			}
+
+			var result = await _userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+
+			if (result.Succeeded)
+			{
+				return SuccessMessages.SuccessMessageResetPassword;
+			}
+
+			throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageResetPasswordError);
+		}
+
 		public async Task<string> ResetPasswordAsync(ResetPasswordRequest request)
 		{
 			var user = await _userManager.FindByEmailAsync(request.Email)
@@ -192,7 +253,7 @@
 
 		public async Task<string> HandleGoogleLoginCallback(string returnUrl)
 		{
-			var context = _contextAccessor.HttpContext;
+			var context = _HttpContextAccessor.HttpContext;
 			if (context == null) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageValidationFailed);
 
 			var result = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);

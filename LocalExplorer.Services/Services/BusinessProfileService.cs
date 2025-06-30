@@ -1,28 +1,28 @@
 ﻿using LocalExplorer.Repositories.Entities;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace LocalExplorer.Services.Services
 {
 	public class BusinessProfileService : IBusinessProfileService
 	{
 		private readonly IUnitOfWork _unitOfWork;
-		private readonly IHttpContextAccessor _httpContextAccessor;
-		private readonly IUploadImageService _uploadImageService;
+        private readonly IUserContextService _userContextService;
+        private readonly IUploadImageService _uploadImageService;
 		private readonly IMapper _mapper;
 
-		public BusinessProfileService(IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor, IUploadImageService uploadImageService)
+		public BusinessProfileService(IUnitOfWork unitOfWork, IMapper mapper, IUserContextService userContextService, IUploadImageService uploadImageService)
 		{
 			_unitOfWork = unitOfWork;
 			_mapper = mapper;
-			_httpContextAccessor = httpContextAccessor;
-			_uploadImageService = uploadImageService;
+            _userContextService = userContextService;
+            _uploadImageService = uploadImageService;
 		}
 
 		public async Task<string> CreateBusiness(CreateBusinessRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+            var userId = _userContextService.GetUserId();
 
-			_unitOfWork.BeginTransaction();
+            _unitOfWork.BeginTransaction();
 			try
 			{
 				List<BusinessService> listService = new List<BusinessService>();
@@ -69,7 +69,7 @@ namespace LocalExplorer.Services.Services
 					ExpiredTime = DateTime.Now,
 					PricingPlanId = request.PricingPlanId,
 					Status = BusinessStatus.Pending.ToString(),
-					UserId = Guid.Parse(userId),
+					UserId = userId,
 					BusinessServices = listService,
 					Location = _mapper.Map<Location>(request.Location),
 				};
@@ -145,19 +145,17 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> UpdateBusinessProfile(Guid id, UpdateBusinessProfileRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+            var userId = _userContextService.GetUserId();
 
-			Business business = await _unitOfWork.GetRepository<Business>().Entities.Include(s => s.Location).FirstOrDefaultAsync(s => s.Id == id) ??
+            Business business = await _unitOfWork.GetRepository<Business>().Entities.FirstOrDefaultAsync(s => s.Id == id) ??
 									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
 
-			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			if (!business.UserId.Equals(userId)) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 
 			_unitOfWork.BeginTransaction();
 			try
 			{
 				_mapper.Map(request, business);
-				_mapper.Map(request.Location, business.Location);
 
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
@@ -170,15 +168,46 @@ namespace LocalExplorer.Services.Services
 			}
 		}
 
-		public async Task<string> UpdateLogoImage(IFormFile logo, Guid businessId)
-		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+        public async Task<GetLocationResponse> GetBusinessLocation(Guid id)
+        {
+            var userId = _userContextService.GetUserId();
 
-			Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+            var location = await _unitOfWork.GetRepository<Business>().Entities.Where(s => s.Id == id).Select(s => s.Location).FirstOrDefaultAsync() ??
+                                    throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+
+			return _mapper.Map<GetLocationResponse>(location);
+        }
+
+        public async Task<string> UpdateBusinessLocation(Guid id, UpdateLocationRequest request)
+        {
+            var location = await _unitOfWork.GetRepository<Location>().Entities.FirstOrDefaultAsync(s => s.Id == id) ??
+                                    throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
+			var businessId = location.BusinessId;
+            _unitOfWork.BeginTransaction();
+            try
+            {
+                _mapper.Map(request, location);
+				location.Id = id;
+				location.BusinessId = businessId;
+                await _unitOfWork.SaveAsync();
+                _unitOfWork.CommitTransaction();
+                return SuccessMessages.SuccessMessageTaskCompleted;
+            }
+            catch
+            {
+                _unitOfWork.RollBack();
+                throw;
+            }
+        }
+
+        public async Task<string> UpdateLogoImage(IFormFile logo, Guid businessId)
+		{
+            var userId = _userContextService.GetUserId();
+
+            Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
 									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
 
-			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			if (!business.UserId.Equals(userId)) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 
 			business.Logo = await _uploadImageService.UploadImageAsync(logo);
 
@@ -198,13 +227,12 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> UpdateBackgroundImage(IFormFile background, Guid businessId)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+            var userId = _userContextService.GetUserId();
 
-			Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+            Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
 									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
 
-			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			if (!business.UserId.Equals(userId)) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 
 			business.Background = await _uploadImageService.UploadImageAsync(background);
 
@@ -224,18 +252,18 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> AddBusinessImage(List<IFormFile> imgList, Guid businessId)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+            var userId = _userContextService.GetUserId();
 
-			Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+            Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
 									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
 
-			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			if (!business.UserId.Equals(userId)) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			if (imgList == null || !imgList.Any()) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNothingChange);
 
 			List<string> images = await _uploadImageService.UploadListImageAsync(imgList);
-
-			_unitOfWork.BeginTransaction();
+            if (business.Images == null)
+                business.Images = new List<BusinessImage>();
+            _unitOfWork.BeginTransaction();
 			try
 			{
 				foreach (var image in images)
@@ -262,13 +290,12 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> DeleteBusinessImage(List<Guid> imgList, Guid businessId)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+            var userId = _userContextService.GetUserId();
 
-			Business business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == businessId) ??
+            var business = _unitOfWork.GetRepository<Business>().Entities.Include(s => s.Images).FirstOrDefaultAsync(s => s.Id == businessId).Result ??
 									throw new BaseException(HttpStatusCode.NotFound.ToString(), ErrorMessages.ErrorMessageBusinessNotFound);
 
-			if (!business.UserId.Equals(Guid.Parse(userId))) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
+			if (!business.UserId.Equals(userId)) throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			if (imgList == null || !imgList.Any()) throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNothingChange);
 
 			_unitOfWork.BeginTransaction();
@@ -277,7 +304,7 @@ namespace LocalExplorer.Services.Services
 				foreach (var item in imgList)
 				{
 					var image = business.Images.FirstOrDefault(s => s.Id == item) ?? throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageFileNotFound); ;
-					image.Status = Status.Delete.ToString();
+					await _unitOfWork.GetRepository<BusinessImage>().DeleteAsync(item);
 				}
 
 				await _unitOfWork.SaveAsync();
@@ -290,6 +317,27 @@ namespace LocalExplorer.Services.Services
 				throw;
 			}
 		}
+
+		public async Task<List<Business>> StopBusiness()
+		{
+            var businesses = _unitOfWork.GetRepository<Business>().Entities.Where(s => s.ExpiredTime.Date == DateTime.Now.Date);
+            _unitOfWork.BeginTransaction();
+            try
+            {
+                foreach(var business in businesses)
+				{
+					business.Status = Status.InActive.ToString();
+				}
+                await _unitOfWork.SaveAsync();
+                _unitOfWork.CommitTransaction();
+                return businesses.ToList();
+            }
+            catch
+            {
+                _unitOfWork.RollBack();
+                throw;
+            }
+        }
 
 		public async Task<GetBusinessDetailResponse> GetBusinessDetail(Guid id)
 		{
@@ -312,39 +360,72 @@ namespace LocalExplorer.Services.Services
 			return result;
 		}
 
-		public async Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
-		{
-			var query = _unitOfWork.GetRepository<Business>().Entities.Include(b => b.Location).Where(
-							p =>
-							p.Location.CountryName == request.CountryName &&
-							(string.IsNullOrEmpty(request.ProvinceName) || p.Location.ProvinceName == request.ProvinceName) &&
-							(string.IsNullOrEmpty(request.DistrictName) || p.Location.DistrictName == request.DistrictName) &&
-							(string.IsNullOrEmpty(request.WardName) || p.Location.WardName == request.WardName));
+        public async Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
+        {
+            string[] parts = (request.SearchTerm ?? "").Split(", ");
+            string country = parts.ElementAtOrDefault(0);
+            string? province = parts.ElementAtOrDefault(1);
+            string? district = parts.ElementAtOrDefault(2);
+            string? ward = parts.ElementAtOrDefault(3);
 
-			query = query.OrderBy(s => s.PricingPlan.Level);
+            var query = _unitOfWork.GetRepository<Business>()
+                .Entities
+                .Include(b => b.Location)
+                .Include(b => b.BusinessServices)
+                .Where(p => p.Cost >= request.MinCost && p.Cost <= request.MaxCost);
 
-			if (request.SortBy == SortByEnum.MostReview)
-			{
-				query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.TotalFeedback);
+			var userRole = _userContextService.GetUserRole();
+
+            if (userRole == RoleEnum.Traveler.ToString()) {
+				query = query.Where(s => s.Status == Status.Active.ToString());
 			}
-			else
+
+            if (!string.IsNullOrEmpty(country))
+                query = query.Where(p => p.Location.CountryName == country);
+
+            if (!string.IsNullOrEmpty(province))
+            {
+                query = query.Where(p => p.Location.ProvinceName == province);
+
+                if (!string.IsNullOrEmpty(district))
+                {
+                    query = query.Where(p => p.Location.DistrictName == district);
+
+                    if (!string.IsNullOrEmpty(ward))
+                        query = query.Where(p => p.Location.WardName == ward);
+                }
+            }
+
+            if (request.ServiceTypeId.HasValue)
+            {
+                query = query.Where(p => p.BusinessServices.Any(x => x.ServiceTypeId == request.ServiceTypeId));
+            }
+
+            if (!request.SearchName.IsNullOrEmpty())
 			{
-				query = ((IOrderedQueryable<Business>)query).ThenByDescending(s => s.AvgRating);
+				query = query.Where(s => s.Name.Contains(request.SearchName));
 			}
 
-			var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, request.PageIndex, request.PageSize);
+            IOrderedQueryable<Business> orderedQuery = query.OrderBy(p => p.PricingPlan.Level);
 
-			return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
-		}
+            orderedQuery = request.SortBy == SortByEnum.MostReview
+                ? orderedQuery.ThenByDescending(p => p.TotalFeedback)
+                : orderedQuery.ThenByDescending(p => p.AvgRating);
 
-		public async Task<BasePaginatedList<GetBusinessOfUserResponse>> GetListBusinessByUserId(int pageIndex, int pageSize)
+            var result = await _unitOfWork.GetRepository<Business>()
+                .GetPagging(orderedQuery, request.PageIndex, request.PageSize);
+
+            return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
+        }
+
+
+        public async Task<BasePaginatedList<GetBusinessOfUserResponse>> GetListBusinessByUserId(int pageIndex, int pageSize)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUserNotFound);
+            var userId = _userContextService.GetUserId();
 
-			var query = _unitOfWork.GetRepository<Business>().Entities
+            var query = _unitOfWork.GetRepository<Business>().Entities
 														.Include(b => b.Location)
-														.Include(b => b.PricingPlan).Where(s => s.UserId == Guid.Parse(userId));
+														.Include(b => b.PricingPlan).Where(s => s.UserId == userId);
 
 			var result = await _unitOfWork.GetRepository<Business>().GetPagging(query, pageIndex, pageSize);
 

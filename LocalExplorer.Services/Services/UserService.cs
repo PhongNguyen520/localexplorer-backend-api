@@ -60,13 +60,17 @@ namespace LocalExplorer.Services.Services
 			var user = await _unitOfWork.GetRepository<User>().FirstOrDefaultAsync(s => s.Id == Guid.Parse(userId)) ??
 							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
 
-			_mapper.Map<User>(request);
+            user.FirstName = request.FirstName;
+			user.LastName = request.LastName;
+			user.DOB = request.DOB;
+			user.Gender = request.Gender;
 
 			if (request.Avatar != null) user.Avatar = await _uploadImageService.UploadImageAsync(request.Avatar);
 
 			_unitOfWork.BeginTransaction();
 			try
 			{
+				await _unitOfWork.GetRepository<User>().UpdateAsync(user);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return SuccessMessages.SuccessMessageTaskCompleted;

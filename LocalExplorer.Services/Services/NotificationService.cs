@@ -6,16 +6,16 @@ namespace LocalExplorer.Services.Services
 	{
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly INotificationSender _notificationSender;
-		private readonly IHttpContextAccessor _httpContextAccessor;
-		private readonly IMapper _mapper;
+        private readonly IUserContextService _userContextService;
+        private readonly IMapper _mapper;
 		private readonly ILogger<NotificationService> _logger;
 
-		public NotificationService(IUnitOfWork unitOfWork, INotificationSender notificationSender, ILogger<NotificationService> logger, IHttpContextAccessor httpContextAccessor, IMapper mapper)
+		public NotificationService(IUnitOfWork unitOfWork, INotificationSender notificationSender, ILogger<NotificationService> logger, IUserContextService userContextService, IMapper mapper)
 		{
 			_unitOfWork = unitOfWork;
 			_notificationSender = notificationSender;
-			_httpContextAccessor = httpContextAccessor;
-			_logger = logger;
+            _userContextService = userContextService;
+            _logger = logger;
 			_mapper = mapper;
 		}
 
@@ -107,6 +107,43 @@ namespace LocalExplorer.Services.Services
 			}
 		}
 
+        public async Task<string> SendBusinessExpiredNotifications(List<Business> businesses)
+        {
+            _unitOfWork.BeginTransaction();
+            try
+            {
+                foreach (var business in businesses)
+                {
+                    Notification notify = new Notification()
+                    {
+                        Id = Guid.NewGuid(),
+                        Title = "Thông báo dừng hoạt động",
+                        Content = $"Doanh nghiệp {business.Name} của bạn đã dừng hoạt động do hết hạn gói dịch vụ. Để doanh nghiệp hoạt động trở lại vui lòng gia hạn gói dịch vụ.",
+                        RelateId = business.Id,
+                        RelateName = "Business",
+                        IsRead = false,
+                        CreatedTime = DateTime.UtcNow,
+                        Status = Status.Active.ToString(),
+                        UserId = business.UserId,
+                    };
+
+                    await _unitOfWork.GetRepository<Notification>().InsertAsync(notify);
+
+                    await _notificationSender.SendNotificationToUserAsync(business.UserId, "Thông báo mới");
+                }
+                await _unitOfWork.SaveAsync();
+                _unitOfWork.CommitTransaction();
+                _logger.LogInformation("Successfull");
+                return SuccessMessages.SuccessMessageCreate;
+            }
+            catch (Exception ex)
+            {
+                _unitOfWork.RollBack();
+                _logger.LogError(ex.Message);
+                throw;
+            }
+        }
+        
 		public async Task<string> CreateNotification(CreateNotificationRequest request)
 		{
 			var result = _mapper.Map<Notification>(request);
@@ -133,9 +170,8 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<BasePaginatedList<GetNotificationResponse>> GetListNotification(int index, int pageSize)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? 
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(),ErrorMessages.ErrorMessageUnauthorized);
-			var query = _unitOfWork.GetRepository<Notification>().Entities.Where(s => s.UserId == Guid.Parse(userId) && s.Status == Status.Active.ToString());
+            var userId = _userContextService.GetUserId();
+            var query = _unitOfWork.GetRepository<Notification>().Entities.Where(s => s.UserId == userId && s.Status == Status.Active.ToString()).OrderByDescending(s => s.CreatedTime);
 
 			var paging = await _unitOfWork.GetRepository<Notification>().GetPagging(query, index, pageSize);
 
@@ -172,20 +208,19 @@ namespace LocalExplorer.Services.Services
 
 		public async Task<string> DeleteNotification(Guid id)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            var userId = _userContextService.GetUserId();
 
-			var repo = _unitOfWork.GetRepository<Notification>();
+            var repo = _unitOfWork.GetRepository<Notification>();
 
-			var notification = await repo.FirstOrDefaultAsync(s => s.UserId == Guid.Parse(userId) && s.Id == id) ??
-							throw new BaseException(HttpStatusCode.BadRequest.ToString(userId), ErrorMessages.ErrorMessageNotFound);
+			var notification = await repo.FirstOrDefaultAsync(s => s.UserId == userId && s.Id == id) ??
+							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
 			_unitOfWork.BeginTransaction();
 			try
 			{
 				notification.Status = Status.Delete.ToString();
 				notification.DeletedTime = DateTime.UtcNow;
-				notification.DeletedBy = userId;
+				notification.DeletedBy = userId.ToString();
 				await repo.UpdateAsync(notification);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();

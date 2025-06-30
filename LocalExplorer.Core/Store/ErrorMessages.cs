@@ -31,7 +31,8 @@
 		#endregion
 
 		public const string ErrorMessageCollectionName = "Tên bộ sưu tập đã tồn tại, vui lòng nhập tên khác.";
-		public const string ErrorMessageNotFound = "Dữ liệu không tồn tại hoặc đã bị xóa.";
+        public const string ErrorMessageExistedBookmark = "Đã tồn tại doanh nghiệp này trong bộ sưu tập.";
+        public const string ErrorMessageNotFound = "Dữ liệu không tồn tại hoặc đã bị xóa.";
 		public const string ErrorMessageDataRetrievel = "Có lỗi xảy ra khi truy vấn.";
 		public const string ErrorMessageNothingChange = "Không có gì thay đổi.";
 		public const string ErrorMessageNoPermission = "Bạn không có quyền truy cập vào tài nguyên này.";
@@ -39,7 +40,8 @@
 		public const string ErrorMessageUnauthorized = "Bạn chưa đăng nhập.";
 		public const string ErrorMessagePhoneTaken = "Số điện thoại này đã được sử dụng.";
 		public const string ErrorMessageInvalidAddress = "Địa chỉ không hợp lệ.";
-		public const string ErrorMessageInvalidEmail = "Email chưa được xác thực.";
+        public const string ErrorMessageInvalidFormatDate = "Định dạng ngày không hợp lệ.";
+        public const string ErrorMessageInvalidEmail = "Email chưa được xác thực.";
 		public const string ErrorMessageEmailConfirmed = "Email đã được xác thực rồi.";
 		public const string ErrorMessageResetPasswordError = "Lỗi xảy ra khi đổi lại mật khẩu.";
 		public const string ErrorMessageEmailConfirmationError = "Lỗi xảy ra khi xác thực email của bạn.";
@@ -57,5 +59,6 @@
 		public const string ErrorMessageInvalidFileType = "Kiểu file này không được hỗ trợ.";
 		public const string ErrorMessageTransactionNotFound = "Không tìm thấy giao dịch.";
 		public const string ErrorMessageCantNotUpdateSchedule = "Lịch trình này không được phép chỉnh sửa.";
+		public const string ErrorMessageIncorrectConfirm = "Mật khẩu xác nhận không khớp.";
 	}
 }

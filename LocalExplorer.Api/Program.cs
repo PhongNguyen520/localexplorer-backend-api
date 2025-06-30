@@ -3,8 +3,6 @@ using LocalExplorer.Api.Middlewares;
 using LocalExplorer.Core.Base;
 using LocalExplorer.Core.Utils;
 using LocalExplorer.Repositories;
-using LocalExplorer.Repositories.Context;
-using LocalExplorer.Repositories.Entities;
 using LocalExplorer.Services;
 using LocalExplorer.Services.Interfaces;
 using LocalExplorer.Services.Services;
@@ -13,9 +11,6 @@ using LocalExplorer.Services.WorkerServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Hosting;
-using System.Net;
 using System.Threading.RateLimiting;
 
 namespace LocalExplorer.Api

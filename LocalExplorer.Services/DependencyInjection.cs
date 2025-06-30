@@ -35,10 +35,14 @@ namespace LocalExplorer.Services
 			services.AddScoped<ICollectionService, CollectionService>();
 			services.AddScoped<IFeedbackService, FeedbackService>();
 			services.AddScoped<IUserService, UserService>();
+			services.AddScoped<IUserContextService, UserContextService>();
 			services.AddHostedService<NotificationBackgroundService>();
 			services.AddScoped<IDashboardService, DashboardService>();
-			services.AddScoped<IAIPlanAnalyzerService, AIPlanAnalyzerService>();
-		}
+			services.AddHttpClient<IAIPlanAnalyzerService, AIPlanAnalyzerService>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(60);
+            });
+        }
 
 		public static void AddAutoMapperConfig(this IServiceCollection services)
 		{

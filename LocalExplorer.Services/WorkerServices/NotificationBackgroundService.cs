@@ -16,7 +16,7 @@
 			while (!stoppingToken.IsCancellationRequested)
 			{
 				var now = DateTime.Now;
-				var nextRunTime = DateTime.Today.AddHours(8);
+				var nextRunTime = DateTime.Today.AddHours(16).AddMinutes(22);
 				if (now > nextRunTime)
 					nextRunTime = nextRunTime.AddDays(1);
 
@@ -25,7 +25,8 @@
 
 				await SendBusinessNotifications();
 				await SendTravelerNotifications();
-			}
+                await SendBusinessExpiredNotification();
+            }
 		}
 
 		private async Task SendBusinessNotifications()
@@ -43,5 +44,15 @@
 			await notificationService.SendScheduleStartNotifications();
 			_logger.LogInformation("Đã gửi thông báo");
 		}
+
+		private async Task SendBusinessExpiredNotification()
+		{
+            using var scope = _serviceProvider.CreateScope();
+            var businessService = scope.ServiceProvider.GetRequiredService<IBusinessProfileService>();
+			var request = await businessService.StopBusiness();
+            var notificationService = scope.ServiceProvider.GetRequiredService<INotificationService>();
+			await notificationService.SendBusinessExpiredNotifications(request);
+            _logger.LogInformation("Đã gửi thông báo");
+        }
 	}
 }

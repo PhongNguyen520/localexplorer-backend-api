@@ -46,3 +46,8 @@ global using MimeKit;
 global using Microsoft.AspNetCore.Authentication;
 global using Microsoft.AspNetCore.Authentication.Cookies;
 global using System.Web;
+global using LocalExplorer.Core.Utils;
+global using LocalExplorer.Services.DTOs.GeminiDTO;
+global using System.Net.Http.Json;
+global using System.Text.Json;
+

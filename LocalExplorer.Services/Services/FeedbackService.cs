@@ -5,15 +5,15 @@
 		private readonly IUnitOfWork _unitOfWork;
 		private readonly IMapper _mapper;
 		private readonly IUploadImageService _uploadImageService;
-		private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IUserContextService _userContextService;
 
-		public FeedbackService(IUnitOfWork unitOfWork, IMapper mapper, IUploadImageService uploadImageService, IHttpContextAccessor httpContextAccessor)
+        public FeedbackService(IUnitOfWork unitOfWork, IMapper mapper, IUploadImageService uploadImageService, IUserContextService userContextService)
 		{
 			_unitOfWork = unitOfWork;
 			_mapper = mapper;
 			_uploadImageService = uploadImageService;
-			_httpContextAccessor = httpContextAccessor;
-		}
+            _userContextService = userContextService;
+        }
 
 		public async Task<BasePaginatedList<GetFeedbackResponse>> GetListFeedback(Guid id, int index, int pageSize)
 		{
@@ -27,10 +27,9 @@
 
 		public async Task<string> CreateFeedback(CreateFeedbackRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-							throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
+            var userId = _userContextService.GetUserId();
 
-			var business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == request.BusinessId) ??
+            var business = await _unitOfWork.GetRepository<Business>().FirstOrDefaultAsync(s => s.Id == request.BusinessId) ??
 							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
 			if (request.Rating < 1 || request.Rating > 5)
@@ -46,7 +45,7 @@
 				BusinessId = business.Id,
 				Status = Status.Active.ToString(),
 				Rating = request.Rating,
-				UserId = Guid.Parse(userId),
+				UserId = userId,
 				CreatedTime = DateTime.UtcNow,
 				Images = new List<FeedbackImage>()
 			};
@@ -82,21 +81,12 @@
 
 		public async Task<string> BusinessRelyFeedback(UpdateRelyFeedbackRequest request)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = _userContextService.GetUserId();
 
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-
-			var feedback = await _unitOfWork.GetRepository<Feedback>().Entities.Include(s => s.Business).FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString());
-
-			if (feedback == null)
-			{
+            var feedback = await _unitOfWork.GetRepository<Feedback>().Entities.Include(s => s.Business).FirstOrDefaultAsync(s => s.Id == request.Id && s.Status == Status.Active.ToString()) ??
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
-			}
 
-			if (feedback.Business.UserId != Guid.Parse(userId))
+			if (feedback.Business.UserId != userId)
 			{
 				throw new BaseException(HttpStatusCode.Forbidden.ToString(), ErrorMessages.ErrorMessageNoPermission);
 			}
@@ -120,13 +110,8 @@
 
 		public async Task<string> DeleteFeedback(Guid id)
 		{
-			var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-			if (userId == null)
-			{
-				throw new BaseException(HttpStatusCode.Unauthorized.ToString(), ErrorMessages.ErrorMessageUnauthorized);
-			}
-			var repo = _unitOfWork.GetRepository<Feedback>();
+            var userId = _userContextService.GetUserId();
+            var repo = _unitOfWork.GetRepository<Feedback>();
 
 			var feedback = await repo.FirstOrDefaultAsync(s => s.Id == id) ?? null;
 
@@ -139,7 +124,7 @@
 			try
 			{
 				feedback.Status = Status.Delete.ToString();
-				feedback.DeletedBy = userId;
+				feedback.DeletedBy = userId.ToString();
 				feedback.DeletedTime = DateTime.Now;
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();

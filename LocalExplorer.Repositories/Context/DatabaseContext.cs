@@ -74,6 +74,7 @@
 			RoleSeed.Seed(modelBuilder);
 			ScheduleSeed.Seed(modelBuilder);
 			ServiceTypeSeed.Seed(modelBuilder);
+			BigDataSeed.Seed(modelBuilder);
 			#endregion
 		}
 	}

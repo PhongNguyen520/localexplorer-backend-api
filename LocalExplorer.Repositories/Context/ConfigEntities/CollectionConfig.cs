@@ -33,12 +33,12 @@
 			builder.HasOne(x => x.User)
 				.WithMany(x => x.Collections)
 				.HasForeignKey(x => x.UserId)
-				.OnDelete(DeleteBehavior.Restrict);
+				.OnDelete(DeleteBehavior.Cascade);
 
 			builder.HasMany(x => x.Bookmarks)
 				.WithOne(x => x.Collection)
 				.HasForeignKey(x => x.CollectionId)
-				.OnDelete(DeleteBehavior.Restrict);
+				.OnDelete(DeleteBehavior.Cascade);
 			#endregion
 		}
 	}
