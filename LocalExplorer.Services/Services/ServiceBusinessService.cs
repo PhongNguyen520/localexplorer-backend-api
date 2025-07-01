@@ -54,6 +54,7 @@
 			var repo = _unitOfWork.GetRepository<Service>();
 
 			var businessService = await repo.Entities.AsNoTracking().FirstOrDefaultAsync(s => s.Id == request.Id) ?? null;
+
 			if (businessService == null)
 			{
 				throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);

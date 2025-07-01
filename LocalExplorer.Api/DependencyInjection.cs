@@ -176,10 +176,14 @@ namespace LocalExplorer.Api
 			{
 				options.AddPolicy("AllowSpecificOrigins", policy =>
 				{
-					policy.WithOrigins("http://localhost:3000")
-						  .AllowAnyMethod()
-						  .AllowAnyHeader()
-						  .AllowCredentials();
+					//policy.WithOrigins("http://localhost:3000", "exp://192.168.1.159:8081", "https://local-explorer-website.vercel.app/", "https://localexplorer-website.onrender.com")
+					//	  .AllowAnyMethod()
+					//	  .AllowAnyHeader()
+					//	  .AllowCredentials();
+
+						policy.AllowAnyOrigin()
+							  .AllowAnyMethod()
+							  .AllowAnyHeader();
 				});
 			});
 		}
