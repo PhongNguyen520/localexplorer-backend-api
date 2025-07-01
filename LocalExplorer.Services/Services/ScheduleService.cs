@@ -120,7 +120,7 @@
 		{
             var userId = _userContextService.GetUserId();
 
-            IQueryable<Schedule> list = _unitOfWork.GetRepository<Schedule>().Entities.Where(s => s.UserId == userId && s.Status != Status.Delete.ToString()).OrderByDescending(s => s.CreatedTime);
+            IQueryable<Schedule> list = _unitOfWork.GetRepository<Schedule>().Entities.Where(s => s.UserId == userId && s.Status != Status.Delete.ToString()).OrderByDescending(s => s.StartDate);
 			BasePaginatedList<Schedule> result = await _unitOfWork.GetRepository<Schedule>().GetPagging(list, index, pageSize);
 
 			return _mapper.Map<BasePaginatedList<GetScheduleHistoryResponse>>(result);
