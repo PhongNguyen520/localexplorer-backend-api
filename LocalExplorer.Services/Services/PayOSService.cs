@@ -49,13 +49,21 @@ namespace LocalExplorer.Services.Services
 
 				var baseUrl = _configuration["Frontend:BaseUrl"];
 
+				var returnSuccessUrl = $"{baseUrl}/success";
+				var returnCancelledUrl = $"{baseUrl}/cancel";
+				if (businessId == null)
+				{
+					returnSuccessUrl = "localexplorer://payment-success";
+					returnCancelledUrl = "localexplorer://payment-cancelled";
+				}
+
 				PaymentData paymentData = new PaymentData(
 					orderCode,
 					(int)PricingPlan.Fee,
 					description,
 					items,
-					 $"{baseUrl}/cancel",
-					 $"{baseUrl}/success"
+					 returnCancelledUrl,
+					 returnSuccessUrl
 				);
 
 				CreatePaymentResult createPayment = await _payOS.createPaymentLink(paymentData);
@@ -128,7 +136,7 @@ namespace LocalExplorer.Services.Services
 
 					var pricingPlan = await _unitOfWork.GetRepository<PricingPlan>().FirstOrDefaultAsync(t => t.Id == transaction.PricingPlanId);
 
-                    if (data.code == "0")
+                    if (data.code == "00")
                     {
 						if (transaction.BusinessId != null)
 						{
