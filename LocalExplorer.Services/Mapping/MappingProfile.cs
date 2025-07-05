@@ -33,7 +33,8 @@ namespace LocalExplorer.Services.Mapping
 			#region Business Map
 			CreateMap<CreateBusinessRequest, Business>().ReverseMap();
 			CreateMap<UpdateBusinessProfileRequest, Business>()
-				.ForMember(dest => dest.Location, opt => opt.Ignore());
+				.ForMember(dest => dest.Location, opt => opt.Ignore())
+				.ForMember(dest => dest.Hightlight, opt => opt.Ignore());
 			CreateMap<Business, GetBusinessDashboardRequest>()
 				.ForMember(dest => dest.Types, opt => opt.MapFrom(s => s.BusinessServices.Select(s => s.ServiceType)))
 				.ForMember(dest => dest.Location, opt => opt.MapFrom(src => src.Location.DistrictName + ", "
