@@ -55,6 +55,9 @@ namespace LocalExplorer.Services.Services
 				{
 					returnSuccessUrl = "localexplorer://payment-success";
 					returnCancelledUrl = "localexplorer://payment-cancelled";
+
+					//returnSuccessUrl = $"exp://192.168.1.159:8081/--/payment-success";
+					//returnCancelledUrl = $"exp://192.168.1.159:8081/--/payment-cancelled";
 				}
 
 				PaymentData paymentData = new PaymentData(
