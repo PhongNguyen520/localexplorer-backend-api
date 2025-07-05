@@ -156,7 +156,14 @@ namespace LocalExplorer.Services.Services
 			try
 			{
 				_mapper.Map(request, business);
-
+				if (request.Hightlight.IsNullOrEmpty())
+				{
+					business.Hightlight = null;
+				}
+				else
+				{
+					business.Hightlight = string.Join("@trimposition@", request.Hightlight);
+				}
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return SuccessMessages.SuccessMessageTaskCompleted;
@@ -381,18 +388,18 @@ namespace LocalExplorer.Services.Services
 			}
 
             if (!string.IsNullOrEmpty(country))
-                query = query.Where(p => p.Location.CountryName == country);
+                query = query.Where(p => p.Location.CountryName.Contains(country) || country.Contains(p.Location.CountryName));
 
             if (!string.IsNullOrEmpty(province))
             {
-                query = query.Where(p => p.Location.ProvinceName == province);
+                query = query.Where(p => p.Location.ProvinceName.Contains(province) || province.Contains(p.Location.ProvinceName));
 
                 if (!string.IsNullOrEmpty(district))
                 {
-                    query = query.Where(p => p.Location.DistrictName == district);
+                    query = query.Where(p => p.Location.DistrictName.Contains(district) || district.Contains(p.Location.DistrictName));
 
                     if (!string.IsNullOrEmpty(ward))
-                        query = query.Where(p => p.Location.WardName == ward);
+                        query = query.Where(p => p.Location.WardName.Contains(ward) || ward.Contains(p.Location.WardName));
                 }
             }
 
