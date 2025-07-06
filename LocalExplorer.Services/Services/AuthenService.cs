@@ -64,7 +64,7 @@
 
 					if (request.Role.ToString() == RoleEnum.Traveler.ToString())
 					{
-						newUser.ScheduleCount = 3;
+						newUser.ScheduleCount = 1;
 					}
 					await _emailService.SendEmailConfirmationAsync(newUser.Email!);
 					await _userManager.AddToRoleAsync(newUser, request.Role.ToString());

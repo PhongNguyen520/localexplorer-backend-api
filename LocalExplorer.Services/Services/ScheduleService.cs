@@ -99,6 +99,9 @@
                 Days = listDay
             };
 
+            var user = await _unitOfWork.GetRepository<User>().Entities.FirstOrDefaultAsync(s => s.Id == userId);
+			user.ScheduleCount = user.ScheduleCount - 1;
+
             _unitOfWork.BeginTransaction();
             try
             {
