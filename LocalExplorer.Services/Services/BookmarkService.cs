@@ -94,7 +94,14 @@
 					CreatedTime = DateTime.UtcNow,
 				};
 
-				await _unitOfWork.GetRepository<Bookmark>().InsertAsync(newBookmark);
+                var business = await _unitOfWork.GetRepository<Business>().FindAsync(request.BusinessId);
+                if (business == null)
+                {
+                    throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
+                }
+                business.FavoriteCount += 1;
+
+                await _unitOfWork.GetRepository<Bookmark>().InsertAsync(newBookmark);
 
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
@@ -115,10 +122,17 @@
 			var bookmark = await _unitOfWork.GetRepository<Bookmark>().FirstOrDefaultAsync(s => s.Id == id) ??
 							throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
 
-			_unitOfWork.BeginTransaction();
+            var business = await _unitOfWork.GetRepository<Business>().FindAsync(bookmark.BusinessId);
+            if (business == null)
+            {
+                throw new BaseException(HttpStatusCode.BadRequest.ToString(), ErrorMessages.ErrorMessageNotFound);
+            }
+
+            _unitOfWork.BeginTransaction();
 			try
-			{
-				await _unitOfWork.GetRepository<Bookmark>().DeleteAsync(id);
+            {
+                business.FavoriteCount -= 1;
+                await _unitOfWork.GetRepository<Bookmark>().DeleteAsync(id);
 				await _unitOfWork.SaveAsync();
 				_unitOfWork.CommitTransaction();
 				return SuccessMessages.SuccessMessageTaskCompleted;

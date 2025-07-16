@@ -64,6 +64,7 @@ namespace LocalExplorer.Services.Services
 					OpenTime = request.OpenTime,
 					CloseTime = request.CloseTime,
 					FavoriteCount = 0,
+					Cost = request.Cost,
 					AvgRating = 0,
 					TotalFeedback = 0,
 					ExpiredTime = DateTime.Now,
