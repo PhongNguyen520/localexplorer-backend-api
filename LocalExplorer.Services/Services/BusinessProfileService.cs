@@ -381,12 +381,6 @@ namespace LocalExplorer.Services.Services
                 .Include(b => b.BusinessServices)
                 .Where(p => p.Cost >= request.MinCost && p.Cost <= request.MaxCost);
 
-			var userRole = _userContextService.GetUserRole();
-
-            if (userRole == RoleEnum.Traveler.ToString()) {
-				query = query.Where(s => s.Status == Status.Active.ToString());
-			}
-
             if (!string.IsNullOrEmpty(country))
                 query = query.Where(p => p.Location.CountryName.Contains(country) || country.Contains(p.Location.CountryName));
 
@@ -412,6 +406,13 @@ namespace LocalExplorer.Services.Services
 			{
 				query = query.Where(s => s.Name.Contains(request.SearchName));
 			}
+
+            var userRole = _userContextService.GetUserRole();
+
+            if (userRole == RoleEnum.Traveler.ToString())
+            {
+                query = query.Where(s => s.Status == Status.Active.ToString());
+            }
 
             IOrderedQueryable<Business> orderedQuery = query.OrderBy(p => p.PricingPlan.Level);
 
