@@ -1,4 +1,5 @@
 ﻿using LocalExplorer.Repositories.Entities;
+using LocalExplorer.Repositories.Interfaces;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace LocalExplorer.Services.Services
@@ -9,13 +10,16 @@ namespace LocalExplorer.Services.Services
         private readonly IUserContextService _userContextService;
         private readonly IUploadImageService _uploadImageService;
 		private readonly IMapper _mapper;
+        private readonly ICacheService _cache;
+        private readonly TimeSpan _cacheDuration = TimeSpan.FromMinutes(10);
 
-		public BusinessProfileService(IUnitOfWork unitOfWork, IMapper mapper, IUserContextService userContextService, IUploadImageService uploadImageService)
+        public BusinessProfileService(IUnitOfWork unitOfWork, IMapper mapper, IUserContextService userContextService, IUploadImageService uploadImageService, ICacheService cache)
 		{
 			_unitOfWork = unitOfWork;
 			_mapper = mapper;
             _userContextService = userContextService;
             _uploadImageService = uploadImageService;
+			_cache = cache;
 		}
 
 		public async Task<string> CreateBusiness(CreateBusinessRequest request)
@@ -370,6 +374,73 @@ namespace LocalExplorer.Services.Services
 
         public async Task<BasePaginatedList<GetBusinessByLocationResponse>> GetListBusinessByLocation(GetBusinessByLocationRequest request)
         {
+            //         string[] parts = (request.SearchTerm ?? "").Split(", ");
+            //         string country = parts.ElementAtOrDefault(0);
+            //         string? province = parts.ElementAtOrDefault(1);
+            //         string? district = parts.ElementAtOrDefault(2);
+            //         string? ward = parts.ElementAtOrDefault(3);
+
+            //         var query = _unitOfWork.GetRepository<Business>()
+            //             .Entities
+            //             .Include(b => b.Location)
+            //             .Include(b => b.BusinessServices)
+            //             .Where(p => p.Cost >= request.MinCost && p.Cost <= request.MaxCost);
+
+            //         if (!string.IsNullOrEmpty(country))
+            //             query = query.Where(p => p.Location.CountryName.Contains(country) || country.Contains(p.Location.CountryName));
+
+            //         if (!string.IsNullOrEmpty(province))
+            //         {
+            //             query = query.Where(p => p.Location.ProvinceName.Contains(province) || province.Contains(p.Location.ProvinceName));
+
+            //             if (!string.IsNullOrEmpty(district))
+            //             {
+            //                 query = query.Where(p => p.Location.DistrictName.Contains(district) || district.Contains(p.Location.DistrictName));
+
+            //                 if (!string.IsNullOrEmpty(ward))
+            //                     query = query.Where(p => p.Location.WardName.Contains(ward) || ward.Contains(p.Location.WardName));
+            //             }
+            //         }
+
+            //         if (request.ServiceTypeId.HasValue)
+            //         {
+            //             query = query.Where(p => p.BusinessServices.Any(x => x.ServiceTypeId == request.ServiceTypeId));
+            //         }
+
+            //         if (!request.SearchName.IsNullOrEmpty())
+            //{
+            //	query = query.Where(s => s.Name.Contains(request.SearchName));
+            //}
+
+            //         var userRole = _userContextService.GetUserRole();
+
+            //         if (userRole == RoleEnum.Traveler.ToString())
+            //         {
+            //             query = query.Where(s => s.Status == Status.Active.ToString());
+            //         }
+
+            //         IOrderedQueryable<Business> orderedQuery = query.OrderBy(p => p.PricingPlan.Level);
+
+            //         orderedQuery = request.SortBy == SortByEnum.MostReview
+            //             ? orderedQuery.ThenByDescending(p => p.TotalFeedback)
+            //             : orderedQuery.ThenByDescending(p => p.AvgRating);
+
+            //         var result = await _unitOfWork.GetRepository<Business>()
+            //             .GetPagging(orderedQuery, request.PageIndex, request.PageSize);
+
+            //         return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
+
+            var userRole = _userContextService.GetUserRole();
+
+            // 1. Tạo cache key từ tham số request + role
+            var cacheKey = $"business:list:{userRole}:{request.SearchTerm}:{request.MinCost}:{request.MaxCost}:{request.ServiceTypeId}:{request.SearchName}:{request.SortBy}:{request.PageIndex}:{request.PageSize}";
+
+            // 2. Thử lấy từ cache
+            var cachedData = await _cache.GetAsync<BasePaginatedList<GetBusinessByLocationResponse>>(cacheKey);
+            if (cachedData != null)
+                return cachedData;
+
+            // 3. Build query
             string[] parts = (request.SearchTerm ?? "").Split(", ");
             string country = parts.ElementAtOrDefault(0);
             string? province = parts.ElementAtOrDefault(1);
@@ -404,11 +475,9 @@ namespace LocalExplorer.Services.Services
             }
 
             if (!request.SearchName.IsNullOrEmpty())
-			{
-				query = query.Where(s => s.Name.Contains(request.SearchName));
-			}
-
-            var userRole = _userContextService.GetUserRole();
+            {
+                query = query.Where(s => s.Name.Contains(request.SearchName));
+            }
 
             if (userRole == RoleEnum.Traveler.ToString())
             {
@@ -421,10 +490,16 @@ namespace LocalExplorer.Services.Services
                 ? orderedQuery.ThenByDescending(p => p.TotalFeedback)
                 : orderedQuery.ThenByDescending(p => p.AvgRating);
 
+            // 4. Lấy từ DB
             var result = await _unitOfWork.GetRepository<Business>()
                 .GetPagging(orderedQuery, request.PageIndex, request.PageSize);
 
-            return _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
+            var mappedResult = _mapper.Map<BasePaginatedList<GetBusinessByLocationResponse>>(result);
+
+            // 5. Lưu vào cache với TTL 2 phút
+            await _cache.SetAsync(cacheKey, mappedResult, TimeSpan.FromMinutes(2));
+
+            return mappedResult;
         }
 
 
