@@ -4,7 +4,6 @@ using LocalExplorer.Core.Base;
 using LocalExplorer.Core.Utils;
 using LocalExplorer.Repositories;
 using LocalExplorer.Repositories.Context;
-using LocalExplorer.Repositories.Entities;
 using LocalExplorer.Services;
 using LocalExplorer.Services.Interfaces;
 using LocalExplorer.Services.Services;
@@ -14,8 +13,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Hosting;
-using System.Net;
 using System.Threading.RateLimiting;
 
 namespace LocalExplorer.Api
@@ -30,9 +27,12 @@ namespace LocalExplorer.Api
 			builder.Configuration
 				.SetBasePath(Directory.GetCurrentDirectory())
 				.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-				.AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
 				.AddEnvironmentVariables();
-			builder.Services.AddControllers()
+            builder.Services.Configure<HostOptions>(opts =>
+            {
+                opts.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore;
+            });
+            builder.Services.AddControllers()
 				.AddJsonOptions(options =>
 				{
 					options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
@@ -106,19 +106,33 @@ namespace LocalExplorer.Api
 
 
 			var app = builder.Build();
-
-			// Configure the HTTP request pipeline.
-			if (app.Environment.IsDevelopment())
-			{
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                try
+                {
+                    var context = services.GetRequiredService<DatabaseContext>();
+                    context.Database.Migrate();
+                }
+                catch (Exception ex)
+                {
+                    var logger = services.GetRequiredService<ILogger<Program>>();
+                    logger.LogError(ex, "An error occurred while migrating or seeding the database.");
+                }
+            }
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment() || app.Environment.EnvironmentName == "Docker")
+            {
 				app.UseSwagger();
 				app.UseSwaggerUI(c =>
 				{
 					c.SwaggerEndpoint("/swagger/v1/swagger.json", "LocalExplorer.API v1");
 					c.InjectJavascript("/swagger-authtoken.js");
-				});
-			}
+                    c.DisplayRequestDuration();
+                });
+            }
 
-			app.UseCors("AllowSpecificOrigins");
+            app.UseCors("AllowSpecificOrigins");
 
 			//app.UseHttpsRedirection();
 			app.UseAuthentication();
@@ -129,32 +143,6 @@ namespace LocalExplorer.Api
 			app.UseRateLimiter();
 			//app.UseFixedLimit();
 
-			using (var scope = app.Services.CreateScope())
-			{
-				var services = scope.ServiceProvider;
-				try
-				{
-					var context = services.GetRequiredService<DatabaseContext>();
-					
-					if (context.Database.CanConnect())
-					{
-						var pendingMigrations = context.Database.GetPendingMigrations();
-						if (pendingMigrations.Any())
-						{
-							context.Database.Migrate();
-						}
-					}
-					else
-					{
-						context.Database.Migrate();
-					}
-				}
-				catch (Exception ex)
-				{
-					var logger = services.GetRequiredService<ILogger<Program>>();
-					logger.LogError(ex, "An error occurred while migrating the database.");
-				}
-			}
 			app.UseStaticFiles();
 			app.Run();
 		}

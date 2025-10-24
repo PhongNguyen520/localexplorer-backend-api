@@ -1,74 +1,74 @@
 ﻿namespace LocalExplorer.Services.Services
 {
-	public class EmailService : IEmailService
-	{
-		private readonly MailSettings _mailSettings;
-		private readonly UserManager<User> _userManager;
+    public class EmailService : IEmailService
+    {
+        private readonly MailSettings _mailSettings;
+        private readonly UserManager<User> _userManager;
         private readonly IUserAgentService _userAgentService;
 
-		public EmailService(IOptions<MailSettings> mailSettings, UserManager<User> userManager, IUserAgentService userAgentService)
-		{
-			_mailSettings = mailSettings.Value;
-			_userManager = userManager;
-			_userAgentService = userAgentService;
-		}
+        public EmailService(IOptions<MailSettings> mailSettings, UserManager<User> userManager, IUserAgentService userAgentService)
+        {
+            _mailSettings = mailSettings.Value;
+            _userManager = userManager;
+            _userAgentService = userAgentService;
+        }
 
-		public async Task SendEmailConfirmationAsync(string destMail)
-		{
-			var user = await _userManager.FindByEmailAsync(destMail);
-			var subject = $"LOCAL EXPLORER CONFIRMATION";
-			var token = await _userManager.GenerateEmailConfirmationTokenAsync(user!);
-			var encodedToken = HttpUtility.UrlEncode(token);
-			var encodedEmail = HttpUtility.UrlEncode(user!.Email);
-			var emailConfirmationLink = $"{_mailSettings.ConfirmLink}?Email={encodedEmail}&Token={encodedToken}";
-			var body = GenerateEmailConfirmationHtml(user, emailConfirmationLink);
+        public async Task SendEmailConfirmationAsync(string destMail)
+        {
+            var user = await _userManager.FindByEmailAsync(destMail);
+            var subject = $"LOCAL EXPLORER CONFIRMATION";
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user!);
+            var encodedToken = HttpUtility.UrlEncode(token);
+            var encodedEmail = HttpUtility.UrlEncode(user!.Email);
+            var emailConfirmationLink = $"{_mailSettings.ConfirmLink}?Email={encodedEmail}&Token={encodedToken}";
+            var body = GenerateEmailConfirmationHtml(user, emailConfirmationLink);
 
-			await SendEmailAsync(destMail, subject, body);
-		}
+            await SendEmailAsync(destMail, subject, body);
+        }
 
-		public async Task SendPasswordRecoveryEmailAsync(string destMail)
-		{
-			var user = await _userManager.FindByEmailAsync(destMail);
-			var subject = $"LOCAL EXPLORER PASSWORD RECOVERY FOR ACCOUNT {destMail}";
-			var token = await _userManager.GeneratePasswordResetTokenAsync(user!);
-			var encodedToken = HttpUtility.UrlEncode(token);
-			var passwordResetLink = $"{_mailSettings.ResetPasswordLink}?Email={user!.Email}&Token={encodedToken}";
-			var body = GeneratePasswordRecoveryHtml(user!, passwordResetLink);
-			await SendEmailAsync(destMail, subject, body);
-		}
+        public async Task SendPasswordRecoveryEmailAsync(string destMail)
+        {
+            var user = await _userManager.FindByEmailAsync(destMail);
+            var subject = $"LOCAL EXPLORER PASSWORD RECOVERY FOR ACCOUNT {destMail}";
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user!);
+            var encodedToken = HttpUtility.UrlEncode(token);
+            var passwordResetLink = $"{_mailSettings.ResetPasswordLink}?Email={user!.Email}&Token={encodedToken}";
+            var body = GeneratePasswordRecoveryHtml(user!, passwordResetLink);
+            await SendEmailAsync(destMail, subject, body);
+        }
 
-		public async Task SendEmailWelcomeUserAsync(string destMail)
-		{
-			var user = await _userManager.FindByEmailAsync(destMail);
-			var subject = $"WELCOME TO LOCAL EXPLORER";
-			var body = GenerateLoginByGoogleHtml(user);
+        public async Task SendEmailWelcomeUserAsync(string destMail)
+        {
+            var user = await _userManager.FindByEmailAsync(destMail);
+            var subject = $"WELCOME TO LOCAL EXPLORER";
+            var body = GenerateLoginByGoogleHtml(user);
 
-			await SendEmailAsync(destMail, subject, body);
-		}
+            await SendEmailAsync(destMail, subject, body);
+        }
 
-		public async Task SendEmailAsync(string toEmail, string subject, string htmlContent)
-		{
-			var email = new MimeMessage();
-			email.From.Add(new MailboxAddress(_mailSettings.SenderName, _mailSettings.SenderEmail));
-			email.To.Add(MailboxAddress.Parse(toEmail));
-			email.Subject = subject;
+        public async Task SendEmailAsync(string toEmail, string subject, string htmlContent)
+        {
+            var email = new MimeMessage();
+            email.From.Add(new MailboxAddress(_mailSettings.SenderName, _mailSettings.SenderEmail));
+            email.To.Add(MailboxAddress.Parse(toEmail));
+            email.Subject = subject;
 
-			var builder = new BodyBuilder { HtmlBody = htmlContent };
-			email.Body = builder.ToMessageBody();
+            var builder = new BodyBuilder { HtmlBody = htmlContent };
+            email.Body = builder.ToMessageBody();
 
-			using var smtp = new SmtpClient();
-			await smtp.ConnectAsync(_mailSettings.SmtpServer, _mailSettings.Port, MailKit.Security.SecureSocketOptions.StartTls);
-			await smtp.AuthenticateAsync(_mailSettings.Username, _mailSettings.Password);
-			await smtp.SendAsync(email);
-			await smtp.DisconnectAsync(true);
-		}
+            using var smtp = new SmtpClient();
+            await smtp.ConnectAsync(_mailSettings.SmtpServer, _mailSettings.Port, MailKit.Security.SecureSocketOptions.StartTls);
+            await smtp.AuthenticateAsync(_mailSettings.Username, _mailSettings.Password);
+            await smtp.SendAsync(email);
+            await smtp.DisconnectAsync(true);
+        }
 
-		private string GenerateEmailConfirmationHtml(User user, string emailConfirmationLink)
-		{
-			var email = user.Email;
-			var result = new StringBuilder();
+        private string GenerateEmailConfirmationHtml(User user, string emailConfirmationLink)
+        {
+            var email = user.Email;
+            var result = new StringBuilder();
 
-			var header = $@"<!DOCTYPE html>
+            var header = $@"<!DOCTYPE html>
 <html xmlns:v=""urn:schemas-microsoft-com:vml"" xmlns:o=""urn:schemas-microsoft-com:office:office"" lang=""en"">
 
 <head>
@@ -204,8 +204,8 @@
 	</style><!--[if mso ]><style>sup, sub {{ font-size: 100% !important; }} sup {{ mso-text-raise:10% }} sub {{ mso-text-raise:-10% }}</style> <![endif]-->
 </head>";
 
-			var body =
-				$@"<body class=""body"" style=""background-color: #e6e6e6; margin: 0; padding: 0; -webkit-text-size-adjust: none; text-size-adjust: none;"">
+            var body =
+                $@"<body class=""body"" style=""background-color: #e6e6e6; margin: 0; padding: 0; -webkit-text-size-adjust: none; text-size-adjust: none;"">
 	<table class=""nl-container"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #e6e6e6;"">
 		<tbody>
 			<tr>
@@ -236,7 +236,26 @@
 																<table width=""100%"" cellpadding=""0"" cellspacing=""0"" border=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
 																	<tr>
 																		<td class=""alignment"" style=""text-align:center;font-size:0px;"">
-																			<div class=""menu-links""><!--[if mso]><table role=""presentation"" border=""0"" cellpadding=""0"" cellspacing=""0"" align=""center"" style=""""><tr style=""text-align:center;""><![endif]--><!--[if mso]><td style=""padding-top:5px;padding-right:5px;padding-bottom:5px;padding-left:5px""><![endif]--><a href=""https://example.com"" target=""_self"" style=""mso-hide:false;padding-top:5px;padding-bottom:5px;padding-left:5px;padding-right:5px;display:inline-block;color:#101112;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;text-decoration:none;letter-spacing:normal;"">About</a><!--[if mso]></td><![endif]--><!--[if mso]><td style=""padding-top:5px;padding-right:5px;padding-bottom:5px;padding-left:5px""><![endif]--><a href=""https://example.com"" target=""_self"" style=""mso-hide:false;padding-top:5px;padding-bottom:5px;padding-left:5px;padding-right:5px;display:inline-block;color:#101112;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;text-decoration:none;letter-spacing:normal;"">News</a><!--[if mso]></td><![endif]--><!--[if mso]><td style=""padding-top:5px;padding-right:5px;padding-bottom:5px;padding-left:5px""><![endif]--><a href=""https://example.com"" target=""_self"" style=""mso-hide:false;padding-top:5px;padding-bottom:5px;padding-left:5px;padding-right:5px;display:inline-block;color:#101112;font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;font-size:16px;text-decoration:none;letter-spacing:normal;"">Shop</a><!--[if mso]></td><![endif]--><!--[if mso]></tr></table><![endif]--></div>
+																			<div class=""menu-links"" style=""text-align:center;"">
+  <!--[if mso]>
+  <table role=""presentation"" border=""0"" cellpadding=""0"" cellspacing=""0"" align=""center"">
+    <tr>
+      <td style=""padding:5px;"">
+  <![endif]-->
+  
+  <a href=""https://local-explorer-website.vercel.app"" target=""_self"" 
+     style=""mso-hide:false;padding:5px;display:inline-block;color:#101112;
+            font-family:Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif;
+            font-size:16px;text-decoration:none;letter-spacing:normal;"">
+    About
+  </a>
+
+  <!--[if mso]>
+      </td>
+    </tr>
+  </table>
+  <![endif]-->
+</div>
 																		</td>
 																	</tr>
 																</table>
@@ -320,46 +339,6 @@
 							</tr>
 						</tbody>
 					</table>
-					<table class=""row row-3"" align=""center"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
-						<tbody>
-							<tr>
-								<td>
-									<table class=""row-content stack"" align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #eeeeee; border-left: 20px solid #FFFFFF; border-radius: 0; border-right: 20px solid #FFFFFF; color: #000000; width: 620px; margin: 0 auto;"" width=""620"">
-										<tbody>
-											<tr>
-												<td class=""column column-1"" width=""100%"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; padding-bottom: 20px; padding-left: 20px; padding-right: 20px; padding-top: 30px; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;"">
-													<table class=""heading_block block-1"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
-														<tr>
-															<td class=""pad"" style=""padding-bottom:10px;padding-top:10px;text-align:center;width:100%;"">
-																<h2 style=""margin: 0; color: #393d47; direction: ltr; font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 400; letter-spacing: normal; line-height: 120%; text-align: left; margin-top: 0; margin-bottom: 0; mso-line-height-alt: 36px;""><span class=""tinyMce-placeholder"" style=""word-break: break-word;"">Download Our App</span></h2>
-															</td>
-														</tr>
-													</table>
-												</td>
-											</tr>
-										</tbody>
-									</table>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-					<table class=""row row-5"" align=""center"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
-						<tbody>
-							<tr>
-								<td>
-									<table class=""row-content stack"" align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #eeeeee; border-left: 20px solid #FFFFFF; border-radius: 0; border-right: 20px solid #FFFFFF; color: #000000; width: 620px; margin: 0 auto;"" width=""620"">
-										<tbody>
-											<tr>
-												<td class=""column column-1"" width=""100%"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;"">
-													<div class=""spacer_block block-1"" style=""height:60px;line-height:60px;font-size:1px;"">&#8202;</div>
-												</td>
-											</tr>
-										</tbody>
-									</table>
-								</td>
-							</tr>
-						</tbody>
-					</table>
 					<table class=""row row-6"" align=""center"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt;"">
 						<tbody>
 							<tr>
@@ -370,56 +349,19 @@
 												<td class=""column column-1 last"" width=""100%"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; padding-bottom: 20px; padding-left: 20px; padding-right: 20px; padding-top: 25px; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;"">
 													<div class=""border"">
 														<table class=""icons_block block-1"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; text-align: center; line-height: 0;"">
-															<tr>
-																<td class=""pad"" style=""vertical-align: middle; color: #000000; font-family: inherit; font-size: 14px; font-weight: 400; text-align: center;"">
-																	<table class=""icons-outer"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; display: inline-table;"">
-																		<tr>
-																			<td style=""vertical-align: middle; text-align: center; padding-top: 0px; padding-bottom: 0px; padding-left: 0px; padding-right: 0px;""><a href=""https://example.com"" target=""_self"" style=""text-decoration: none;""><img class=""icon"" src=""https://d1oco4z2z1fhwp.cloudfront.net/templates/default/8146/yourlogo__10_.png"" alt=""Logo"" height=""auto"" width=""119"" align=""center"" style=""display: block; height: auto; margin: 0 auto; border: 0;""></a></td>
-																		</tr>
-																	</table>
-																</td>
-															</tr>
 														</table>
 														<table class=""text_block block-2"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;"">
 															<tr>
 																<td class=""pad"" style=""padding-top:15px;"">
 																	<div style=""font-family: sans-serif"">
 																		<div class style=""font-size: 12px; font-family: Montserrat, Trebuchet MS, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Tahoma, sans-serif; mso-line-height-alt: 14.399999999999999px; color: #555555; line-height: 1.2;"">
-																			<p style=""margin: 0; font-size: 16px; text-align: center; mso-line-height-alt: 19.2px;""><span style=""word-break: break-word; font-size: 14px;"">2023 © All rights reserved</span></p>
+																			<p style=""margin: 0; font-size: 16px; text-align: center; mso-line-height-alt: 19.2px;""><span style=""word-break: break-word; font-size: 14px;"">2025 © LocalExplorer</span></p>
 																		</div>
 																	</div>
 																</td>
 															</tr>
 														</table>
 													</div>
-												</td>
-											</tr>
-										</tbody>
-									</table>
-								</td>
-							</tr>
-						</tbody>
-					</table>
-					<table class=""row row-7"" align=""center"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #ffffff;"">
-						<tbody>
-							<tr>
-								<td>
-									<table class=""row-content stack"" align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #ffffff; color: #000000; width: 620px; margin: 0 auto;"" width=""620"">
-										<tbody>
-											<tr>
-												<td class=""column column-1"" width=""100%"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; padding-bottom: 5px; padding-top: 5px; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;"">
-													<table class=""icons_block block-1"" width=""100%"" border=""0"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; text-align: center; line-height: 0;"">
-														<tr>
-															<td class=""pad"" style=""vertical-align: middle; color: #1e0e4b; font-family: 'Inter', sans-serif; font-size: 15px; padding-bottom: 5px; padding-top: 5px; text-align: center;""><!--[if vml]><table align=""center"" cellpadding=""0"" cellspacing=""0"" role=""presentation"" style=""display:inline-block;padding-left:0px;padding-right:0px;mso-table-lspace: 0pt;mso-table-rspace: 0pt;""><![endif]-->
-																<!--[if !vml]><!-->
-																<table class=""icons-inner"" style=""mso-table-lspace: 0pt; mso-table-rspace: 0pt; display: inline-block; padding-left: 0px; padding-right: 0px;"" cellpadding=""0"" cellspacing=""0"" role=""presentation""><!--<![endif]-->
-																	<tr>
-																		<td style=""vertical-align: middle; text-align: center; padding-top: 5px; padding-bottom: 5px; padding-left: 5px; padding-right: 6px;""><a href=""http://designedwithbeefree.com/"" target=""_blank"" style=""text-decoration: none;""><img class=""icon"" alt=""Beefree Logo"" src=""https://d1oco4z2z1fhwp.cloudfront.net/assets/Beefree-logo.png"" height=""auto"" width=""34"" align=""center"" style=""display: block; height: auto; margin: 0 auto; border: 0;""></a></td>
-																	</tr>
-																</table>
-															</td>
-														</tr>
-													</table>
 												</td>
 											</tr>
 										</tbody>
@@ -435,19 +377,19 @@
 </body>
 
 </html>";
-			result.Append(header);
-			result.Append(body);
+            result.Append(header);
+            result.Append(body);
 
-			return result.ToString();
-		}
+            return result.ToString();
+        }
 
-		private string GeneratePasswordRecoveryHtml(User user, string passwordResetLink)
-		{
-			var clientInfo = _userAgentService.GetClientInfo();
-			var result = new StringBuilder();
+        private string GeneratePasswordRecoveryHtml(User user, string passwordResetLink)
+        {
+            var clientInfo = _userAgentService.GetClientInfo();
+            var result = new StringBuilder();
 
-			var header =
-				$@"<!DOCTYPE html PUBLIC ""-//W3C//DTD XHTML 1.0 Transitional//EN"" ""http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"">
+            var header =
+                $@"<!DOCTYPE html PUBLIC ""-//W3C//DTD XHTML 1.0 Transitional//EN"" ""http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"">
 <html xmlns=""http://www.w3.org/1999/xhtml"">
   <head>
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"" />
@@ -886,7 +828,7 @@
   <![endif]-->
   </head>";
 
-			var body = $@" <body>
+            var body = $@" <body>
     <span class=""preheader"">Dùng đường dẫn này để khôi phục lại mật khẩu. Đường dẫn chỉ có hiệu lực trong 24 giờ.</span>
     <table class=""email-wrapper"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
       <tr>
@@ -894,7 +836,7 @@
           <table class=""email-content"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
             <tr>
               <td class=""email-masthead"">
-                <a href=""https://example.com"" class=""f-fallback email-masthead_name"">
+                <a href=""https://local-explorer-website.vercel.app"" class=""f-fallback email-masthead_name"">
                 {_mailSettings.SenderName}
               </a>
               </td>
@@ -925,15 +867,14 @@
                             </td>
                           </tr>
                         </table>
-                        <p>Về vấn đề bảo mật, yêu cầu khôi phục được gửi từ thiết bị <strong>{clientInfo.OperatingSystem}</strong> trên nền tảng <strong>{clientInfo.Browser}</strong>. Nếu bạn không yêu cầu khôi phục mật khẩu, vui lòng bỏ qua email này hoặc <a href=""{{{{support_url}}}}"">contact support</a> nếu bạn có vấn đề thắc mắc nào.</p>
+                        <p>Về vấn đề bảo mật, yêu cầu khôi phục được gửi từ thiết bị <strong>{clientInfo.OperatingSystem}</strong> trên nền tảng <strong>{clientInfo.Browser}</strong>. Nếu bạn không yêu cầu khôi phục mật khẩu, vui lòng bỏ qua email này hoặc liên hệ qua email [localexplorer2025@gmail.com] nếu bạn có vấn đề thắc mắc nào.</p>
                         <p>Thân ái,
                           <br>Đội ngũ <strong>{_mailSettings.SenderName}</strong></p>
                         <!-- Sub copy -->
                         <table class=""body-sub"" role=""presentation"">
                           <tr>
                             <td>
-                              <p class=""f-fallback sub"">Nếu bạn gặp vấn đề với nút nhấn khôi phục mật khẩu, vui lòng copy và dán đường dẫn bên dưới vào trình duyệt của bạn để liên hệ với chúng tôi.</p>
-                              <p class=""f-fallback sub"">{{{{action_url}}}}</p>
+                              <p class=""f-fallback sub"">Nếu bạn gặp vấn đề với nút nhấn khôi phục mật khẩu, vui lòng liên hệ với chúng tôi qua email [localexplorer2025@gmail.com].</p>
                             </td>
                           </tr>
                         </table>
@@ -967,19 +908,19 @@
   </body>
 </html>";
 
-			result.Append(header);
-			result.Append(body);
+            result.Append(header);
+            result.Append(body);
 
-			return result.ToString();
-		}
+            return result.ToString();
+        }
 
-		private string GenerateLoginByGoogleHtml(User user)
-		{
-			var clientInfo = _userAgentService.GetClientInfo();
-			var result = new StringBuilder();
+        private string GenerateLoginByGoogleHtml(User user)
+        {
+            var clientInfo = _userAgentService.GetClientInfo();
+            var result = new StringBuilder();
 
-			var header =
-				$@"<!DOCTYPE html PUBLIC ""-//W3C//DTD XHTML 1.0 Transitional//EN"" ""http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"">
+            var header =
+                $@"<!DOCTYPE html PUBLIC ""-//W3C//DTD XHTML 1.0 Transitional//EN"" ""http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"">
 <html xmlns=""http://www.w3.org/1999/xhtml"">
   <head>
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"" />
@@ -1418,7 +1359,7 @@
   <![endif]-->
   </head>";
 
-			var body = $@" <body>
+            var body = $@" <body>
     <span class=""preheader"">Chào mừng bạn đến với {_mailSettings.SenderName}!</span>
     <table class=""email-wrapper"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
       <tr>
@@ -1426,7 +1367,7 @@
           <table class=""email-content"" width=""100%"" cellpadding=""0"" cellspacing=""0"" role=""presentation"">
             <tr>
               <td class=""email-masthead"">
-                <a href=""https://example.com"" class=""f-fallback email-masthead_name"">
+                <a href=""https://local-explorer-website.vercel.app"" class=""f-fallback email-masthead_name"">
                 {_mailSettings.SenderName}
               </a>
               </td>
@@ -1441,7 +1382,7 @@
                       <div class=""f-fallback"">
                         <h1>Xin chào {user.LastName},</h1>
                         <p>Chào mừng đến với <strong>{_mailSettings.SenderName}</strong>. Chúng tôi rất sẵn lòng hỗ trợ bạn khám phá các dịch của nền tảng {_mailSettings.SenderName}.</p>
-                        <p>Vui lòng truy cập vào ứng dụng để hoàn tất hồ sơ của bạn và khám phá các tính năng hấp dẫn đang chờ đón bạn. Nếu bạn có bất kỳ câu hỏi nào hoặc cần hỗ trợ, đừng ngần ngại liên hệ với chúng tôi qua {_mailSettings.Username}.</p>
+                        <p>Vui lòng truy cập vào ứng dụng để hoàn tất hồ sơ của bạn và khám phá các tính năng hấp dẫn đang chờ đón bạn. Nếu bạn có bất kỳ câu hỏi nào hoặc cần hỗ trợ, đừng ngần ngại liên hệ với chúng tôi qua [localexplorer2025@gmail.com].</p>
                         <p>Cảm ơn bạn đã tin tưởng sử dụng {_mailSettings.SenderName}.
                            Chúc bạn có những trải nghiệm tuyệt vời cùng chúng tôi!.</p>
                         <p>Thân ái,
@@ -1477,10 +1418,10 @@
   </body>
 </html>";
 
-			result.Append(header);
-			result.Append(body);
+            result.Append(header);
+            result.Append(body);
 
-			return result.ToString();
-		}
-	}
+            return result.ToString();
+        }
+    }
 }

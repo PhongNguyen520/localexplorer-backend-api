@@ -101,32 +101,39 @@ namespace LocalExplorer.Api.Controllers
 
 
         [AllowAnonymous]
-		[HttpGet("confirm-email")]
-		public async Task<ActionResult<BaseResponse<string>>> ConfirmEmail([FromQuery]ConfirmEmailRequest request)
-		{
-			try
-			{
-				var result = await _authenService.ConfirmEmailAsync(request);
-				return BaseResponse<string>.OkResponse(result);
-			}
-			catch (BaseException ex)
-			{
-				_logger.LogError(ex.ErrorCode, ex.ErrorMessage);
-				return BadRequest(BaseResponse<string>.FailResponse(ex.ErrorMessage.ToString()));
-			}
-			catch (Exception ex)
-			{
-				_logger.LogError(ex, ErrorMessages.ErrorMessageEmailConfirmationError);
-				return StatusCode(500, BaseResponse<string>.FailResponse(ex.Message, HttpStatusCode.InternalServerError));
-			}
-		}
+        [HttpGet("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail([FromQuery] ConfirmEmailRequest request)
+        {
+            try
+            {
+                var result = await _authenService.ConfirmEmailAsync(request);
 
-		/// <summary>
-		/// Link reset password sent to client email: $"{FE_URL}?Email={email}&Token={token}";
-		/// </summary>
-		/// <param name="email"></param>
-		/// <returns></returns>
-		[AllowAnonymous]
+                var redirectUrl = $"https://local-explorer-website.vercel.app/email-confirmed?status=success";
+
+                return Redirect(redirectUrl);
+            }
+            catch (BaseException ex)
+            {
+                _logger.LogError(ex.ErrorCode, ex.ErrorMessage);
+
+                var redirectUrl = $"https://local-explorer-website.vercel.app/email-confirmed?status=fail";
+                return Redirect(redirectUrl);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ErrorMessages.ErrorMessageEmailConfirmationError);
+
+                var redirectUrl = $"https://local-explorer-website.vercel.app/email-confirmed?status=error";
+                return Redirect(redirectUrl);
+            }
+        }
+
+        /// <summary>
+        /// Link reset password sent to client email: $"{FE_URL}?Email={email}&Token={token}";
+        /// </summary>
+        /// <param name="email"></param>
+        /// <returns></returns>
+        [AllowAnonymous]
 		[HttpPost("forgot-password")]
 		public async Task<ActionResult<BaseResponse<string>>> ForgotPassword(string email)
 		{
