@@ -1,28 +1,40 @@
-﻿#See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
-
-#Depending on the operating system of the host machines(s) that will build or run the containers, the image specified in the FROM statement may need to be changed.
-#For more information, please see https://aka.ms/containercompat
-# Base image dùng ASP.NET 8.0 Linux
-# Stage 1: build
+﻿# ===========================
+# Stage 1: Restore & Build
+# ===========================
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
+
 WORKDIR /src
 
 # Copy csproj trước để cache restore
 COPY LocalExplorer.Api/LocalExplorer.Api.csproj LocalExplorer.Api/
-RUN dotnet restore "LocalExplorer.Api/LocalExplorer.Api.csproj"
+RUN dotnet restore LocalExplorer.Api/LocalExplorer.Api.csproj
 
 # Copy toàn bộ source
 COPY . .
+
 WORKDIR /src/LocalExplorer.Api
-RUN dotnet build "LocalExplorer.Api.csproj" -c $BUILD_CONFIGURATION -o /app/build
+RUN dotnet build LocalExplorer.Api.csproj -c $BUILD_CONFIGURATION -o /app/build
 
-# Stage 2: publish
+# ===========================
+# Stage 2: Publish
+# ===========================
 FROM build AS publish
-RUN dotnet publish "LocalExplorer.Api.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish LocalExplorer.Api.csproj -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# Stage 3: runtime
+# ===========================
+# Stage 3: Runtime Image
+# ===========================
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
+
+# Copy publish output
 COPY --from=publish /app/publish .
+
+# Define exposed ports (optional, helpful for docs/dev)
+EXPOSE 8080
+
+# Environment config (docker compose sẽ override)
+ENV ASPNETCORE_URLS=http://+:8080
+
 ENTRYPOINT ["dotnet", "LocalExplorer.Api.dll"]
