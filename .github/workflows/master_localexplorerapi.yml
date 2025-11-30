@@ -7,7 +7,7 @@ on:
 
 jobs:
   docker:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     env:
       JWT_SECRET: ${{ secrets.JWT_SECRET }}
       JWT_VALID_ISSUER: ${{ secrets.JWT_VALID_ISSUER }}
@@ -70,3 +70,4 @@ jobs:
       
 
           
+
