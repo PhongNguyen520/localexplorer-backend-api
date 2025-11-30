@@ -1,6 +1,5 @@
 ﻿using LocalExplorer.Repositories.Entities;
 using LocalExplorer.Repositories.Interfaces;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace LocalExplorer.Services.Services
 {

@@ -51,12 +51,11 @@ namespace LocalExplorer.Services
 
 		public static void AddOtherServiceConfig(this IServiceCollection services, IConfiguration configuration)
 		{
-			var cloudinarySettings = configuration.GetRequiredSection("CloudinarySettings");
 			var account = new Account(
-				cloudinarySettings["CloudName"],
-				cloudinarySettings["ApiKey"],
-				cloudinarySettings["ApiSecret"]
-			);
+                Environment.GetEnvironmentVariable("CLOUDINARY_NAME") ?? "",
+				Environment.GetEnvironmentVariable("CLOUDINARY_APIKEY") ?? "",
+                Environment.GetEnvironmentVariable("CLOUDINARY_APISECRET") ?? ""
+            );
 			var cloudinary = new Cloudinary(account);
 
 			services.AddSingleton(cloudinary);

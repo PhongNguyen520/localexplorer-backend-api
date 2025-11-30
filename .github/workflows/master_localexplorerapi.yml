@@ -8,6 +8,29 @@ on:
 jobs:
   docker:
     runs-on: windows-latest
+    env:
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      JWT_VALID_ISSUER: ${{ secrets.JWT_VALID_ISSUER }}
+      JWT_VALID_AUDIENCE: ${{ secrets.JWT_VALID_AUDIENCE }}
+      
+      MAIL_SMTP_SERVER: ${{ secrets.MAIL_SMTP_SERVER }}
+      MAIL_PORT: ${{ secrets.MAIL_PORT }}
+      MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+      MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+
+      PAYOS_CLIENT_ID: ${{ secrets.PAYOS_CLIENT_ID }}
+      PAYOS_APIKEY: ${{ secrets.PAYOS_APIKEY }}
+      PAYOS_CHECKSUMKEY: ${{ secrets.PAYOS_CHECKSUMKEY }}
+
+      CLOUDINARY_NAME: ${{ secrets.CLOUDINARY_NAME }}
+      CLOUDINARY_APIKEY: ${{ secrets.CLOUDINARY_APIKEY }}
+      CLOUDINARY_APISECRET: ${{ secrets.CLOUDINARY_APISECRET }}
+
+      GOOGLEAI_APIKEY: ${{ secrets.GOOGLEAI_APIKEY }}
+
+      DB_CONNECTIONSTRING: ${{ secrets.DB_CONNECTIONSTRING }}
+      REDIS_CONNECTIONSTRING: ${{ secrets.REDIS_CONNECTIONSTRING }}
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4

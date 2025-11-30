@@ -5,6 +5,7 @@ using LocalExplorer.Core.Contracts;
 using LocalExplorer.Core.Store;
 using LocalExplorer.Repositories.Context;
 using LocalExplorer.Repositories.Entities;
+using LocalExplorer.Services.ServiceSettings;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -28,7 +29,24 @@ namespace LocalExplorer.Api
 			services.ConfigureIdentity();
 			services.AddAuthenticationBearer(configuration);
 			services.AddCors();
-		}
+            services.Configure<MailSettings>(options =>
+            {
+				options.SmtpServer = Environment.GetEnvironmentVariable("MAIL_SMTP_SERVER") ?? "";
+                options.Username = Environment.GetEnvironmentVariable("MAIL_USERNAME") ?? "";
+                options.Password = Environment.GetEnvironmentVariable("MAIL_PASSWORD") ?? "";
+                options.SenderEmail = Environment.GetEnvironmentVariable("MAIL_SENDERMAIL") ?? "";
+                options.SenderName = Environment.GetEnvironmentVariable("MAIL_SENDERNAME") ?? "";
+				options.Port = int.Parse(Environment.GetEnvironmentVariable("MAIL_PORT") ?? "");
+				options.ConfirmLink = configuration["Application:BaseUrl"] + "/api/authen/confirm-email";
+                options.ResetPasswordLink = configuration["Application:BaseUrl"] + "/api/authen/reset-password";
+            });
+            services.Configure<PayOSSettings>(options =>
+            {
+                options.ApiKey = Environment.GetEnvironmentVariable("PAYOS_APIKEY") ?? "";
+                options.ClientId = Environment.GetEnvironmentVariable("PAYOS_CLIENT_ID") ?? "";
+                options.ChecksumKey = Environment.GetEnvironmentVariable("PAYOS_CHECKSUMKEY") ?? "";
+            });
+        }
 
 		public static void ConfigureIdentity(this IServiceCollection services)
 		{
@@ -72,9 +90,9 @@ namespace LocalExplorer.Api
 					ValidateLifetime = true,
 					ClockSkew = TimeSpan.Zero,
 
-					ValidAudience = configuration["JWT:ValidAudience"],
-					ValidIssuer = configuration["JWT:ValidIssuer"],
-					IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:Secret"]))
+					ValidAudience = Environment.GetEnvironmentVariable("JWT_VALID_AUDIENCE"),
+					ValidIssuer = Environment.GetEnvironmentVariable("JWT_VALID_ISSUER"),
+					IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_SECRET")))
 
 				};
 
@@ -118,8 +136,8 @@ namespace LocalExplorer.Api
 			.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme)
 			.AddGoogle("Google", googleOptions =>
 			{
-				googleOptions.ClientId = configuration["Google:ClientId"];
-				googleOptions.ClientSecret = configuration["Google:ClientSecret"];
+				googleOptions.ClientId = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID");
+				googleOptions.ClientSecret = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_SECRET");
 				googleOptions.CallbackPath = "/signin-google";
 				googleOptions.Scope.Add("profile");
 				googleOptions.Scope.Add("email");
@@ -176,14 +194,10 @@ namespace LocalExplorer.Api
 			{
 				options.AddPolicy("AllowSpecificOrigins", policy =>
 				{
-					policy.WithOrigins("http://localhost:3000", "exp://192.168.1.159:8081", "https://local-explorer-website.vercel.app/", "https://localexplorer-website.onrender.com")
+					policy.WithOrigins("http://localhost:3000")
 						  .AllowAnyMethod()
 						  .AllowAnyHeader()
 						  .AllowCredentials();
-
-					//policy.AllowAnyOrigin()
-					//		  .AllowAnyMethod()
-					//		  .AllowAnyHeader();
 				});
 			});
 		}

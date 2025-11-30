@@ -12,7 +12,7 @@
 		}
 		public async Task<string> GenerateJwtToken(User user)
 		{
-			var key = Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]) ?? throw new Exception("JWT_KEY is not set");
+			var key = Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_SECRET")) ?? throw new Exception("JWT_KEY is not set");
 
 			var fullName = user.FirstName + " " + user.LastName;
 
@@ -36,8 +36,8 @@
 			{
 				Subject = new ClaimsIdentity(claims),
 				Expires = DateTime.UtcNow.AddMinutes(15),
-				Issuer = _configuration["JWT:ValidIssuer"] ?? throw new Exception("JWT_ISSUER is not set"),
-				Audience = _configuration["JWT:ValidAudience"] ?? throw new Exception("JWT_AUDIENCE is not set"),
+				Issuer = Environment.GetEnvironmentVariable("JWT_VALID_ISSUER") ?? throw new Exception("JWT_ISSUER is not set"),
+				Audience = Environment.GetEnvironmentVariable("JWT_VALID_AUDIENCE") ?? throw new Exception("JWT_AUDIENCE is not set"),
 				SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha512Signature)
 			};
 			JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
@@ -69,7 +69,7 @@
                 ValidateAudience = false,
                 ValidateIssuer = false,
                 ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]!)),
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_SECRET")!)),
                 ValidateLifetime = false
             };
 

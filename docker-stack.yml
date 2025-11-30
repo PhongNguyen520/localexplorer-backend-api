@@ -1,0 +1,47 @@
+version: '3.9'
+
+services:
+  sqlserver:
+    image: server:2019-latest
+    container_name: localexplorer-db
+    environment:
+      - SA_PASSWORD=Sql@12345
+      - ACCEPT_EULA=Y
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - local_network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: localexplorer-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - local_network
+    restart: unless-stopped
+
+  localexplorer.api:
+    build:
+      context: .
+      dockerfile: LocalExplorer.Api/Dockerfile
+    container_name: localexplorer-api
+    depends_on:
+      - sqlserver
+      - redis
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ConnectionStrings__MyDB: Server=localhost,1433;Database=LoExDB;User Id=sa;Password=Sql@12345;TrustServerCertificate=True;
+      Redis__ConnectionString: redis:6379
+    ports:
+      - "8080:8080"
+    networks:
+      - local_network
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+

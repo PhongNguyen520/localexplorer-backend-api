@@ -6,9 +6,9 @@ namespace LocalExplorer.Repositories.Cache
     public class RedisCacheService : ICacheService
     {
         private readonly IDatabase _db;
-        public RedisCacheService(IConfiguration config)
+        public RedisCacheService()
         {
-            var redis = ConnectionMultiplexer.Connect(config["Redis:ConnectionString"]);
+            var redis = ConnectionMultiplexer.Connect(Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING"));
             _db = redis.GetDatabase();
         }
 

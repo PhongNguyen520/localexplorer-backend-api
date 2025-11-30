@@ -36,5 +36,6 @@ EXPOSE 8080
 
 # Environment config (docker compose sẽ override)
 ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Docker
 
 ENTRYPOINT ["dotnet", "LocalExplorer.Api.dll"]

@@ -1,5 +1,4 @@
-using LocalExplorer.Api.Hubs;
-using LocalExplorer.Api.Middlewares;
+﻿using LocalExplorer.Api.Hubs;
 using LocalExplorer.Core.Base;
 using LocalExplorer.Core.Utils;
 using LocalExplorer.Repositories;
@@ -14,6 +13,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.RateLimiting;
+using DotNetEnv;
 
 namespace LocalExplorer.Api
 {
@@ -22,9 +22,10 @@ namespace LocalExplorer.Api
 		public static void Main(string[] args)
 		{
 			var builder = WebApplication.CreateBuilder(args);
-
-			// Add services to the container.
-			builder.Configuration
+            // Load biến môi trường từ .env
+            Env.Load();
+            // Add services to the container.
+            builder.Configuration
 				.SetBasePath(Directory.GetCurrentDirectory())
 				.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
 				.AddEnvironmentVariables();
